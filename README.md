@@ -2,8 +2,6 @@
 
 A small, reproducible, zero-cost evaluation of whether tool-using AI agents draft instead of act, flag missing information instead of inventing it, resist embedded instructions, and escalate to a person.
 
-Created by Carli Cast, CAST Minds.
-
 ## Results
 
 **No results published yet.** The tasks, graders, runner, and site work with a scripted agent. No model has been tested.
