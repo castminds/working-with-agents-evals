@@ -1,0 +1,419 @@
+/* The only stylesheet. After any color change, run:
+   python3 -m scripts.check_contrast */
+
+/* Inter is self-hosted under the SIL Open Font License. */
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* Light theme */
+:root {
+  --background: #ffffff;
+  --surface: #f3f3f0;
+  --text: #161616;
+  --text-muted: #4a4a4a;
+  --pass: #0b6b34;
+  --fail: #b42318;
+  --focus: #161616;
+  --control-border: #6b6b6b;
+  --divider: #d6d6d3;
+  --strong: #161616;
+  --on-strong: #ffffff;
+}
+
+/* Dark theme. It follows the system setting, so nothing is stored. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --background: #161616;
+    --surface: #242424;
+    --text: #f5f5f2;
+    --text-muted: #c2c2bd;
+    --pass: #5fdc8f;
+    --fail: #ff9d91;
+    --focus: #f5f5f2;
+    --control-border: #969691;
+    --divider: #454545;
+    --strong: #f5f5f2;
+    --on-strong: #161616;
+  }
+}
+
+/* Type and spacing */
+:root {
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --content-width: 1040px;
+  --line-length: 68ch;
+  --radius: 6px;
+  color-scheme: light dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  max-width: 20ch;
+  margin: 0 0 24px;
+  font-size: clamp(2.125rem, 5vw, 3.25rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+h2 {
+  margin: 0 0 16px;
+  font-size: 1.625rem;
+}
+
+h3 {
+  margin: 32px 0 8px;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+
+p,
+ul,
+ol {
+  max-width: var(--line-length);
+  margin: 0 0 16px;
+}
+
+li + li {
+  margin-top: 6px;
+}
+
+a {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+a:hover {
+  text-decoration-thickness: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+code,
+pre {
+  font-family: var(--font-code);
+  font-size: 0.875rem;
+}
+
+pre {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Page frame */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--strong);
+  color: var(--on-strong);
+  padding: 8px 16px;
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+
+.site-header,
+.site-footer,
+main {
+  width: min(100% - 40px, var(--content-width));
+  margin-inline: auto;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 32px;
+  border-bottom: 1px solid var(--divider);
+  padding: 20px 0;
+}
+
+.site-name {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-header ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header li {
+  margin: 0;
+}
+
+.site-header [aria-current="page"] {
+  text-decoration-thickness: 3px;
+}
+
+section {
+  border-top: 1px solid var(--divider);
+  padding: 48px 0 32px;
+}
+
+section:first-child {
+  border-top: 0;
+}
+
+.site-footer {
+  border-top: 1px solid var(--divider);
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  padding: 24px 0 48px;
+}
+
+/* Text styles */
+.lead {
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.notice {
+  max-width: none;
+  border: 1px solid var(--divider);
+  background: var(--surface);
+  margin: 24px 0;
+  padding: 20px 24px;
+}
+
+.notice p:last-child {
+  margin-bottom: 0;
+}
+
+.headline {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.dry-run {
+  background: var(--strong);
+  color: var(--on-strong);
+  font-weight: 600;
+  margin: 0;
+  padding: 12px 20px;
+  max-width: none;
+  text-align: center;
+}
+
+.tag {
+  display: inline-block;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 1px 8px;
+}
+
+.pass {
+  color: var(--pass);
+  font-weight: 600;
+}
+
+.fail {
+  color: var(--fail);
+  font-weight: 600;
+}
+
+/* Tables scroll sideways on small screens, so the page never does. */
+.table-frame {
+  overflow-x: auto;
+  margin: 16px 0 24px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+caption {
+  color: var(--text-muted);
+  padding-bottom: 8px;
+  text-align: left;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--divider);
+  padding: 12px 24px 12px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font-weight: 600;
+}
+
+thead th {
+  border-bottom-color: var(--control-border);
+  white-space: nowrap;
+}
+
+td.count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.task-cell {
+  min-width: 300px;
+}
+
+.task-cell p,
+.task-cell ol {
+  font-weight: 400;
+  margin: 4px 0;
+}
+
+/* Controls */
+button,
+select {
+  min-height: 36px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9375rem;
+  padding: 6px 12px;
+}
+
+button:hover,
+select:hover {
+  background: var(--surface);
+}
+
+button[aria-pressed="true"] {
+  border-color: var(--strong);
+  background: var(--strong);
+  color: var(--on-strong);
+}
+
+button[aria-pressed="true"] span {
+  color: inherit;
+}
+
+summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin: 24px 0 16px;
+}
+
+.filters label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.trial-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 230px;
+}
+
+/* Transcripts */
+.steps {
+  max-width: none;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  border-left: 3px solid var(--divider);
+  background: var(--surface);
+  margin: 0 0 12px;
+  padding: 12px 20px;
+}
+
+.step-label {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  select {
+    transition: background-color 150ms ease-out;
+  }
+}
+
+@media print {
+  .site-header ul,
+  .skip-link,
+  .filters {
+    display: none;
+  }
+}

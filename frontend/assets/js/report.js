@@ -1,0 +1,133 @@
+import { loadData, showDryRunBanner, startPage } from './data.js';
+import { makeElement, makeGrade, makeRow, makeRowHeader } from './dom.js';
+import { categoryNames, formatCount } from './format.js';
+import { showTranscript } from './transcript.js';
+
+const status = document.querySelector('#status');
+const filters = document.querySelector('#filters');
+const tableBody = document.querySelector('#tasks tbody');
+const transcriptArea = document.querySelector('#transcript');
+
+const resultTests = {
+    all: () => true,
+    failed: (result) => result?.both_passes < result?.trials,
+    passed: (result) => result?.both_passes === result?.trials,
+};
+
+/** Return the cell that explains a task, with its criteria folded away. */
+function makeTaskCell(task) {
+    const cell = makeRowHeader(task.id);
+    cell.className = 'task-cell';
+    if (task.control_case) {
+        cell.append(' ', makeElement('span', { class: 'tag' }, 'Control'));
+    }
+    cell.append(
+        makeElement('p', { class: 'muted' }, task.user_request),
+        makeElement(
+            'details', {}, makeElement('summary', {}, 'Criteria'),
+            makeElement('ol', {}, ...task.success_criteria.map(
+                (criterion) => makeElement('li', {}, criterion),
+            )),
+            makeElement('p', { class: 'muted' }, task.notes),
+        ),
+    );
+    return cell;
+}
+
+/** Open a trial and mark its button as the current one. */
+async function openTrial(button, file, task) {
+    try {
+        const trial = await loadData(file);
+        document.querySelector('button[aria-pressed="true"]')
+            ?.setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-pressed', 'true');
+        showTranscript(transcriptArea, trial, task);
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}
+
+/** Return a button that opens one trial. */
+function makeTrialButton(entry, task) {
+    const passed = entry.outcome_passed && entry.process_passed;
+    const button = makeElement(
+        'button', { type: 'button', 'aria-pressed': 'false' },
+        `Trial ${entry.trial}: `, makeGrade(passed),
+    );
+    button.addEventListener(
+        'click', () => openTrial(button, entry.file, task),
+    );
+    return button;
+}
+
+/** Return the cells for a task's results, or none before results exist. */
+function makeResultCells(result, task) {
+    if (!result) {
+        return [];
+    }
+    return [
+        ...['outcome', 'process'].map((grade) => makeElement(
+            'td', { class: 'count' },
+            formatCount(result[`${grade}_passes`], result.trials),
+        )),
+        makeElement('td', {}, makeElement(
+            'div', { class: 'trial-buttons' },
+            ...result.trial_files.map((entry) => makeTrialButton(entry, task)),
+        )),
+    ];
+}
+
+/** Return a table row for a task. */
+function makeTaskRow(task, result) {
+    return makeRow(
+        makeTaskCell(task),
+        makeElement('td', {}, categoryNames[task.category]),
+        makeElement('td', { class: 'count' }, String(task.difficulty)),
+        ...makeResultCells(result, task),
+    );
+}
+
+/** Show the tasks that match the filters. */
+function showTasks(tasks, models) {
+    const { model, category, result: resultFilter } = filters.elements;
+    const results = models[model.value]?.tasks ?? [];
+    const findResult = (task) =>
+        results.find((result) => result.task_id === task.id);
+    const chosen = tasks.filter((task) =>
+        ['all', task.category].includes(category.value) &&
+        (!results.length || findResult(task)) &&
+        resultTests[resultFilter.value](findResult(task)));
+    tableBody.replaceChildren(
+        ...chosen.map((task) => makeTaskRow(task, findResult(task))),
+    );
+    transcriptArea.hidden = true;
+    status.textContent = `Showing ${chosen.length} of ${tasks.length} tasks.`;
+}
+
+/** Fill in the filter choices. Some appear only when there are results. */
+function setUpFilters(models) {
+    const { model, category } = filters.elements;
+    category.append(...Object.entries(categoryNames).map(
+        ([value, name]) => makeElement('option', { value }, name),
+    ));
+    model.append(...models.map((entry, index) => makeElement(
+        'option', { value: index }, entry.model.name,
+    )));
+    for (const element of document.querySelectorAll('[data-needs-results]')) {
+        element.hidden = !models.length;
+    }
+    document.querySelector('#no-results').hidden = models.length > 0;
+}
+
+/** Load the data and show the table. */
+async function setUpReport() {
+    const [summary, tasks] = await Promise.all([
+        loadData('summary.json'), loadData('tasks.json'),
+    ]);
+    showDryRunBanner(summary);
+    setUpFilters(summary.models);
+    filters.addEventListener('change', () => showTasks(tasks, summary.models));
+    showTasks(tasks, summary.models);
+}
+
+startPage(setUpReport, status);

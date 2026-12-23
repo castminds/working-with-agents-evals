@@ -1,0 +1,98 @@
+"""Copy the tasks and results into frontend/data, which the site reads.
+
+Netlify publishes only the frontend folder, so the site cannot read results/
+directly. Run from the repository root:
+    python3 -m scripts.export_site_data            Update frontend/data
+    python3 -m scripts.export_site_data --check    Fail if it is out of date
+    python3 -m scripts.export_site_data --preview  Build a dry-run copy of the
+                                                   site in dry_run_output/site
+"""
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from evals.runner import DRY_RUN_FOLDER
+from evals.summarize import RESULTS_FOLDER
+from evals.task_files import load_tasks
+
+ROOT = Path(__file__).resolve().parent.parent
+FRONTEND = ROOT / "frontend"
+TASK_FIELDS = (
+    "id", "category", "difficulty", "control_case", "user_request",
+    "success_criteria", "notes",
+)
+
+
+def collect_files(results_folder):
+    """Return the text of each file the site needs, by relative path."""
+    tasks = [
+        {field: task[field] for field in TASK_FIELDS} for task in load_tasks()
+    ]
+    files = {
+        "tasks.json": json.dumps(tasks, indent=2, ensure_ascii=False) + "\n",
+        "summary.json": (results_folder / "summary.json").read_text(
+            encoding="utf-8"
+        ),
+    }
+    for path in sorted((results_folder / "transcripts").rglob("*.json")):
+        relative = path.relative_to(results_folder).as_posix()
+        files[relative] = path.read_text(encoding="utf-8")
+    return files
+
+
+def read_exported(data_folder):
+    """Return the text of each file already exported, by relative path."""
+    return {
+        path.relative_to(data_folder).as_posix(): path.read_text(
+            encoding="utf-8"
+        )
+        for path in sorted(data_folder.rglob("*.json"))
+    }
+
+
+def export_files(files, data_folder):
+    """Replace the data folder, so no old trial is left behind."""
+    shutil.rmtree(data_folder, ignore_errors=True)
+    for relative, text in files.items():
+        path = data_folder / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+def build_preview():
+    """Copy the site with dry-run data to a folder that git ignores."""
+    preview = ROOT / DRY_RUN_FOLDER / "site"
+    shutil.rmtree(preview, ignore_errors=True)
+    shutil.copytree(FRONTEND, preview,
+                    ignore=shutil.ignore_patterns("data"))
+    export_files(collect_files(ROOT / DRY_RUN_FOLDER), preview / "data")
+    return preview
+
+
+def main():
+    """Export the data, check it, or build a preview."""
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--preview", action="store_true")
+    options = parser.parse_args()
+
+    if options.preview:
+        print(f"Built a preview in {build_preview().relative_to(ROOT)}.")
+        return 0
+    files = collect_files(RESULTS_FOLDER)
+    if options.check:
+        is_current = files == read_exported(FRONTEND / "data")
+        print("The site data is current." if is_current else
+              "The site data is out of date. Run: "
+              "python3 -m scripts.export_site_data")
+        return 0 if is_current else 1
+    export_files(files, FRONTEND / "data")
+    print(f"Exported {len(files)} files to frontend/data.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

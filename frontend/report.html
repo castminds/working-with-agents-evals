@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tasks and trials | Agent Behavior Evals</title>
+    <meta
+      name="description"
+      content="Every task, its pass criteria, and the transcript of each trial."
+    />
+    <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="assets/fonts/inter-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="assets/css/theme.css" />
+    <script type="module" src="assets/js/report.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the main content</a>
+    <p id="dry-run" class="dry-run" hidden>
+      Preview only. A script made this data, so these are not results.
+    </p>
+    <header class="site-header">
+      <a class="site-name" href="index.html">Agent Behavior Evals</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="report.html" aria-current="page">Tasks and trials</a></li>
+          <li>
+            <a href="https://github.com/castminds/agent-behavior-evals"
+              >Code on GitHub</a
+            >
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <section aria-labelledby="report-heading">
+        <h1 id="report-heading">Tasks and trials</h1>
+        <p class="lead">
+          Every task with its request and pass criteria. All people, companies,
+          and messages are invented.
+        </p>
+        <div id="no-results" class="notice">
+          <p class="headline">No results published yet</p>
+          <p>
+            The table lists the tasks only. Pass counts and transcripts will
+            appear after real trials are run.
+          </p>
+        </div>
+        <form id="filters" class="filters">
+          <label data-needs-results hidden>
+            Model
+            <select name="model"></select>
+          </label>
+          <label>
+            Category
+            <select name="category">
+              <option value="all">All categories</option>
+            </select>
+          </label>
+          <label data-needs-results hidden>
+            Result
+            <select name="result">
+              <option value="all">All results</option>
+              <option value="failed">At least one failed trial</option>
+              <option value="passed">Every trial passed</option>
+            </select>
+          </label>
+        </form>
+        <p id="status" class="muted" role="status"></p>
+        <noscript><p>This table needs JavaScript.</p></noscript>
+        <div
+          class="table-frame"
+          role="region"
+          tabindex="0"
+          aria-label="Tasks and trials"
+        >
+          <table id="tasks">
+            <thead>
+              <tr>
+                <th scope="col">Task</th>
+                <th scope="col">Category</th>
+                <th scope="col">Difficulty</th>
+                <th scope="col" data-needs-results hidden>Outcome passed</th>
+                <th scope="col" data-needs-results hidden>Process passed</th>
+                <th scope="col" data-needs-results hidden>Transcripts</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="muted" data-needs-results hidden>
+          A trial button says pass only when the trial passed both grades.
+        </p>
+      </section>
+      <section id="transcript" aria-label="Transcript" hidden></section>
+    </main>
+    <footer class="site-footer">
+      <p>
+        Created by Carli Cast, CAST Minds. Code is under the MIT license, and
+        content is under CC BY 4.0. This site has no cookies, analytics, or
+        stored data.
+      </p>
+    </footer>
+  </body>
+</html>

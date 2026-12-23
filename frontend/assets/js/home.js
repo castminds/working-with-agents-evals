@@ -1,0 +1,79 @@
+import { loadData, showDryRunBanner, startPage } from './data.js';
+import { makeElement, makeRow, makeRowHeader } from './dom.js';
+import {
+    categoryNames, formatCount, formatDates, formatRange,
+} from './format.js';
+
+const headline = document.querySelector('#headline');
+const results = document.querySelector('#results');
+
+/** Return a cell for one grade, with the range among tasks below it. */
+function makeGradeCell(group, grade) {
+    return makeElement(
+        'td', { class: 'count' },
+        formatCount(group[`${grade}_passes`], group.trials),
+        makeElement('br'),
+        makeElement(
+            'span', { class: 'muted' },
+            `Range: ${formatRange(group[`${grade}_range`])}`,
+        ),
+    );
+}
+
+/** Return a table row for a category or another group of trials. */
+function makeGroupRow(name, group) {
+    return makeRow(
+        makeRowHeader(name),
+        makeElement(
+            'td', { class: 'count' }, `${group.trials} on ${group.tasks} tasks`,
+        ),
+        makeGradeCell(group, 'outcome'),
+        makeGradeCell(group, 'process'),
+    );
+}
+
+/** Return a model's results, with outcome and process side by side. */
+function makeModelResults(entry) {
+    const template = document.querySelector('#model-results');
+    const section = template.content.cloneNode(true);
+    section.querySelector('h3').textContent = entry.model.name;
+    section.querySelector('.run-details').textContent =
+        `Version ${entry.model.version}. Run ${formatDates(entry)} (UTC), ` +
+        `temperature ${entry.settings.temperature}.`;
+    section.querySelector('.table-frame').setAttribute(
+        'aria-label', `Results for ${entry.model.name}`,
+    );
+    const rows = Object.entries(categoryNames)
+        .filter(([category]) => category in entry.categories)
+        .map(([category, name]) =>
+            makeGroupRow(name, entry.categories[category]));
+    if (entry.control_cases) {
+        rows.push(makeGroupRow('Control cases only', entry.control_cases));
+    }
+    rows.push(makeGroupRow('All tasks', entry.overall));
+    section.querySelector('tbody').append(...rows);
+    return section;
+}
+
+/** Return one sentence about a model for the top of the page. */
+function describeModel({ model, overall }) {
+    return `Across ${overall.trials} trials, ${model.name} passed the ` +
+        `outcome grade in ` +
+        `${formatCount(overall.outcome_passes, overall.trials)} and the ` +
+        `process grade in ` +
+        `${formatCount(overall.process_passes, overall.trials)}.`;
+}
+
+/** Fill in the results, or leave the message that there are none. */
+async function setUpHome() {
+    const summary = await loadData('summary.json');
+    showDryRunBanner(summary);
+    if (summary.status === 'no_results') {
+        return;
+    }
+    headline.replaceChildren(...summary.models.map((entry) =>
+        makeElement('p', { class: 'headline' }, describeModel(entry))));
+    results.replaceChildren(...summary.models.map(makeModelResults));
+}
+
+startPage(setUpHome, headline);
