@@ -1,0 +1,119 @@
+"""Check the repository for content that should not be published.
+
+Looks for access keys, tracking links, contact details, em dashes, emojis,
+and broken local links. Access keys are also searched for in the git history.
+Run from the repository root:
+    python3 -m scripts.check_content
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TEXT_TYPES = {
+    "", ".css", ".example", ".html", ".ini", ".js", ".json", ".md", ".py",
+    ".svg", ".toml", ".txt", ".yaml",
+}
+# The Creative Commons and Inter licenses are standard texts, kept as issued.
+SKIPPED_FILES = {"LICENSE-CONTENT", "OFL-inter.txt"}
+
+SECRET_PATTERNS = {
+    "access key": (
+        r"\b(?:sk-|gsk_|gh[opsu]_|github_pat_|nfp_|AKIA|AIza|xox[abp]-)"
+        r"[\w-]{12,}"
+    ),
+    "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY",
+    "filled-in secret": (
+        r"(?i)\b\w*(?:api_key|secret|token|password)[\"']?\s*[=:]\s*"
+        r"[\"']?(?=[\w-]*\d)[\w-]{20,}"
+    ),
+}
+STYLE_PATTERNS = {
+    "em dash": r"\u2014|&mdash;|&#8212;",
+    "emoji": r"[\u2600-\u27bf\U0001f000-\U0001faff]",
+    "tracking link": r"[?&](?:utm_[a-z]+|fbclid|gclid|mc_eid)=",
+    # Only domains reserved for examples are allowed.
+    "email address": (
+        r"[\w.+-]+@(?!(?:[\w-]+\.)?example(?:\.com)?\b)[\w-]+\.\w+"
+    ),
+    "phone number": r"\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b",
+}
+LINK = re.compile(r'(?:href|src)="([^"$]+)"|\]\(([^)]+)\)')
+
+
+def run_git(*arguments):
+    """Return the output of a git command."""
+    return subprocess.run(
+        ["git", *arguments], cwd=ROOT, check=True, capture_output=True,
+        text=True, errors="replace",
+    ).stdout
+
+
+def list_text_files():
+    """Return each text file git tracks or would add."""
+    names = run_git(
+        "ls-files", "--cached", "--others", "--exclude-standard"
+    ).splitlines()
+    paths = [ROOT / name for name in sorted(names)]
+    return [
+        path for path in paths
+        if path.exists() and path.suffix in TEXT_TYPES
+        and path.name not in SKIPPED_FILES
+        # This file contains the patterns themselves.
+        and path != Path(__file__).resolve()
+    ]
+
+
+def find_patterns(name, text, patterns):
+    """Return a message for each unwanted pattern in some text."""
+    return [
+        f"{name}:{number}: {label}"
+        for number, line in enumerate(text.splitlines(), start=1)
+        for label, pattern in patterns.items()
+        if re.search(pattern, line)
+    ]
+
+
+def find_broken_links(path, text):
+    """Return a message for each local link with no matching file."""
+    messages = []
+    for match in LINK.finditer(text):
+        target = (match[1] or match[2]).split("#")[0].split("?")[0]
+        is_local = target and not re.match(r"[a-z]+:", target)
+        if is_local and not (path.parent / target).exists():
+            messages.append(f"{path.relative_to(ROOT)}: missing {target}")
+    return messages
+
+
+def find_history_secrets():
+    """Return a message for each commit that adds something like a key."""
+    messages = []
+    for commit in run_git("rev-list", "--all").split():
+        changes = run_git("show", "--format=%B", "--unified=0", commit)
+        added = "\n".join(
+            line for line in changes.splitlines() if not line.startswith("-")
+        )
+        messages += find_patterns(
+            f"commit {commit[:7]}", added, SECRET_PATTERNS
+        )
+    return messages
+
+
+def main():
+    """Report every problem and return the number found."""
+    problems = []
+    for path in list_text_files():
+        text = path.read_text(encoding="utf-8")
+        problems += find_patterns(
+            path.relative_to(ROOT), text, SECRET_PATTERNS | STYLE_PATTERNS
+        )
+        if path.suffix in {".html", ".md"}:
+            problems += find_broken_links(path, text)
+    problems += find_history_secrets()
+    print("\n".join(problems) or "No problems found.")
+    return len(problems)
+
+
+if __name__ == "__main__":
+    sys.exit(1 if main() else 0)

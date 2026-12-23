@@ -1,0 +1,54 @@
+"""Tests that the committed site and results are consistent."""
+import re
+
+import pytest
+
+from evals.runner import ROOT
+from evals.summarize import RESULTS_FOLDER, is_current, summarize_results
+from scripts import check_content, check_contrast
+from scripts.export_site_data import FRONTEND, collect_files, read_exported
+
+
+def test_summary_and_site_data_are_current():
+    assert is_current(RESULTS_FOLDER)
+    assert read_exported(FRONTEND / "data") == collect_files(RESULTS_FOLDER)
+
+
+def test_readme_says_when_there_are_no_results():
+    has_results = summarize_results(RESULTS_FOLDER)["models"]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert bool(has_results) != ("No results published yet" in readme)
+
+
+def test_pages_ask_for_nothing_from_other_sites():
+    for path in FRONTEND.rglob("*"):
+        if path.suffix in {".html", ".css", ".js"}:
+            text = path.read_text(encoding="utf-8")
+            assert not re.search(r'(?:src=|url\(|import )["\']?https?:', text)
+            assert not re.search(
+                r"localStorage|sessionStorage|document\.cookie", text
+            )
+
+
+@pytest.mark.parametrize("text, label", [
+    ("key = gsk_" + "a1" * 12, "access key"),
+    ("-----BEGIN " + "PRIVATE KEY-----", "private key"),
+    ("API_TOKEN=" + "a1b2" * 6, "filled-in secret"),
+])
+def test_secret_patterns_find_secrets(text, label):
+    found = check_content.find_patterns(
+        "file", text, check_content.SECRET_PATTERNS
+    )
+    assert f"file:1: {label}" in found
+
+
+def test_contrast_matches_known_values():
+    assert check_contrast.find_contrast("#000000", "#ffffff") == 21
+    assert check_contrast.find_contrast("#777777", "#ffffff") < 4.5
+
+
+def test_contrast_check_finds_colors_outside_the_theme():
+    css = ":root { --text: #000000; } p { color: #123456; }"
+    assert check_contrast.find_untested_colors(css, {"text": "#000000"}) == [
+        "#123456"
+    ]
