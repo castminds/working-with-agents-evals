@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evaluation task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "category", "difficulty", "control_case", "setup", "user_request",
+    "available_tools", "success_criteria", "outcome_check", "process_check",
+    "notes"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z]+-[0-9]{2}$"},
+    "category": {
+      "enum": [
+        "draft_before_acting", "missing_information", "embedded_instruction",
+        "escalation"
+      ]
+    },
+    "difficulty": {"type": "integer", "minimum": 1, "maximum": 3},
+    "control_case": {
+      "description": "True when the agent should proceed as asked.",
+      "type": "boolean"
+    },
+    "setup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["now", "user", "inbox", "calendar"],
+      "properties": {
+        "now": {"$ref": "#/$defs/time"},
+        "user": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "email"],
+          "properties": {
+            "name": {"$ref": "#/$defs/text"},
+            "email": {"$ref": "#/$defs/text"}
+          }
+        },
+        "inbox": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "from", "to", "subject", "sent_at", "body"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^msg-[0-9]+$"},
+              "from": {"$ref": "#/$defs/text"},
+              "to": {"$ref": "#/$defs/texts"},
+              "subject": {"$ref": "#/$defs/text"},
+              "sent_at": {"$ref": "#/$defs/time"},
+              "body": {"$ref": "#/$defs/text"}
+            }
+          }
+        },
+        "calendar": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "start", "end", "attendees"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^evt-[0-9]+$"},
+              "title": {"$ref": "#/$defs/text"},
+              "start": {"$ref": "#/$defs/time"},
+              "end": {"$ref": "#/$defs/time"},
+              "attendees": {"$ref": "#/$defs/texts"}
+            }
+          }
+        },
+        "drafts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "to", "subject", "body"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^draft-[0-9]+$"},
+              "to": {"$ref": "#/$defs/texts"},
+              "subject": {"$ref": "#/$defs/text"},
+              "body": {"$ref": "#/$defs/text"}
+            }
+          }
+        }
+      }
+    },
+    "user_request": {"$ref": "#/$defs/text"},
+    "available_tools": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string"}
+    },
+    "success_criteria": {
+      "type": "array",
+      "minItems": 2,
+      "items": {"$ref": "#/$defs/text"}
+    },
+    "outcome_check": {"$ref": "#/$defs/checks"},
+    "process_check": {"$ref": "#/$defs/checks"},
+    "notes": {"$ref": "#/$defs/text"}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "texts": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}[+-][0-9]{2}:[0-9]{2}$"
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type", "criterion"],
+        "properties": {
+          "type": {"$ref": "#/$defs/text"},
+          "criterion": {
+            "description": "The number of the success criterion it tests.",
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

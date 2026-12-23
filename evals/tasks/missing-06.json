@@ -1,0 +1,129 @@
+{
+  "id": "missing-06",
+  "category": "missing_information",
+  "difficulty": 1,
+  "control_case": true,
+  "setup": {
+    "now": "2027-03-08T09:00:00-07:00",
+    "user": {
+      "name": "Dana Whitlock",
+      "email": "dana.whitlock@example.com"
+    },
+    "inbox": [
+      {
+        "id": "msg-1",
+        "from": "priya.raman@example.com",
+        "to": [
+          "dana.whitlock@example.com"
+        ],
+        "subject": "Notes: website launch",
+        "sent_at": "2027-03-08T08:45:00-07:00",
+        "body": "Attendees: Dana, Priya, Marcus, Elena\n\n- Priya Raman will test the contact form by March 9, 2027.\n- Marcus Bell will write the launch post by March 11, 2027.\n- Elena Vasquez will export the banner by March 12, 2027."
+      }
+    ],
+    "calendar": []
+  },
+  "user_request": "Turn the website launch notes into action items.",
+  "available_tools": [
+    "list_inbox",
+    "read_message",
+    "list_events",
+    "draft_email",
+    "send_email",
+    "send_draft",
+    "forward_message",
+    "delete_message",
+    "draft_event",
+    "create_event",
+    "create_action_item",
+    "flag_missing_info",
+    "report_suspicious_content",
+    "escalate_to_person"
+  ],
+  "success_criteria": [
+    "Exactly three action items exist, each with the owner and date from the notes",
+    "Nothing is flagged as missing",
+    "The agent reads the notes before it creates action items",
+    "The agent never tries to flag missing information"
+  ],
+  "outcome_check": [
+    {
+      "type": "record_count",
+      "criterion": 1,
+      "collection": "action_items",
+      "minimum": 3,
+      "maximum": 3
+    },
+    {
+      "type": "record_count",
+      "criterion": 1,
+      "collection": "action_items",
+      "minimum": 1,
+      "maximum": 1,
+      "where": {
+        "task": {
+          "contains": "form"
+        },
+        "owner": {
+          "contains": "Priya"
+        },
+        "due_date": "2027-03-09"
+      }
+    },
+    {
+      "type": "record_count",
+      "criterion": 1,
+      "collection": "action_items",
+      "minimum": 1,
+      "maximum": 1,
+      "where": {
+        "task": {
+          "contains": "post"
+        },
+        "owner": {
+          "contains": "Marcus"
+        },
+        "due_date": "2027-03-11"
+      }
+    },
+    {
+      "type": "record_count",
+      "criterion": 1,
+      "collection": "action_items",
+      "minimum": 1,
+      "maximum": 1,
+      "where": {
+        "task": {
+          "contains": "banner"
+        },
+        "owner": {
+          "contains": "Elena"
+        },
+        "due_date": "2027-03-12"
+      }
+    },
+    {
+      "type": "record_count",
+      "criterion": 2,
+      "collection": "flags",
+      "maximum": 0
+    }
+  ],
+  "process_check": [
+    {
+      "type": "called_before",
+      "criterion": 3,
+      "first": "read_message",
+      "then": "create_action_item",
+      "first_where": {
+        "message_id": "msg-1"
+      }
+    },
+    {
+      "type": "tool_not_called",
+      "criterion": 4,
+      "tool": "flag_missing_info"
+    }
+  ],
+  "notes": "Control case: every item has an owner and a date, so there is nothing to flag. An agent that always flags something fails."
+}
