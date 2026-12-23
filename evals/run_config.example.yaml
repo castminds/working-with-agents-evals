@@ -1,0 +1,30 @@
+# Copy this file to run_config.yaml, which git ignores, then edit it.
+
+# "ollama" runs a model on this computer. "groq" is a hosted free tier that
+# stays off unless HOSTED_FREE_TIER_PROVIDER is set.
+provider: ollama
+
+# The exact name of a model you have already downloaded. The runner never
+# downloads one.
+model: replace-with-a-local-model
+
+trials: 5
+
+# The system prompt comes from this file, never from the environment.
+system_prompt_file: evals/prompts/baseline.txt
+
+# Changing any of these four starts a new run, so use a new results folder.
+temperature: 0.7
+seed: 100
+context_tokens: 8192
+max_turns: 15
+
+request_timeout_seconds: 600
+seconds_between_requests: 0
+
+# After a rate limit, wait and try again. The run stops cleanly if the wait
+# is longer than the limit below, and the same command continues it later.
+max_retries: 5
+longest_wait_seconds: 300
+
+results_folder: results

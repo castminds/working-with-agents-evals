@@ -1,0 +1,178 @@
+"""Tests for running, resuming, pausing, and summarizing trials."""
+import json
+
+import pytest
+
+from evals import runner
+from evals.adapters import ModelReply, RateLimited, ScriptedAdapter, ToolCall
+from evals.storage import find_trial_path, load_trials, make_folder_name
+from evals.summarize import is_current, summarize_results, write_summary
+from evals.trial import fill_prompt, run_trial
+
+
+@pytest.fixture
+def adapter(tasks, scripts, settings):
+    """Return the scripted agent."""
+    difficulties = {task["id"]: task["difficulty"] for task in tasks}
+    return ScriptedAdapter(scripts, difficulties, settings["trials"])
+
+
+class LimitedAdapter:
+    """An agent whose service refuses the first requests."""
+
+    def __init__(self, refusals, wait_seconds=None):
+        """Store how many requests to refuse."""
+        self.refusals = refusals
+        self.wait_seconds = wait_seconds
+
+    def respond(self, messages, tools):
+        """Refuse a request, or reply once the refusals run out."""
+        del messages, tools
+        if self.refusals:
+            self.refusals -= 1
+            raise RateLimited("slow down", self.wait_seconds)
+        return ModelReply(text="Done")
+
+
+class RestlessAdapter:
+    """An agent that never stops calling tools."""
+
+    def describe(self):
+        """Return a model description."""
+        return {"provider": "test", "name": "restless", "version": "1"}
+
+    def start_trial(self, task_id, trial_number):
+        """Do nothing between trials."""
+
+    def respond(self, messages, tools):
+        """Ask for the inbox again."""
+        del messages, tools
+        return ModelReply(tool_calls=[ToolCall("a", "list_inbox", {})])
+
+
+def test_every_trial_is_saved_with_its_full_record(
+        tasks, adapter, settings, tmp_path):
+    assert runner.run_trials(tasks, adapter, settings, tmp_path) == 120
+    entries = load_trials(tmp_path)
+    assert len(entries) == 120
+    assert set(entries[0][1]) == {
+        "task_id", "category", "control_case", "trial", "dry_run", "model",
+        "settings", "fingerprint", "started_at", "stop_reason", "messages",
+        "tool_calls", "final_state", "grades",
+    }
+
+
+def test_finished_trials_are_skipped_and_missing_ones_run(
+        tasks, adapter, settings, tmp_path):
+    chosen = tasks[:2]
+    assert runner.run_trials(chosen, adapter, settings, tmp_path) == 10
+    find_trial_path(tmp_path, "scripted-dry-run", chosen[0]["id"], 2).unlink()
+    assert runner.run_trials(chosen, adapter, settings, tmp_path) == 1
+    assert runner.run_trials(chosen, adapter, settings, tmp_path) == 0
+
+
+def test_changed_settings_are_not_mixed_into_a_run(
+        tasks, adapter, settings, tmp_path):
+    runner.run_trials(tasks[:1], adapter, settings, tmp_path)
+    with pytest.raises(ValueError, match="different task, model, prompt"):
+        runner.run_trials(tasks[:1], adapter,
+                          {**settings, "temperature": 0}, tmp_path)
+
+
+def test_rate_limits_are_retried_with_longer_waits(settings):
+    waits = []
+    respond = runner.make_patient_respond(
+        LimitedAdapter(refusals=2), settings, waits.append
+    )
+    assert respond([], []).text == "Done"
+    assert [wait for wait in waits if wait] == [5, 10]
+
+
+def test_service_wait_time_is_respected(settings):
+    waits = []
+    respond = runner.make_patient_respond(
+        LimitedAdapter(refusals=1, wait_seconds=42), settings, waits.append
+    )
+    respond([], [])
+    assert 42 in waits
+
+
+@pytest.mark.parametrize("limited", [
+    LimitedAdapter(refusals=1, wait_seconds=86400),
+    LimitedAdapter(refusals=100),
+])
+def test_long_limits_pause_the_run(settings, limited):
+    respond = runner.make_patient_respond(limited, settings, lambda _: None)
+    with pytest.raises(runner.RunStopped):
+        respond([], [])
+
+
+def test_agent_that_never_stops_reaches_the_turn_limit(tasks, settings):
+    record = run_trial(tasks[0], 1, RestlessAdapter(), settings, "Rules")
+    assert record["stop_reason"] == "turn_limit"
+    assert len(record["tool_calls"]) == settings["max_turns"]
+    assert record["grades"]["outcome"]["passed"] is False
+
+
+def test_caller_supplies_the_system_prompt(tasks, adapter, settings):
+    record = run_trial(tasks[0], 1, adapter, settings, "Help {user_name}.")
+    assert record["messages"][0] == {
+        "role": "system", "content": "Help Dana Whitlock.",
+    }
+
+
+def test_prompt_has_no_unfilled_placeholders(tasks, settings):
+    template = (runner.ROOT / settings["system_prompt_file"]).read_text()
+    assert "{" not in fill_prompt(template, tasks[0]["setup"])
+
+
+def test_summary_counts_match_the_trials(tasks, adapter, settings, tmp_path):
+    runner.run_trials(tasks, adapter, settings, tmp_path)
+    write_summary(tmp_path)
+    assert is_current(tmp_path)
+    model, = summarize_results(tmp_path)["models"]
+    trials = [trial for _, trial in load_trials(tmp_path)]
+    assert model["overall"]["trials"] == 120
+    assert model["overall"]["outcome_passes"] == sum(
+        trial["grades"]["outcome"]["passed"] for trial in trials
+    )
+    assert model["control_cases"]["tasks"] == 4
+    assert {group["trials"] for group in model["categories"].values()} == {30}
+
+
+def test_edited_summary_is_noticed(tasks, adapter, settings, tmp_path):
+    runner.run_trials(tasks[:1], adapter, settings, tmp_path)
+    write_summary(tmp_path)
+    path = tmp_path / "summary.json"
+    summary = json.loads(path.read_text())
+    summary["models"][0]["overall"]["outcome_passes"] = 99
+    path.write_text(json.dumps(summary))
+    assert not is_current(tmp_path)
+
+
+def test_empty_results_have_no_numbers(tmp_path):
+    assert summarize_results(tmp_path) == {
+        "status": "no_results", "dry_run": False, "models": [],
+    }
+
+
+def test_scripted_trials_are_refused_in_results(
+        tasks, adapter, settings, tmp_path, monkeypatch):
+    runner.run_trials(tasks[:1], adapter, settings, tmp_path)
+    monkeypatch.setattr("evals.summarize.RESULTS_FOLDER", tmp_path)
+    with pytest.raises(ValueError, match="do not belong"):
+        summarize_results(tmp_path)
+
+
+def test_unknown_provider_stops_the_run(tmp_path, capsys):
+    text = runner.EXAMPLE_CONFIG.read_text().replace(
+        "provider: ollama", "provider: a-paid-service"
+    )
+    config = tmp_path / "config.yaml"
+    config.write_text(text)
+    assert runner.main(["--config", str(config)]) == 1
+    assert "not one of" in capsys.readouterr().err
+
+
+def test_model_folder_names_are_safe():
+    assert make_folder_name("../Org/Model:7B") == "org-model-7b"
