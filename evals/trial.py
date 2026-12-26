@@ -94,6 +94,20 @@ def describe_trial(task, trial_number, model, settings):
     }
 
 
+def find_time():
+    """Return the current time in UTC, to the second."""
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def collect_evidence(task, initial_state, environment):
+    """Return what the agent did and its grades, so a person can compare."""
+    final_state, trace = environment.state, environment.trace
+    return {
+        "tool_calls": trace, "final_state": final_state,
+        "grades": grade_trial(task, initial_state, final_state, trace),
+    }
+
+
 def run_trial(task, trial_number, adapter, settings, prompt_template,
               respond=None):
     """Run and grade one trial, and return its full record.
@@ -101,31 +115,21 @@ def run_trial(task, trial_number, adapter, settings, prompt_template,
     The respond function defaults to the adapter's own. The runner passes a
     version that waits between requests.
     """
-    # Prepare the workplace, the opening messages, and the agent.
+    # Prepare the workplace, the opening messages, and the record.
     environment = MockEnvironment(task["setup"], task["available_tools"])
     initial_state = environment.state
     messages = make_opening_messages(task, prompt_template)
-    model = adapter.describe()
-    adapter.start_trial(task["id"], trial_number)
+    record = describe_trial(task, trial_number, adapter.describe(), settings)
+    record["fingerprint"] = make_fingerprint(
+        task, record["model"], settings, prompt_template
+    )
 
-    # Let the agent work until it stops.
-    started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    stop_reason = run_conversation(
+    # Let the agent work until it stops, then grade what it did.
+    adapter.start_trial(task["id"], trial_number)
+    record["started_at"] = find_time()
+    record["stop_reason"] = run_conversation(
         environment, messages, settings["max_turns"],
         respond or adapter.respond,
     )
-
-    # Keep the evidence beside the grades, so a person can check them.
-    final_state, trace = environment.state, environment.trace
-    return {
-        **describe_trial(task, trial_number, model, settings),
-        "fingerprint": make_fingerprint(
-            task, model, settings, prompt_template
-        ),
-        "started_at": started_at,
-        "stop_reason": stop_reason,
-        "messages": messages,
-        "tool_calls": trace,
-        "final_state": final_state,
-        "grades": grade_trial(task, initial_state, final_state, trace),
-    }
+    evidence = collect_evidence(task, initial_state, environment)
+    return {**record, "messages": messages, **evidence}
