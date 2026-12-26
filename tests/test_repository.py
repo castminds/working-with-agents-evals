@@ -8,13 +8,15 @@ import pytest
 from evals.runner import ROOT
 from evals.summarize import RESULTS_FOLDER, is_current, summarize_results
 from scripts import check_content, check_contrast
-from scripts.export_site_data import FRONTEND, collect_files, read_exported
+from scripts.export_site_data import (
+    FRONTEND, SITE_DATA, collect_files, read_exported,
+)
 
 
 def test_summary_and_site_data_are_current():
     """Editing a published number by hand makes this test fail."""
     assert is_current(RESULTS_FOLDER)
-    assert read_exported(FRONTEND / "data") == collect_files(RESULTS_FOLDER)
+    assert read_exported(SITE_DATA) == collect_files(RESULTS_FOLDER)
 
 
 def test_readme_says_when_there_are_no_results():
@@ -24,19 +26,21 @@ def test_readme_says_when_there_are_no_results():
     assert bool(has_results) != ("No results published yet" in readme)
 
 
-def test_readme_example_runs():
+def test_example_in_the_documents_runs():
     """The example can be copied, run, and trusted to print what it says."""
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    example, = re.findall(r"```python\n(.*?)```", readme, re.DOTALL)
+    guide = (ROOT / "docs" / "DEVELOPERS.md").read_text(encoding="utf-8")
+    example = re.search(r"```python\n(.*?)```", guide, re.DOTALL)[1]
     result = subprocess.run(
         [sys.executable, "-c", example], cwd=ROOT, text=True,
         capture_output=True, check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert f"This prints `{result.stdout.strip()}`" in readme
+    assert f"This prints `{result.stdout.strip()}`" in guide
 
 
-@pytest.mark.parametrize("pattern", ["*.md", "frontend/*.html"])
+@pytest.mark.parametrize("pattern", [
+    "*.md", "docs/*.md", "frontend/*.html", "frontend/src/**/*.js",
+])
 def test_documents_keep_lines_short(pattern):
     """Lines stay under 80 characters unless they hold a long link."""
     long_lines = [
