@@ -46,6 +46,7 @@ def test_package_runs_alone(tmp_path, package, program):
 
 @pytest.mark.parametrize("package", ["mock_env", "graders"])
 def test_package_holds_no_system_prompt(package):
+    """Reused packages must not bring hidden instructions with them."""
     for path in (EVALS_FOLDER / package).glob("*.py"):
         text = path.read_text(encoding="utf-8")
         assert not re.search(r"you are an? ", text, re.IGNORECASE)

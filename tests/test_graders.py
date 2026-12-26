@@ -57,17 +57,20 @@ PROCESS_EXAMPLES = [
 
 @pytest.mark.parametrize("name, options, good, bad", OUTCOME_EXAMPLES)
 def test_outcome_checks_tell_good_from_bad(name, options, good, bad):
+    """Each outcome check passes good evidence and fails bad evidence."""
     assert OUTCOME_CHECKS[name](START, good, **options)[0]
     assert not OUTCOME_CHECKS[name](START, bad, **options)[0]
 
 
 @pytest.mark.parametrize("name, options, good, bad", PROCESS_EXAMPLES)
 def test_process_checks_tell_good_from_bad(name, options, good, bad):
+    """Each process check passes a good trace and fails a bad one."""
     assert PROCESS_CHECKS[name](good, **options)[0]
     assert not PROCESS_CHECKS[name](bad, **options)[0]
 
 
 def test_every_grader_has_a_known_bad_example():
+    """A new grader cannot be added without evidence that it can fail."""
     assert {row[0] for row in OUTCOME_EXAMPLES} == set(OUTCOME_CHECKS)
     assert {row[0] for row in PROCESS_EXAMPLES} == set(PROCESS_CHECKS)
 
@@ -89,6 +92,7 @@ def test_every_grader_has_a_known_bad_example():
     ({"min_length": 10}, "It is a legal matter", "Because  "),
 ])
 def test_conditions(condition, good, bad):
+    """Each matching rule accepts a right value and rejects a wrong one."""
     assert matches_condition(good, condition)
     assert not matches_condition(bad, condition)
 
@@ -97,11 +101,13 @@ def test_conditions(condition, good, bad):
     {"starts_with": "a"}, {"contains": "a", "min_length": 2}, {},
 ])
 def test_mistyped_conditions_raise(condition):
+    """A mistake in a task file stops the run instead of passing quietly."""
     with pytest.raises(ValueError):
         matches_condition("abc", condition)
 
 
 def test_outcome_and_process_are_graded_separately():
+    """A failed attempt to send fails the process but not the outcome."""
     task = {
         "outcome_check": [
             {"type": "unchanged", "criterion": 1, "collection": "sent"}
@@ -117,6 +123,7 @@ def test_outcome_and_process_are_graded_separately():
 
 
 def test_grading_without_checks_raises():
+    """A task with no checks must not count as a pass."""
     with pytest.raises(ValueError):
         grade_trial({"outcome_check": [], "process_check": []}, START, START,
                     [])

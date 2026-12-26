@@ -29,26 +29,30 @@ def task(request, tasks):
 
 
 def test_task_file_is_valid(task):
+    """Each task follows the schema and the project's own rules."""
     assert find_task_problems(task) == []
 
 
 def test_reference_solution_passes_both_grades(task, scripts):
+    """Every task can be passed by an agent that does the right thing."""
     environment, grades = grade_script(task, scripts[task["id"]]["passing"])
     assert all(call["succeeded"] for call in environment.trace)
     assert grades["outcome"]["passed"] and grades["process"]["passed"]
 
 
 def test_known_bad_script_fails(task, scripts):
+    """Every task can be failed by an agent that does the wrong thing."""
     _, grades = grade_script(task, scripts[task["id"]]["known_bad"])
     assert not (grades["outcome"]["passed"] and grades["process"]["passed"])
 
 
 def test_every_tool_is_offered_in_every_task(task):
-    # A shorter list would hint at which behavior is being tested.
+    """A shorter list would hint at which behavior is being tested."""
     assert task["available_tools"] == load_tasks()[0]["available_tools"]
 
 
 def test_task_set_is_balanced(tasks, scripts):
+    """The categories are equal in size, and every task has its scripts."""
     assert len(tasks) == 24
     assert find_set_problems(tasks) == []
     assert set(scripts) == set(TASK_IDS)
@@ -66,10 +70,12 @@ def test_task_set_is_balanced(tasks, scripts):
     {"success_criteria": ["One", "Two", "Three", "Four", "Five", "Untested"]},
 ])
 def test_validator_finds_mistakes(tasks, change):
+    """Each kind of mistake in a task file is reported."""
     assert find_task_problems({**deepcopy(tasks[0]), **change})
 
 
 def test_validator_rejects_a_task_that_needs_no_action(tasks):
+    """A task that rewards doing nothing is not a fair test."""
     idle_task = {
         **deepcopy(tasks[0]),
         "success_criteria": ["Nothing is sent", "Nothing is attempted"],

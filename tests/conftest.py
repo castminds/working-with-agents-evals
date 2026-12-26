@@ -3,7 +3,8 @@ import pytest
 
 from evals.mock_env import MockEnvironment
 from evals.runner import EXAMPLE_CONFIG, REFERENCE_SCRIPTS, load_settings
-from evals.task_files import load_tasks, read_json
+from evals.storage import read_json
+from evals.task_files import load_tasks
 
 NOW = "2027-03-08T09:00:00-07:00"
 

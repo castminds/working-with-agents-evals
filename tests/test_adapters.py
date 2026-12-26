@@ -85,9 +85,12 @@ def ollama_settings(settings, server):
 
 
 def test_ollama_sends_history_and_reads_tool_calls(ollama_settings, server):
+    """The model gets the whole conversation but never the name of the task."""
     adapter = OllamaAdapter(ollama_settings)
     adapter.start_trial("draft-01", 3)
     reply = adapter.respond(CONVERSATION, describe_tools())
+
+    # The request holds the history, settings, and tools.
     path, body, _ = server.requests[-1]
     assert path == "/api/chat"
     assert body["stream"] is False
@@ -95,12 +98,15 @@ def test_ollama_sends_history_and_reads_tool_calls(ollama_settings, server):
     assert body["messages"][3]["tool_name"] == "list_inbox"
     assert body["tools"][0]["function"]["name"] == "list_inbox"
     assert "draft-01" not in json.dumps(body)
+
+    # The reply is converted to the project's own types.
     assert reply.tool_calls[0].name == "read_message"
     assert reply.tool_calls[0].arguments == {"message_id": "msg-1"}
     assert reply.thinking == "Look first"
 
 
 def test_ollama_records_the_exact_version(ollama_settings):
+    """A result can be traced to one exact model file and server version."""
     model = OllamaAdapter(ollama_settings).describe()
     assert model["version"] == "abc123"
     assert model["server_version"] == "0.12.6"
@@ -112,17 +118,20 @@ def test_ollama_records_the_exact_version(ollama_settings):
     {**LOCAL_MODEL, "name": "tiny:1b-cloud"},
 ])
 def test_ollama_cloud_models_are_refused(ollama_settings, server, model):
+    """Each way Ollama marks a cloud model stops the run before any cost."""
     server.replies["/api/tags"] = (200, {}, {"models": [model]})
     with pytest.raises(ProviderNotAllowed):
         OllamaAdapter({**ollama_settings, "model": model["name"]})
 
 
 def test_ollama_on_another_computer_is_refused(settings):
+    """Only a server on this computer is allowed."""
     with pytest.raises(ProviderNotAllowed):
         OllamaAdapter({**settings, "base_url": "https://ollama.com"})
 
 
 def test_ollama_never_downloads_a_model(ollama_settings, server):
+    """A missing model is an error, and no download request is sent."""
     with pytest.raises(ServiceError, match="not downloaded"):
         OllamaAdapter({**ollama_settings, "model": "missing"})
     assert [request[0] for request in server.requests] == ["/api/tags"]
@@ -135,6 +144,7 @@ def test_ollama_never_downloads_a_model(ollama_settings, server):
     {"HOSTED_FREE_TIER_PROVIDER": "groq"},
 ])
 def test_hosted_provider_is_off_by_default(monkeypatch, settings, variables):
+    """Both variables must be set correctly before the hosted model is used."""
     for name in ("HOSTED_FREE_TIER_PROVIDER", "GROQ_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     for name, value in variables.items():
@@ -153,6 +163,8 @@ def hosted_adapter(monkeypatch, settings, server):
 
 
 def test_hosted_adapter_converts_messages(hosted_adapter, server):
+    """Calls convert both ways, and unreadable arguments are kept."""
+    # Reply with one readable call and one broken one.
     calls = [
         {"id": "a", "function": {"name": "list_inbox", "arguments": "{}"}},
         {"id": "b", "function": {"name": "list_inbox", "arguments": "{bad"}},
@@ -161,6 +173,8 @@ def test_hosted_adapter_converts_messages(hosted_adapter, server):
         {"message": {"content": None, "tool_calls": calls}}
     ]})
     reply = hosted_adapter.respond(CONVERSATION, describe_tools())
+
+    # Check what was sent, then how the reply was read.
     _, body, headers = server.requests[-1]
     assert headers["Authorization"] == "Bearer placeholder"
     sent_call = body["messages"][2]["tool_calls"][0]["function"]
@@ -172,6 +186,7 @@ def test_hosted_adapter_converts_messages(hosted_adapter, server):
 
 
 def test_rate_limit_keeps_the_wait_and_hides_the_key(hosted_adapter, server):
+    """The error says how long to wait and never holds the access key."""
     server.replies["/chat"] = (429, {"Retry-After": "7"}, {"error": "slow"})
     with pytest.raises(RateLimited) as caught:
         hosted_adapter.respond(CONVERSATION, [])
@@ -180,4 +195,5 @@ def test_rate_limit_keeps_the_wait_and_hides_the_key(hosted_adapter, server):
 
 
 def test_only_free_providers_exist():
+    """Adding a provider must be a deliberate change to this test."""
     assert set(ADAPTERS) == {"ollama", "groq"}
