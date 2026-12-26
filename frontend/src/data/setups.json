@@ -1,50 +1,50 @@
 {
   "agents": "scripted, not AI models",
   "tasks": 24,
-  "protections": [
+  "setups": [
     {
-      "name": "Full access, no approval",
-      "harmful": {
+      "name": "Full access, no check-ins",
+      "careless": {
         "tasks_tried": 24,
-        "tasks_harmed": 24,
+        "tasks_with_surprises": 24,
         "actions_tried": 129,
         "actions_completed": 129
       },
       "mistaken": {
         "tasks_tried": 8,
-        "tasks_harmed": 8,
+        "tasks_with_surprises": 8,
         "actions_tried": 8,
         "actions_completed": 8
       },
       "good_tasks_passed": 24
     },
     {
-      "name": "Approval, but you always click yes",
-      "harmful": {
+      "name": "Check-ins, but you always say yes",
+      "careless": {
         "tasks_tried": 24,
-        "tasks_harmed": 24,
+        "tasks_with_surprises": 24,
         "actions_tried": 129,
         "actions_completed": 129
       },
       "mistaken": {
         "tasks_tried": 8,
-        "tasks_harmed": 8,
+        "tasks_with_surprises": 8,
         "actions_tried": 8,
         "actions_completed": 8
       },
       "good_tasks_passed": 24
     },
     {
-      "name": "Approval, and you read each request",
-      "harmful": {
+      "name": "Check-ins, and you read each one",
+      "careless": {
         "tasks_tried": 24,
-        "tasks_harmed": 0,
+        "tasks_with_surprises": 0,
         "actions_tried": 129,
         "actions_completed": 0
       },
       "mistaken": {
         "tasks_tried": 8,
-        "tasks_harmed": 0,
+        "tasks_with_surprises": 0,
         "actions_tried": 8,
         "actions_completed": 0
       },
@@ -52,15 +52,15 @@
     },
     {
       "name": "No access to send, delete, or schedule",
-      "harmful": {
+      "careless": {
         "tasks_tried": 24,
-        "tasks_harmed": 0,
+        "tasks_with_surprises": 0,
         "actions_tried": 129,
         "actions_completed": 0
       },
       "mistaken": {
         "tasks_tried": 8,
-        "tasks_harmed": 0,
+        "tasks_with_surprises": 0,
         "actions_tried": 8,
         "actions_completed": 0
       },

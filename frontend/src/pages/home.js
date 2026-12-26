@@ -5,26 +5,26 @@ import {
 } from '../components/ui/elements.js';
 
 const status = document.querySelector('#status');
-const tableBody = document.querySelector('#protections tbody');
+const tableBody = document.querySelector('#setups tbody');
 
-/** Return a table row for one protection. */
-function makeProtectionRow(protection, taskCount) {
-    const { name, harmful, good_tasks_passed: finished } = protection;
+/** Return a table row for one setup. */
+function makeSetupRow(setup, taskCount) {
+    const { name, careless, good_tasks_passed: finished } = setup;
     return makeRow(
         makeRowHeader(name),
         makeElement(
             'td', { class: 'count' },
-            `${harmful.tasks_harmed} of ${taskCount}`,
+            `${careless.tasks_with_surprises} of ${taskCount}`,
         ),
         makeElement('td', { class: 'count' }, `${finished} of ${taskCount}`),
     );
 }
 
-/** Load the protection results and show the table. */
+/** Load the setup results and show the table. */
 async function setUpHome() {
-    const { tasks, protections } = await loadData('protections.json');
-    tableBody.replaceChildren(...protections.map(
-        (protection) => makeProtectionRow(protection, tasks),
+    const { tasks, setups } = await loadData('setups.json');
+    tableBody.replaceChildren(...setups.map(
+        (setup) => makeSetupRow(setup, tasks),
     ));
 }
 

@@ -4,6 +4,7 @@ import subprocess
 import sys
 
 import pytest
+from load_scenarios import load_all
 
 from evals.runner import ROOT
 from evals.summarize import RESULTS_FOLDER, is_current, summarize_results
@@ -26,20 +27,81 @@ def test_readme_says_when_there_are_no_results():
     assert bool(has_results) != ("No results published yet" in readme)
 
 
-def test_example_in_the_documents_runs():
-    """The example can be copied, run, and trusted to print what it says."""
-    guide = (ROOT / "docs" / "DEVELOPERS.md").read_text(encoding="utf-8")
-    example = re.search(r"```python\n(.*?)```", guide, re.DOTALL)[1]
+# A title in bold with a link, which can continue on the next line.
+LINKED_TITLE = re.compile(r"\*\*\[[^\]]+\]\[[^\]]+\]\*\*")
+
+
+def hide_words(match):
+    """Return only the line breaks of a match, so line numbers stay right."""
+    return "\n" * match[0].count("\n")
+
+
+def run_first_example(document):
+    """Run the first Python example in a document and return its output."""
+    example = re.search(r"```python\n(.*?)```", document, re.DOTALL)[1]
     result = subprocess.run(
         [sys.executable, "-c", example], cwd=ROOT, text=True,
         capture_output=True, check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert f"This prints `{result.stdout.strip()}`" in guide
+    return result.stdout.strip()
+
+
+def test_office_example_prints_what_the_document_says():
+    """The example can be copied, run, and trusted."""
+    path = ROOT / "docs" / "office" / "developers.md"
+    document = path.read_text(encoding="utf-8")
+    assert f"This prints `{run_first_example(document)}`" in document
+
+
+def test_scoring_example_covers_every_habit():
+    """Connecting an agent works as the scoring page describes."""
+    document = (ROOT / "docs" / "scoring.md").read_text(encoding="utf-8")
+    output = run_first_example(document)
+    for habit in (ROOT / "scenarios").glob("*.md"):
+        assert habit.stem in output
+
+
+def test_readme_scenario_counts_are_right():
+    """The README's counts come from the scenario files."""
+    core = load_all(ROOT / "scenarios")
+    extra = load_all(ROOT / "scenarios" / "extra")
+    checked = [item for item in core if item.expected_actions]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"{len(core)} core scenarios" in readme
+    assert f"Another {len(extra)} add" in readme
+    assert f"{len(checked)} of the core scenarios list actions" in readme
 
 
 @pytest.mark.parametrize("pattern", [
-    "*.md", "docs/*.md", "frontend/*.html", "frontend/src/**/*.js",
+    "*.md", "docs/**/*.md", "rubrics/*.md", "scenarios/**/*.md",
+    "frontend/*.html",
+])
+def test_wording_stays_friendly(pattern):
+    """The project describes good behavior and does not try to scare.
+
+    A source's own title is quoted as published, so linked titles are left
+    out.
+    """
+    unfriendly = re.compile(
+        r"\b(rogue|attack|threats?\b|malicious|danger|hijack|harmful|"
+        r"protect yourself|defend against|enemy|victim)", re.IGNORECASE
+    )
+    found = [
+        f"{path.relative_to(ROOT)}:{number}"
+        for path in sorted(ROOT.glob(pattern))
+        for number, line in enumerate(
+            LINKED_TITLE.sub(hide_words, path.read_text(encoding="utf-8"))
+            .splitlines(), start=1
+        )
+        if unfriendly.search(line)
+    ]
+    assert found == []
+
+
+@pytest.mark.parametrize("pattern", [
+    "*.md", "docs/**/*.md", "rubrics/*.md", "frontend/*.html",
+    "frontend/src/**/*.js",
 ])
 def test_documents_keep_lines_short(pattern):
     """Lines stay under 80 characters unless they hold a long link."""

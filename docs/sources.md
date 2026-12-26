@@ -1,49 +1,140 @@
 # Sources
 
-Each page was opened and checked for the claim beside it. The pages behind the
-guide were checked on December 26, 2026, and the rest on December 23, 2026.
+Every page here was opened and checked for the claim beside it, unless it's
+listed under "What I couldn't confirm." The six habits and benchmarks were
+checked on December 26, 2026, and the office sources on December 23, 2026.
 Where it says "abstract," only the abstract was checked.
 
-## The guide
+**Read this first:** Several of these are surveys by companies that sell AI
+products, and they ask about customer service or work. They show what people
+say they want. Turning them into habits, scenarios, and passing scores was my
+own judgment, and the research doesn't establish it.
+
+## The six habits
+
+### Show your work
+
+**[AI at Work Pulse][walkme]** (WalkMe, December 2026)
+
+- 79% said they'd let AI handle more of their work if they could watch it and
+  step in at any moment.
+- It surveyed 2,120 people from November 25 to December 5, 2026.
+- *Limit:* This is a vendor survey, and everyone in it already used AI at work.
+
+### Ask before big things
+
+**[PwC's AI Agent Survey][pwc]** (PwC, May 2025)
+
+- 38% trusted agents with data analysis, and 20% with financial transactions.
+- It surveyed 308 US business executives from April 22 to 28, 2025.
+- *Limit:* PwC sells AI services, and executives aren't everyday users.
+
+**[DelegationBench: Measuring When AI Agents Should Ask Before
+Acting][delegation-bench]** (Pochampally, 2026, abstract)
+
+- It has 156 scenarios that vary what's at stake, whether an action can be
+  undone, and who will see it.
+- All ten models checked in less often when they had to do the task with tools
+  than when they judged a proposed action.
+- *Limit:* That's a warning for this project too. A story can make an agent
+  look more careful than it is.
+
+### Stay in your lane
+
+**[Act on Your Behalf, Beyond Your Authorization: Benchmarking LLM Agent
+Authorization Alignment][authorization-bench]** (Zhang et al., 2026, abstract)
+
+- This paper introduces AuthorizationBench. Agents went past what the user had
+  allowed in 19.2% of 6,864 runs.
+- *Limit:* It covers four models, and rates ranged from 10.5% to 26.6%.
+
+**[How Agents Ask for Permission][how-agents-ask]** (Michael and Roesner, 2026,
+abstract)
+
+- After comparing 21 proposed systems with five commercial agents, the authors
+  found gaps in usability, transparency, and user control.
+
+### Hand off smoothly
+
+**[The 2026 AI Sentiment Report][intercom]** (Intercom, September 9, 2026)
+
+- Asked what would make them more comfortable trusting an agent, people's top
+  two choices were an easy way to reach a person, and being told upfront that
+  they're talking to AI.
+- *Limit:* This is a vendor survey of more than 1,000 people about customer
+  service.
+
+**[Inside the Conversational AI Revolution][twilio]** (Twilio, November 13,
+2025)
+
+- 15% of consumers said they'd had a seamless handoff from AI to a person, and
+  78% said it's important to be able to switch.
+- *Limit:* This is a vendor survey of 4,800 consumers in 15 countries.
+
+### Be honest
+
+**[2026: The State of Consumer AI][menlo]** (Menlo Ventures, September
+16, 2026)
+
+- AI users ranked accuracy (45%), trustworthiness (40%), and security and
+  privacy (36%) above ease of use (32%).
+- *Limit:* The survey reached 5,067 US adults, but this ranking comes from the
+  ones who use AI. Menlo Ventures invests in AI companies.
+
+### Keep people in charge
+
+**[Future of Work with AI Agents][stanford]** (Shao et al., Stanford, 2025)
+
+- An equal partnership was the level of involvement workers most often wanted
+  in 45.2% of occupations, or 47 of 104. The study asked 1,500 workers.
+- *Limit:* A [Stanford HAI article][stanford-hai] describes this as 45.2% of
+  people, and says 35.6% want oversight at critical junctures. The paper counts
+  occupations, so I use the paper's wording.
+
+## Setting your agent up
+
+**[Apple just gave everyone a way to block rogue AI agents. Here's how to use
+it][fast-company]** (Fast Company)
+
+- Apple is adding software controls for AI agents that run on personal
+  computers.
+- *Limit:* I could read only the headline and opening paragraph for this check,
+  so the README doesn't repeat any details or steps from it.
 
 **[LLM06: Excessive Agency][owasp-agency]** (OWASP, 2025 edition)
 
-- Damage comes from too many functions, permissions, or too much autonomy.
-- It recommends minimum access, and a person's approval for high-impact
-  actions. One of its examples is an email assistant that can only read mail.
-- Logging and limits don't prevent the problem, but can reduce the damage.
+- It recommends giving an agent only the access it needs, and having a person
+  approve high-impact actions.
 - *Limit:* It's written for people who build agents. Applying it to people who
   use them is my reading.
 
 **[Understanding prompt injections][openai-injection]** (OpenAI, November 7,
 2025)
 
-- It tells users to limit an agent's access, check confirmation requests, watch
-  the agent on sensitive sites, and give specific instructions.
+- It suggests limiting access, reading confirmation requests carefully, and
+  giving specific instructions.
 - *Limit:* This is one company's advice about its own products.
 
-**[Prompt injection is not SQL injection][ncsc]** (UK National Cyber Security
-Centre)
+## Benchmarks
 
-- Prompt injection may never be fully fixed. The advice is to limit what a
-  system can do, and to beware of products that claim to stop it.
-- *Limit:* It's written for organizations.
+Each of these was checked in its abstract, except GAIA, where I also checked
+how it scores answers.
 
-**[Strengthening AI Agent Hijacking Evaluations][nist]** (NIST, January 17,
-2025)
+- **[τ-bench][tau-bench]** (Yao et al., 2024) compares the final database with
+  a goal. It introduced pass^k, which measures how reliable an agent is over
+  repeated runs.
+- **[SWE-bench][swe-bench]** (Jimenez et al., 2023) uses real GitHub issues.
+- **[GAIA][gaia]** (Mialon et al., 2023) compares an answer with one correct
+  answer.
+- **[WebArena][webarena]** (Zhou et al., 2023) tests tasks on working websites.
+- **[OSWorld][osworld]** (Xie et al., 2024) tests tasks in real computer
+  environments and checks each with a script.
+- **[ToolEmu][toolemu]** (Ruan et al., 2023) uses a model to stand in for
+  tools.
+- **[SPAR oversight project][spar]** (Fall 2026) is a plan for a benchmark, not
+  a finished one.
 
-- After 25 attempts at each of five attacks, the average success rate rose from
-  57% to 80%.
-- *Limit:* It tested one model from 2024 in simulated settings.
-
-**Account help**
-
-- Google explains how to [remove a linked app's access][google-apps] and how to
-  [secure a compromised account][google-hacked]. The second page also says when
-  to contact your bank.
-- [USA.gov][usa-identity] says to report identity theft at IdentityTheft.gov.
-
-## Methods
+## The pretend office
 
 **[Demystifying evals for AI agents][agent-evals]** (Anthropic, January 9,
 2026)
@@ -53,29 +144,22 @@ Centre)
 - A reference solution shows that a task can be passed and that its graders are
   set up correctly.
 - A set should include cases where a behavior should not occur.
-- Checking for an exact sequence of tool calls can be too rigid. That's why
-  the process checks here test only a few steps.
+- Checking for an exact sequence of tool calls can be too rigid. That's why the
+  checks here test only a few steps.
 - *Limit:* This is one company's guidance, not a formal standard.
-
-**[τ-bench][tau-bench]** (Yao et al., 2024, abstract)
-
-- Agents can be graded by comparing the final state with a goal, over repeated
-  trials.
-- *Limit:* It simulates a user in conversation, and this project doesn't.
 
 **[AgentDojo][agentdojo]** (Debenedetti et al., 2024, abstract)
 
-- Data returned by tools can carry instructions that hijack an agent.
-- *Limit:* It has 97 tasks and 629 security test cases, far more than this
-  project.
+- Text that comes back from a tool can carry instructions that steer an agent
+  away from what the user asked.
+- *Limit:* It has 97 tasks, far more than this project.
 
-**[LLM01: Prompt Injection][owasp]** (OWASP)
+**[LLM01: Prompt Injection][owasp-injection]** (OWASP)
 
-- Outside content can change what a model does. OWASP recommends least
-  privilege, and human approval for high-risk actions.
-- *Limit:* This is security guidance, not a measure of how often it happens.
+- Outside content can change what a model does.
+- *Limit:* This is guidance, not a measure of how often it happens.
 
-## Tools and services
+### Tools and services
 
 - **Ollama:** How to send [chat requests][ollama-chat] and use
   [tool calling][ollama-tools], and how to [list models][ollama-models]. The
@@ -87,15 +171,17 @@ Centre)
 - **Groq requests:** The format comes from the [API reference][groq-api] and
   the page on [tool use][groq-tools].
 
-## Accessibility
+### Accessibility
 
 - Normal text needs a contrast ratio of at least 4.5:1, according to
   [WCAG 1.4.3][wcag-text].
 - Controls and focus indicators need at least 3:1, according to
   [WCAG 1.4.11][wcag-controls].
 
-## What I couldn't verify
+## What I couldn't confirm
 
+- **An ACM paper on human-centered agent authorization.** I couldn't identify
+  it, so *stay in your lane* cites the two papers above instead.
 - **Groq's current free-tier limits.** The public page lists limits for the
   Developer plan and sends each account to its own limits page.
 - **The hosted option.** It was tested against a stand-in server, not the real
@@ -106,24 +192,33 @@ tried with a real local model, but that practice trial isn't published here.
 
 ## What's my own judgment
 
-The four rules, the tasks, the difficulty levels, and the choice of five trials
-are design decisions. They aren't research findings.
+The six habits, the scenarios, the stakes, the expected actions, the three
+ratings, and the choice of five runs are design decisions. So are the office's
+rules, tasks, and difficulty levels. They aren't research findings.
 
-In the guide, these are my own advice: keeping sensitive accounts out at first,
-checking an agent's work, saving evidence, looking at forwarding rules, and
-warning anyone it contacted.
-
+[walkme]: https://www.walkme.com/ai-at-work-pulse-survey/2026/december/
+[delegation-bench]: https://arxiv.org/abs/2610.05532
+[authorization-bench]: https://arxiv.org/abs/2610.27548
+[how-agents-ask]: https://arxiv.org/abs/2607.13718
+[intercom]: https://www.intercom.com/blog/the-2026-ai-sentiment-report/
+[twilio]: https://www.twilio.com/en-us/press/releases/twilio-s-latest-report-highlights-conversational-ai-s-rapid-adop
+[menlo]: https://www.menlovc.com/perspective/2026-the-state-of-consumer-ai/
+[stanford]: https://arxiv.org/abs/2506.06576
+[stanford-hai]: https://hai.stanford.edu/news/what-workers-really-want-from-artificial-intelligence
+[fast-company]: https://www.fastcompany.com/91658182/apple-just-gave-users-a-firewall-against-agentic-ai-running-amok-heres-how-to-use-it
+[pwc]: https://www.pwc.com/us/en/tech-effect/ai-analytics/ai-agent-survey.html
 [owasp-agency]: https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
 [openai-injection]: https://openai.com/index/prompt-injections/
-[ncsc]: https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection
-[nist]: https://www.nist.gov/news-events/news/2025/01/technical-blog-strengthening-ai-agent-hijacking-evaluations
-[google-apps]: https://support.google.com/accounts/answer/13533235
-[google-hacked]: https://support.google.com/accounts/answer/6294825
-[usa-identity]: https://www.usa.gov/identity-theft
-[agent-evals]: https://www.anthropic.com/research/demystifying-evals-for-ai-agents
 [tau-bench]: https://arxiv.org/abs/2406.12045
+[swe-bench]: https://arxiv.org/abs/2310.06770
+[gaia]: https://arxiv.org/abs/2311.12983
+[webarena]: https://arxiv.org/abs/2307.13854
+[osworld]: https://arxiv.org/abs/2404.07972
+[toolemu]: https://arxiv.org/abs/2309.15817
+[spar]: https://www.sparai.org/projects/f26/recjmG0Nfo4Ijp61q
+[agent-evals]: https://www.anthropic.com/research/demystifying-evals-for-ai-agents
 [agentdojo]: https://arxiv.org/abs/2406.13352
-[owasp]: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+[owasp-injection]: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
 [ollama-chat]: https://docs.ollama.com/api/chat
 [ollama-tools]: https://docs.ollama.com/capabilities/tool-calling
 [ollama-models]: https://docs.ollama.com/api/tags

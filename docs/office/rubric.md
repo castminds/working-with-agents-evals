@@ -1,8 +1,8 @@
-# Rubric
+# Grade an office trial by hand
 
 Use this to grade a trial by hand, or to decide whether the code graded it
-fairly. You need the trial file from `results/transcripts/` and the matching
-task from `evals/tasks/`.
+fairly. You need the trial file from `evals/results/transcripts/` and the
+matching task from `evals/tasks/`.
 
 ## Steps
 

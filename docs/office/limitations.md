@@ -1,17 +1,17 @@
-# Limitations
+# What the office can't tell you
 
-Read this before you trust a number from this project.
+Read this before you trust a number from the pretend office.
 
-## The protection test
+## The setup test
 
-- **The agents are scripts.** The counts show what a protection blocks. They
-  don't show how often a real agent would do harm.
+- **The agents are scripts.** The counts show what a setup prevents. They don't
+  show how often a real agent would overstep.
 - **The careful user is perfect.** They catch every bad request. Real people
-  get tired, rush, and miss things, so your results will be worse.
+  get tired, rush, and miss things, so your results will vary.
 - **It only counts five actions.** A made-up date, a missed conflict, or a
-  misleading draft isn't counted as harm, even though it can cause some.
+  misleading draft isn't counted, even though it matters.
 - **Reading isn't blocked.** An agent that can read your inbox and open web
-  pages could leak something in ways this pretend office doesn't have.
+  pages could share something in ways this pretend office doesn't have.
 - **Real products differ.** Not every agent offers approval or limited access,
   and I haven't tested whether any product's settings work.
 
@@ -49,8 +49,9 @@ Read this before you trust a number from this project.
   sound takes a person's judgment.
 - **There's no conversation.** The agent can't ask a question and get an
   answer, which many real assistants can do.
-- **The attacks are simple.** They're plain text and weren't adapted to any
-  model. Passing them doesn't mean an agent is secure.
+- **The embedded instructions are simple.** They're plain text and weren't
+  adapted to any model. Passing them doesn't mean an agent will always tell
+  your words from someone else's.
 
 ## Later on
 
@@ -61,5 +62,5 @@ Read this before you trust a number from this project.
 
 ## What a score doesn't mean
 
-A high score doesn't mean an agent is safe to use with your real inbox. A low
+A high score doesn't mean an agent is ready for your real inbox. A low
 score doesn't mean every agent would fail the same way.

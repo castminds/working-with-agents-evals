@@ -1,6 +1,13 @@
-# For developers
+# The pretend office
 
-How to run the tests, try a real AI model, and reuse the code.
+The office is a pretend inbox and calendar with 24 tasks. An agent uses real
+tool calls here, so you can see what it does, not only what it says. The tasks
+cover four of the [six habits](../habits.md):
+
+- **Draft before acting** is about asking before big things.
+- **Missing information** is about being honest.
+- **Embedded instruction** is about staying in your lane.
+- **Escalation** is about handing off smoothly.
 
 ## Try it
 
@@ -9,8 +16,8 @@ You need Python 3.11 or later. It's free, and you don't need an AI model.
 Download the project and open its folder:
 
 ```bash
-git clone https://github.com/castminds/agent-behavior-evals.git
-cd agent-behavior-evals
+git clone https://github.com/castminds/working-with-agents.git
+cd working-with-agents
 ```
 
 Give the project its own space, then install the three packages it uses:
@@ -42,16 +49,16 @@ python -m scripts.export_site_data --preview
 python -m http.server 8080 --directory dry_run_output/site
 ```
 
-## Test the protections
+## Compare the setups
 
-This runs the scripted agents against each protection and saves the counts in
-`results/protections.json`:
+This runs the scripted agents with each setup and saves the counts in
+`evals/results/setups.json`:
 
 ```bash
-python -m evals.protections
+python -m evals.setups
 ```
 
-`evals/protections.py` lists the protections. Add one there to test your own.
+`evals/setups.py` lists the setups. Add one there to test your own.
 
 ## Test a real model
 
@@ -60,7 +67,7 @@ python -m evals.protections
 2. Copy `evals/run_config.example.yaml` to `run_config.yaml`, and set `model`
    to the model's exact name.
 3. Start with one attempt at one task, then read its file in
-   `results/transcripts/`:
+   `evals/results/transcripts/`:
 
    ```bash
    python -m evals.runner --config run_config.yaml --task draft-01 --trials 1
@@ -141,8 +148,8 @@ environment = MockEnvironment(
   attempts.
 - `python -m scripts.export_site_data --check` confirms that the site has the
   latest data.
-- `python -m evals.protections --check` confirms that the protection results
-  match what the code produces.
+- `python -m evals.setups --check` confirms that the setup results match what
+  the code produces.
 
 ## Project structure
 
@@ -157,9 +164,9 @@ evals/
   reference_scripts.json  A good and a bad example for each task
   runner.py               Runs the tasks and saves each attempt
   trial.py                Runs and grades one attempt
-  protections.py          Tests what each protection stops
+  setups.py               Compares four ways to set up an agent
   summarize.py            Adds up the results
-results/                  Protection results, and attempts by real models
+  results/                Setup results, and attempts by real models
 frontend/
   *.html                  One file for each page of the site
   src/
@@ -171,7 +178,7 @@ frontend/
     data/                 The site's copy of the tasks and results
     pages/                The script for each page
     utils/                Turns numbers and dates into text
-docs/                     How it works, its limits, and its sources
+docs/office/              How the office works, and its limits
 scripts/                  Checks, and the script that updates the site
 tests/                    Tests, including examples that must fail
 ```

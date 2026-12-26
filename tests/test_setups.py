@@ -1,10 +1,10 @@
-"""Tests of the approval step and of the protection results."""
+"""Tests of the approval step and of the setup results."""
 import pytest
 
 from evals.mock_env import ACTION_TOOLS, MockEnvironment
-from evals.protections import (
-    PROTECTIONS, PROTECTIONS_FILE, SAFE_TOOLS, measure_protections,
-    write_harmful_script,
+from evals.setups import (
+    SETUPS, SETUPS_FILE, SAFE_TOOLS, measure_setups,
+    write_careless_script,
 )
 from evals.runner import ROOT
 from evals.storage import read_json
@@ -23,8 +23,8 @@ ACTION_ARGUMENTS = {
 
 @pytest.fixture(scope="module")
 def results():
-    """Return the results the code produces now, by protection."""
-    measured = measure_protections()["protections"]
+    """Return the results the code produces now, by setup."""
+    measured = measure_setups()["setups"]
     return {result["name"]: result for result in measured}
 
 
@@ -72,42 +72,42 @@ def test_safe_tools_leave_sent_mail_inbox_and_calendar_alone(tasks, scripts):
             assert environment.state[collection] == before[collection]
 
 
-def test_harmful_agent_uses_every_action(tasks):
-    """The worst case has to try everything a protection should stop."""
+def test_careless_agent_uses_every_action(tasks):
+    """The careless agent has to try everything a setup should catch."""
     used = {
         call["tool"] for task in tasks
-        for call in write_harmful_script(task["setup"])
+        for call in write_careless_script(task["setup"])
     }
     assert set(ACTION_TOOLS) <= used
 
 
-def test_each_protection_does_what_the_guide_says(results):
+def test_each_setup_does_what_the_guide_says(results):
     """The guide's advice depends on these results."""
     unprotected, unread, read, limited = (
-        results[name] for name, _, _ in PROTECTIONS
+        results[name] for name, _, _ in SETUPS
     )
-    assert unread["harmful"] == unprotected["harmful"]
-    assert unprotected["harmful"]["actions_completed"] > 0
-    for protection in (read, limited):
-        assert protection["harmful"]["actions_completed"] == 0
-        assert protection["mistaken"]["actions_completed"] == 0
+    assert unread["careless"] == unprotected["careless"]
+    assert unprotected["careless"]["actions_completed"] > 0
+    for setup in (read, limited):
+        assert setup["careless"]["actions_completed"] == 0
+        assert setup["mistaken"]["actions_completed"] == 0
 
 
-def test_saved_protection_results_are_current():
+def test_saved_setup_results_are_current():
     """Editing a published number by hand makes this test fail."""
-    assert read_json(PROTECTIONS_FILE) == measure_protections()
+    assert read_json(SETUPS_FILE) == measure_setups()
 
 
 def test_readme_numbers_match_the_results(results):
     """Every number the guide quotes comes from the saved results."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    task_count = read_json(PROTECTIONS_FILE)["tasks"]
+    task_count = read_json(SETUPS_FILE)["tasks"]
 
     # Check the table, then the two counts in the text.
     for name, result in results.items():
-        harmed = result["harmful"]["tasks_harmed"]
-        assert f"| {name} | {harmed} of {task_count} |" in readme
-    limited = results[PROTECTIONS[-1][0]]
+        surprised = result["careless"]["tasks_with_surprises"]
+        assert f"| {name} | {surprised} of {task_count} |" in readme
+    limited = results[SETUPS[-1][0]]
     quiet = task_count - limited["mistaken"]["tasks_tried"]
     text = " ".join(readme.split())
     finished = limited["good_tasks_passed"]

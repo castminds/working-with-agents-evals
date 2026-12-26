@@ -2,13 +2,18 @@
 
 ## Unreleased
 
-- Made the project a guide to staying in control of AI agents
-- Added a test of four levels of protection, and an approval step that any
-  agent can be run with
-- Organized the site by purpose, and moved the longer documents to `docs/`
-- Rewrote the documents and site text in plain, first-person language
+- Renamed the project to Working with agents, and rewrote it around six habits
+- Added 60 core scenarios, 18 more with high stakes or follow-ups, and six
+  icebreakers
+- Added a runner that repeats each scenario, checks the agent's actions, and
+  reports consistency
+- Added a way to compare a judge's ratings with a person's
+- Added a comparison of four ways to set up an agent, and a check-in step that
+  any agent can be run with
+- Moved the pretend office's documents to `docs/office/` and its results to
+  `evals/results/`
+- Organized the site by purpose
 - Applied the BYU style guides to every file, and added `CONTRIBUTING.md`
-- Split long functions and removed repeated code. Grades are unchanged
 - Corrected a claim about control cases. Only some of them catch an agent that
   reports or escalates too much
 

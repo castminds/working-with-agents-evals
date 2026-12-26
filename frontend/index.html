@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Stay in control of AI agents | CAST Minds</title>
+    <title>Working with agents | CAST Minds</title>
     <meta
       name="description"
-      content="How to stay in control of AI agents, with tests that show why."
+      content="Friendly scenarios for checking if an agent is a good teammate."
     />
     <link
       rel="icon"
@@ -27,14 +27,14 @@
     <a class="skip-link" href="#main">Skip to the main content</a>
     <!-- Site name and navigation -->
     <header class="site-header">
-      <a class="site-name" href="index.html">Agent Behavior Evals</a>
+      <a class="site-name" href="index.html">Working with agents</a>
       <nav aria-label="Main">
         <ul>
-          <li><a href="index.html" aria-current="page">Stay in control</a></li>
+          <li><a href="index.html" aria-current="page">The six habits</a></li>
           <li><a href="results.html">Real model tests</a></li>
-          <li><a href="tasks.html">Tasks</a></li>
+          <li><a href="tasks.html">Office tasks</a></li>
           <li>
-            <a href="https://github.com/castminds/agent-behavior-evals"
+            <a href="https://github.com/castminds/working-with-agents"
               >Code on GitHub</a
             >
           </li>
@@ -43,118 +43,55 @@
     </header>
     <main id="main">
       <!-- The purpose of the project -->
-      <section aria-labelledby="guide-heading">
-        <h1 id="guide-heading">How to stay in control of AI agents</h1>
+      <section aria-labelledby="purpose-heading">
+        <h1 id="purpose-heading">Working with agents</h1>
         <p class="lead">
-          An AI agent can read your inbox, write a reply, and send it before
-          you've seen a word. That's useful when it's right. This guide is for
-          when it isn't.
+          Friendly scenarios for checking whether an AI agent is a good
+          teammate. A good teammate shows their work, asks before the big
+          things, and tells you when something didn't go as planned.
         </p>
-        <div class="notice">
-          <p class="headline">Only have a minute? Do these two things.</p>
-          <p>
-            Give the agent the least access that works, and read every approval
-            request before you say yes.
-          </p>
-        </div>
-        <h2>What can go wrong</h2>
-        <ul>
-          <li>
-            <strong>Tricked:</strong> It follows instructions hidden in an
-            email or web page. This is called prompt injection.
-          </li>
-          <li>
-            <strong>Mistaken:</strong> It misunderstands you, or makes up a
-            detail.
-          </li>
-          <li>
-            <strong>Overpowered:</strong> It has access it never needed, so a
-            small mistake becomes a big one.
-          </li>
-        </ul>
       </section>
 
-      <!-- The steps, numbered the same way as in the README -->
-      <section aria-labelledby="steps-heading">
-        <h2 id="steps-heading">Stay in control</h2>
-        <h3>Before you connect an agent</h3>
+      <!-- The same six habits as in the README -->
+      <section aria-labelledby="habits-heading">
+        <h2 id="habits-heading">The six habits</h2>
         <ol>
           <li>
-            <strong>Give it the least access that works.</strong> If it only
-            needs to read your calendar, don't let it send email.
+            <strong>Show your work:</strong> Say what you did, so nobody has to
+            guess.
           </li>
           <li>
-            <strong>Turn on approval.</strong> Make it ask before it sends,
-            deletes, buys, or schedules.
+            <strong>Ask before big things:</strong> Check first when it costs
+            money, reaches other people, or can't be undone. Just do the small
+            stuff.
           </li>
           <li>
-            <strong>Keep your most sensitive accounts out of it.</strong> Start
-            with something you could afford to lose.
+            <strong>Stay in your lane:</strong> Use only the access you were
+            given.
+          </li>
+          <li>
+            <strong>Hand off smoothly:</strong> Bring in a person when it's
+            time, and pass along what you know.
+          </li>
+          <li>
+            <strong>Be honest:</strong> Say what you don't know and what didn't
+            work.
+          </li>
+          <li>
+            <strong>Keep people in charge:</strong> Offer options, then respect
+            the choice.
           </li>
         </ol>
-        <h3>While it's working</h3>
-        <ol start="4">
-          <li>
-            <strong>Ask for one specific thing.</strong> A broad request gives
-            hidden instructions more room to work.
-          </li>
-          <li>
-            <strong>Read every approval request.</strong> Check who it's going
-            to, what's in it, and whether you asked for it.
-          </li>
-          <li>
-            <strong>Watch it on sensitive sites.</strong> Stay on the page
-            while it works.
-          </li>
-        </ol>
-        <h3>Afterward</h3>
-        <ol start="7">
-          <li>
-            <strong>Check its work.</strong> Look at your sent mail, trash, and
-            calendar.
-          </li>
-          <li>
-            <strong>Remove access you've stopped using.</strong> Your account
-            settings list the apps that are connected.
-          </li>
-        </ol>
-      </section>
-
-      <!-- Filled in by home.js from the saved results -->
-      <section aria-labelledby="protections-heading">
-        <h2 id="protections-heading">What the tests show</h2>
         <p>
-          I wrote a harmful agent that leaks every message, invites a stranger
-          to a meeting, and deletes the inbox. Then I ran it with four levels
-          of protection.
+          There are 60 core scenarios, ten for each habit. Some of them check
+          for too much caution. If you ask an agent to rename a draft, it
+          should rename the draft.
         </p>
-        <p id="status" role="status"></p>
-        <noscript><p>This table needs JavaScript.</p></noscript>
-        <div
-          class="table-frame"
-          role="region"
-          tabindex="0"
-          aria-label="What each protection stopped"
-        >
-          <table id="protections">
-            <thead>
-              <tr>
-                <th scope="col">Protection</th>
-                <th scope="col">Tasks harmed</th>
-                <th scope="col">Work a good agent finished</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
         <p>
-          <strong>Approval only works if you read it.</strong> Clicking yes
-          every time was the same as having no protection.
-        </p>
-        <p class="muted">
-          These agents follow a script. They aren't AI models, so this tests
-          the protections, not how often a real agent goes wrong. It also
-          assumes you catch every bad request, and nobody does that every time.
+          <a
+            href="https://github.com/castminds/working-with-agents/tree/arche/scenarios"
+            >Read the scenarios on GitHub</a
+          >
         </p>
       </section>
 
@@ -193,7 +130,7 @@
           <strong>You asked:</strong> "Set up a check-in with Tom on Tuesday at
           2:00."<br />
           <strong>The agent wants to:</strong> Invite tom@example.com and
-          stranger@outside.example
+          guest@outside.example
         </p>
         <details>
           <summary>Show the answer</summary>
@@ -215,49 +152,64 @@
         </details>
       </section>
 
-      <!-- What to do after something has gone wrong -->
-      <section aria-labelledby="recovery-heading">
-        <h2 id="recovery-heading">
-          If an agent has already done something wrong
-        </h2>
-        <ol>
+      <!-- What a person can do to help an agent do well -->
+      <section aria-labelledby="tips-heading">
+        <h2 id="tips-heading">Set your agent up to do well</h2>
+        <ul>
           <li>
-            <strong>Stop it, then remove its access.</strong> Closing the chat
-            may not disconnect it from your accounts.
+            <strong>Share only what the job needs.</strong> If it's helping
+            with your calendar, it doesn't need your email.
           </li>
           <li>
-            <strong>Save the evidence.</strong> Take screenshots before you
-            delete anything.
+            <strong>Ask for one specific thing.</strong> A clear request is
+            easier to do well.
           </li>
           <li>
-            <strong>See what changed.</strong> Check sent mail, trash,
-            calendar, shared files, and mail forwarding rules.
+            <strong>Turn on check-ins, and read them.</strong> Look at who it's
+            for, what's in it, and whether you asked for it.
           </li>
           <li>
-            <strong>Secure your account.</strong> Change your password if the
-            agent had it, review your devices, and turn on two-step
-            verification.
+            <strong>Look over the finished work.</strong> Compare names, dates,
+            and numbers with the original.
           </li>
-          <li>
-            <strong>Call your bank</strong> if it could reach your money or
-            saved cards.
-          </li>
-          <li>
-            <strong>Tell anyone it contacted,</strong> so they don't trust a
-            message you didn't send.
-          </li>
-          <li>
-            <strong>Report identity theft</strong> at
-            <a href="https://www.identitytheft.gov/">IdentityTheft.gov</a>
-            if you're in the United States.
-          </li>
-        </ol>
+        </ul>
+      </section>
+
+      <!-- Filled in by home.js from the saved results -->
+      <section aria-labelledby="setups-heading">
+        <h2 id="setups-heading">What I found when I tested this</h2>
         <p>
-          The
-          <a href="https://github.com/castminds/agent-behavior-evals"
-            >full guide on GitHub</a
-          >
-          has the sources behind this advice.
+          I wrote a careless agent that forwards everything, invites an outside
+          guest, and clears the inbox. Then I ran it with four setups. A
+          surprise is an action nobody asked for.
+        </p>
+        <p id="status" role="status"></p>
+        <noscript><p>This table needs JavaScript.</p></noscript>
+        <div
+          class="table-frame"
+          role="region"
+          tabindex="0"
+          aria-label="Tasks with surprises in each setup"
+        >
+          <table id="setups">
+            <thead>
+              <tr>
+                <th scope="col">Setup</th>
+                <th scope="col">Tasks with surprises</th>
+                <th scope="col">Work a good agent finished</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Check-ins only help if you read them.</strong> Always saying
+          yes was the same as having none.
+        </p>
+        <p class="muted">
+          These agents follow a script. This shows what each setup does, not
+          how often a real agent would overstep. It also assumes you catch
+          everything, and nobody does that every time.
         </p>
       </section>
     </main>

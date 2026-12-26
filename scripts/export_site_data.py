@@ -12,7 +12,7 @@ import json
 import shutil
 import sys
 
-from evals.protections import PROTECTIONS_FILE
+from evals.setups import SETUPS_FILE
 from evals.runner import DRY_RUN_FOLDER, ROOT
 from evals.summarize import RESULTS_FOLDER
 from evals.task_files import load_tasks
@@ -36,7 +36,7 @@ def collect_files(results_folder):
     summary_text = summary_path.read_text(encoding="utf-8")
     files = {
         "tasks.json": tasks_text, "summary.json": summary_text,
-        "protections.json": PROTECTIONS_FILE.read_text(encoding="utf-8"),
+        "setups.json": SETUPS_FILE.read_text(encoding="utf-8"),
     }
 
     # Transcripts are copied exactly as the runner saved them.
