@@ -8,6 +8,7 @@ Run the same command again to continue a stopped run. Finished trials are
 skipped.
 """
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
@@ -191,7 +192,8 @@ def main(arguments=None):
         print(f"Paused: {error}. Finished trials are saved. Run the same "
               "command later to continue.", file=sys.stderr)
         return 2
-    print(f"Ran {finished_count} new trials. Saved in {results_folder.name}/.")
+    saved_in = os.path.relpath(results_folder, ROOT)
+    print(f"Ran {finished_count} new trials. Saved in {saved_in}/.")
     return 0
 
 

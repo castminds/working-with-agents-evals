@@ -10,3 +10,6 @@ __pycache__/
 dry_run_output/
 # Local run settings. Each trial file records the settings it used.
 run_config.yaml
+# Output from scenario runs stays on your computer.
+/results/*
+!/results/.gitkeep

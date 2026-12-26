@@ -1,7 +1,7 @@
 """Copy the tasks and results into the site's own data folder.
 
-Netlify publishes only the frontend folder, so the site cannot read results/
-directly. Run from the repository root:
+Netlify publishes only the frontend folder, so the site cannot read
+evals/results/ directly. Run from the repository root:
     python3 -m scripts.export_site_data            Update the site's data
     python3 -m scripts.export_site_data --check    Fail if it is out of date
     python3 -m scripts.export_site_data --preview  Build a dry-run copy of the

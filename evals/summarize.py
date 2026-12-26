@@ -1,4 +1,4 @@
-"""Build results/summary.json from the trial files. Nothing is typed by hand.
+"""Build summary.json from the trial files, so nothing is typed by hand.
 
     python3 -m evals.summarize
     python3 -m evals.summarize --check
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from evals.storage import load_trials, read_json, write_json
 
-RESULTS_FOLDER = Path(__file__).resolve().parent.parent / "results"
+RESULTS_FOLDER = Path(__file__).resolve().parent / "results"
 
 
 def has_passed(trial, grade):
@@ -125,7 +125,7 @@ def summarize_results(results_folder):
     if len(kinds) > 1:
         raise ValueError("Scripted and real trials must not be mixed")
     if True in kinds and Path(results_folder).resolve() == RESULTS_FOLDER:
-        raise ValueError("Scripted trials do not belong in results/")
+        raise ValueError("Scripted trials do not belong in evals/results/")
 
     # Trials are dictionaries, which cannot be keys, so ids stand in for them.
     paths = {id(trial): path for path, trial in entries}
