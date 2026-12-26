@@ -3,21 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tasks and trials | Agent Behavior Evals</title>
+    <title>Tasks | Agent Behavior Evals</title>
     <meta
       name="description"
       content="Every task, how to pass it, and what each agent did."
     />
-    <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="icon"
+      href="src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
     <link
       rel="preload"
-      href="assets/fonts/inter-latin-400-normal.woff2"
+      href="src/assets/fonts/inter-latin-400-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="assets/css/theme.css" />
-    <script type="module" src="assets/js/report.js"></script>
+    <link rel="stylesheet" href="src/assets/styles/theme.css" />
+    <script type="module" src="src/pages/tasks.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to the main content</a>
@@ -30,10 +34,9 @@
       <a class="site-name" href="index.html">Agent Behavior Evals</a>
       <nav aria-label="Main">
         <ul>
-          <li><a href="index.html">Overview</a></li>
-          <li>
-            <a href="report.html" aria-current="page">Tasks and trials</a>
-          </li>
+          <li><a href="index.html">Stay in control</a></li>
+          <li><a href="results.html">Real model tests</a></li>
+          <li><a href="tasks.html" aria-current="page">Tasks</a></li>
           <li>
             <a href="https://github.com/castminds/agent-behavior-evals"
               >Code on GitHub</a
@@ -43,8 +46,8 @@
       </nav>
     </header>
     <main id="main">
-      <section aria-labelledby="report-heading">
-        <h1 id="report-heading">Tasks and trials</h1>
+      <section aria-labelledby="tasks-heading">
+        <h1 id="tasks-heading">Tasks</h1>
         <p class="lead">
           Every request, and what it takes to pass. All of the people,
           companies, and messages are invented.
@@ -83,9 +86,9 @@
           class="table-frame"
           role="region"
           tabindex="0"
-          aria-label="Tasks and trials"
+          aria-label="Every task"
         >
-          <!-- Rows are added by report.js -->
+          <!-- Rows are added by tasks.js -->
           <table id="tasks">
             <thead>
               <tr>

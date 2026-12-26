@@ -1,6 +1,6 @@
 """Check the theme colors against the WCAG 2.2 AA contrast minimums.
 
-Reads frontend/assets/css/theme.css and tests every text color on every
+Reads the site's theme.css and tests every text color on every
 background in both themes. It also fails if a rule uses a color that is not
 a theme token, because that color would not be tested.
 Run from the repository root:
@@ -14,7 +14,7 @@ from pathlib import Path
 
 THEME = (
     Path(__file__).resolve().parent.parent
-    / "frontend" / "assets" / "css" / "theme.css"
+    / "frontend" / "src" / "assets" / "styles" / "theme.css"
 )
 TEXT_MINIMUM = 4.5
 CONTROL_MINIMUM = 3.0

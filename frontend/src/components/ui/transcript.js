@@ -1,5 +1,5 @@
-import { makeElement, makeGrade } from './dom.js';
-import { formatStopReason } from './format.js';
+import { makeElement, makeGrade } from './elements.js';
+import { formatStopReason } from '../../utils/format.js';
 
 /** Return a list of checks, each with its criterion and the evidence. */
 function makeCheckList(grade, criteria) {

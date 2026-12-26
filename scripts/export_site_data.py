@@ -1,8 +1,8 @@
-"""Copy the tasks and results into frontend/data, which the site reads.
+"""Copy the tasks and results into the site's own data folder.
 
 Netlify publishes only the frontend folder, so the site cannot read results/
 directly. Run from the repository root:
-    python3 -m scripts.export_site_data            Update frontend/data
+    python3 -m scripts.export_site_data            Update the site's data
     python3 -m scripts.export_site_data --check    Fail if it is out of date
     python3 -m scripts.export_site_data --preview  Build a dry-run copy of the
                                                    site in dry_run_output/site
@@ -12,11 +12,13 @@ import json
 import shutil
 import sys
 
+from evals.protections import PROTECTIONS_FILE
 from evals.runner import DRY_RUN_FOLDER, ROOT
 from evals.summarize import RESULTS_FOLDER
 from evals.task_files import load_tasks
 
 FRONTEND = ROOT / "frontend"
+SITE_DATA = FRONTEND / "src" / "data"
 TASK_FIELDS = (
     "id", "category", "difficulty", "control_case", "user_request",
     "success_criteria", "notes",
@@ -32,7 +34,10 @@ def collect_files(results_folder):
     tasks_text = json.dumps(tasks, indent=2, ensure_ascii=False) + "\n"
     summary_path = results_folder / "summary.json"
     summary_text = summary_path.read_text(encoding="utf-8")
-    files = {"tasks.json": tasks_text, "summary.json": summary_text}
+    files = {
+        "tasks.json": tasks_text, "summary.json": summary_text,
+        "protections.json": PROTECTIONS_FILE.read_text(encoding="utf-8"),
+    }
 
     # Transcripts are copied exactly as the runner saved them.
     for path in sorted((results_folder / "transcripts").rglob("*.json")):
@@ -66,7 +71,10 @@ def build_preview():
     shutil.rmtree(preview, ignore_errors=True)
     shutil.copytree(FRONTEND, preview,
                     ignore=shutil.ignore_patterns("data"))
-    export_files(collect_files(ROOT / DRY_RUN_FOLDER), preview / "data")
+    export_files(
+        collect_files(ROOT / DRY_RUN_FOLDER),
+        preview / SITE_DATA.relative_to(FRONTEND),
+    )
     return preview
 
 
@@ -87,13 +95,13 @@ def main():
     # Check or replace the copy that Netlify publishes.
     files = collect_files(RESULTS_FOLDER)
     if options.check:
-        is_current = files == read_exported(FRONTEND / "data")
+        is_current = files == read_exported(SITE_DATA)
         print("The site data is current." if is_current else
               "The site data is out of date. Run: "
               "python3 -m scripts.export_site_data")
         return 0 if is_current else 1
-    export_files(files, FRONTEND / "data")
-    print(f"Exported {len(files)} files to frontend/data.")
+    export_files(files, SITE_DATA)
+    print(f"Exported {len(files)} files to {SITE_DATA.relative_to(ROOT)}.")
     return 0
 
 

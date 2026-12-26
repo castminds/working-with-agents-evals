@@ -1,7 +1,10 @@
-import { loadData, showDryRunBanner, startPage } from './data.js';
-import { makeElement, makeGrade, makeRow, makeRowHeader } from './dom.js';
-import { categoryNames, formatCount } from './format.js';
-import { showTranscript } from './transcript.js';
+import { loadData } from '../api/data.js';
+import { showDryRunBanner, startPage } from '../components/layout/page.js';
+import {
+    makeElement, makeGrade, makeRow, makeRowHeader,
+} from '../components/ui/elements.js';
+import { showTranscript } from '../components/ui/transcript.js';
+import { categoryNames, formatCount } from '../utils/format.js';
 
 const status = document.querySelector('#status');
 const filters = document.querySelector('#filters');
@@ -131,7 +134,7 @@ function setUpFilters(models) {
 }
 
 /** Load the data and show the table. */
-async function setUpReport() {
+async function setUpTasks() {
     const [summary, tasks] = await Promise.all([
         loadData('summary.json'), loadData('tasks.json'),
     ]);
@@ -141,4 +144,4 @@ async function setUpReport() {
     showTasks(tasks, summary.models);
 }
 
-startPage(setUpReport, status);
+startPage(setUpTasks, status);

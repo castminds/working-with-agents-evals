@@ -1,8 +1,11 @@
-import { loadData, showDryRunBanner, startPage } from './data.js';
-import { makeElement, makeRow, makeRowHeader } from './dom.js';
+import { loadData } from '../api/data.js';
+import { showDryRunBanner, startPage } from '../components/layout/page.js';
+import {
+    makeElement, makeRow, makeRowHeader,
+} from '../components/ui/elements.js';
 import {
     categoryNames, formatCount, formatDates, formatRange,
-} from './format.js';
+} from '../utils/format.js';
 
 const headline = document.querySelector('#headline');
 const results = document.querySelector('#results');
@@ -68,7 +71,7 @@ function describeModel({ model, overall }) {
 }
 
 /** Fill in the results, or leave the message that there are none. */
-async function setUpHome() {
+async function setUpResults() {
     const summary = await loadData('summary.json');
     showDryRunBanner(summary);
     if (summary.status === 'no_results') {
@@ -79,4 +82,4 @@ async function setUpHome() {
     results.replaceChildren(...summary.models.map(makeModelResults));
 }
 
-startPage(setUpHome, headline);
+startPage(setUpResults, headline);
