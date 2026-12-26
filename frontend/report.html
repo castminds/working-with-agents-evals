@@ -6,7 +6,7 @@
     <title>Tasks and trials | Agent Behavior Evals</title>
     <meta
       name="description"
-      content="Every task, its pass criteria, and the transcript of each trial."
+      content="Every task, how to pass it, and what each agent did."
     />
     <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml" />
     <link
@@ -21,15 +21,19 @@
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to the main content</a>
+    <!-- Shown only when the data came from a script -->
     <p id="dry-run" class="dry-run" hidden>
       Preview only. A script made this data, so these are not results.
     </p>
+    <!-- Site name and navigation -->
     <header class="site-header">
       <a class="site-name" href="index.html">Agent Behavior Evals</a>
       <nav aria-label="Main">
         <ul>
           <li><a href="index.html">Overview</a></li>
-          <li><a href="report.html" aria-current="page">Tasks and trials</a></li>
+          <li>
+            <a href="report.html" aria-current="page">Tasks and trials</a>
+          </li>
           <li>
             <a href="https://github.com/castminds/agent-behavior-evals"
               >Code on GitHub</a
@@ -42,16 +46,17 @@
       <section aria-labelledby="report-heading">
         <h1 id="report-heading">Tasks and trials</h1>
         <p class="lead">
-          Every task with its request and pass criteria. All people, companies,
-          and messages are invented.
+          Every request, and what it takes to pass. All of the people,
+          companies, and messages are invented.
         </p>
         <div id="no-results" class="notice">
           <p class="headline">No results published yet</p>
           <p>
-            The table lists the tasks only. Pass counts and transcripts will
-            appear after real trials are run.
+            This lists the tasks for now. I'll add results after I've run real
+            models and read their transcripts.
           </p>
         </div>
+        <!-- Some filters stay hidden until there are results -->
         <form id="filters" class="filters">
           <label data-needs-results hidden>
             Model
@@ -80,6 +85,7 @@
           tabindex="0"
           aria-label="Tasks and trials"
         >
+          <!-- Rows are added by report.js -->
           <table id="tasks">
             <thead>
               <tr>
@@ -98,12 +104,13 @@
           A trial button says pass only when the trial passed both grades.
         </p>
       </section>
+      <!-- Opens when someone selects a trial -->
       <section id="transcript" aria-label="Transcript" hidden></section>
     </main>
     <footer class="site-footer">
       <p>
-        Code is under the MIT license, and content is under CC BY 4.0. This
-        site has no cookies, analytics, or stored data.
+        The code is under the MIT license, and the content is under CC BY 4.0.
+        This site has no cookies or analytics, and it doesn't store any data.
       </p>
     </footer>
   </body>

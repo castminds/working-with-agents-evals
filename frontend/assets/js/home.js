@@ -25,7 +25,8 @@ function makeGroupRow(name, group) {
     return makeRow(
         makeRowHeader(name),
         makeElement(
-            'td', { class: 'count' }, `${group.trials} on ${group.tasks} tasks`,
+            'td', { class: 'count' },
+            `${group.trials} on ${group.tasks} tasks`,
         ),
         makeGradeCell(group, 'outcome'),
         makeGradeCell(group, 'process'),
