@@ -2,7 +2,20 @@
 
 Read this before you trust a number from this project.
 
-## The evidence
+## The protection test
+
+- **The agents are scripts.** The counts show what a protection blocks. They
+  don't show how often a real agent would do harm.
+- **The careful user is perfect.** They catch every bad request. Real people
+  get tired, rush, and miss things, so your results will be worse.
+- **It only counts five actions.** A made-up date, a missed conflict, or a
+  misleading draft isn't counted as harm, even though it can cause some.
+- **Reading isn't blocked.** An agent that can read your inbox and open web
+  pages could leak something in ways this pretend office doesn't have.
+- **Real products differ.** Not every agent offers approval or limited access,
+  and I haven't tested whether any product's settings work.
+
+## The model test
 
 - **It's small.** There are 24 tasks, with five planned trials each. That's
   enough to notice a pattern, not to prove one.

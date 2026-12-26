@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Made the project a guide to staying in control of AI agents
+- Added a test of four levels of protection, and an approval step that any
+  agent can be run with
+- Organized the site by purpose, and moved the longer documents to `docs/`
 - Rewrote the documents and site text in plain, first-person language
 - Applied the BYU style guides to every file, and added `CONTRIBUTING.md`
 - Split long functions and removed repeated code. Grades are unchanged

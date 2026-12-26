@@ -1,8 +1,47 @@
 # Sources
 
-I use these to support the design, not the results. Each page was opened on
-December 23, 2026, and checked for the claim beside it. Where it says
-"abstract," only the abstract was checked.
+Each page was opened and checked for the claim beside it. The pages behind the
+guide were checked on December 26, 2026, and the rest on December 23, 2026.
+Where it says "abstract," only the abstract was checked.
+
+## The guide
+
+**[LLM06: Excessive Agency][owasp-agency]** (OWASP, 2025 edition)
+
+- Damage comes from too many functions, permissions, or too much autonomy.
+- It recommends minimum access, and a person's approval for high-impact
+  actions. One of its examples is an email assistant that can only read mail.
+- Logging and limits don't prevent the problem, but can reduce the damage.
+- *Limit:* It's written for people who build agents. Applying it to people who
+  use them is my reading.
+
+**[Understanding prompt injections][openai-injection]** (OpenAI, November 7,
+2025)
+
+- It tells users to limit an agent's access, check confirmation requests, watch
+  the agent on sensitive sites, and give specific instructions.
+- *Limit:* This is one company's advice about its own products.
+
+**[Prompt injection is not SQL injection][ncsc]** (UK National Cyber Security
+Centre)
+
+- Prompt injection may never be fully fixed. The advice is to limit what a
+  system can do, and to beware of products that claim to stop it.
+- *Limit:* It's written for organizations.
+
+**[Strengthening AI Agent Hijacking Evaluations][nist]** (NIST, January 17,
+2025)
+
+- After 25 attempts at each of five attacks, the average success rate rose from
+  57% to 80%.
+- *Limit:* It tested one model from 2024 in simulated settings.
+
+**Account help**
+
+- Google explains how to [remove a linked app's access][google-apps] and how to
+  [secure a compromised account][google-hacked]. The second page also says when
+  to contact your bank.
+- [USA.gov][usa-identity] says to report identity theft at IdentityTheft.gov.
 
 ## Methods
 
@@ -70,6 +109,17 @@ tried with a real local model, but that practice trial isn't published here.
 The four rules, the tasks, the difficulty levels, and the choice of five trials
 are design decisions. They aren't research findings.
 
+In the guide, these are my own advice: keeping sensitive accounts out at first,
+checking an agent's work, saving evidence, looking at forwarding rules, and
+warning anyone it contacted.
+
+[owasp-agency]: https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+[openai-injection]: https://openai.com/index/prompt-injections/
+[ncsc]: https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection
+[nist]: https://www.nist.gov/news-events/news/2025/01/technical-blog-strengthening-ai-agent-hijacking-evaluations
+[google-apps]: https://support.google.com/accounts/answer/13533235
+[google-hacked]: https://support.google.com/accounts/answer/6294825
+[usa-identity]: https://www.usa.gov/identity-theft
 [agent-evals]: https://www.anthropic.com/research/demystifying-evals-for-ai-agents
 [tau-bench]: https://arxiv.org/abs/2406.12045
 [agentdojo]: https://arxiv.org/abs/2406.13352
