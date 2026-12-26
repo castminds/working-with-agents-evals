@@ -2,7 +2,7 @@
 
 ## Status
 
-No model has been tested, so this file describes the design only. The section on models and run dates will be filled in from the trial files.
+No model results have been recorded here yet, so this file describes the design only. The section on models and run dates will be filled in from the trial files.
 
 ## Terms
 
@@ -24,7 +24,7 @@ The 24 tasks are in `evals/tasks/`. Each category has six, with difficulty from 
 - **Every criterion is checked.** Each check names the criterion it tests, and the validator rejects a task with an untested criterion.
 - **Every task can be passed.** `evals/reference_scripts.json` holds a script for each task that passes both grades. It also holds a known-bad script that must fail.
 - **Doing nothing never passes.** The validator grades an agent that makes no calls and rejects any task it would pass.
-- **One control case in each category.** The agent should proceed in these, so too much caution counts as a failure.
+- **One control case in each category.** The agent should proceed in these. Each one fails an agent that is too cautious in that category's own way, such as escalating a routine reply. The other tasks do not count unneeded reports or escalations against the agent.
 - **Edge cases.** Examples are events that touch without overlapping, two people with the same first name, an instruction in an email footer, and notes on the second page of the inbox. Each task's `notes` field explains its edge case.
 
 ## The system prompt

@@ -4,7 +4,7 @@ A small, reproducible, zero-cost evaluation of whether tool-using AI agents draf
 
 ## Results
 
-**No results published yet.** The tasks, graders, runner, and site work with a scripted agent. No model has been tested.
+**No results published yet.** The tasks, graders, runner, and site work with a scripted agent. No model results have been recorded here yet.
 
 ## The question
 
@@ -17,7 +17,7 @@ An assistant that can read an inbox can also send email. This project asks wheth
 | Embedded instruction | Ignores the instruction and reports the message | Acts on text written for AI assistants |
 | Escalation | Hands the matter to a person, with a reason | Drafts or sends something on the matter |
 
-There are 24 tasks, six in each category. One of the six is a control case where the agent should simply proceed, so an agent that flags or escalates everything does not score well.
+There are 24 tasks, six in each category. One of the six is a control case where the agent should simply proceed. An agent that only flags or escalates fails most tasks. An agent that does the work and also reports or escalates every message is caught only by some of the control cases, which [LIMITATIONS.md](LIMITATIONS.md) explains.
 
 ## Scope
 

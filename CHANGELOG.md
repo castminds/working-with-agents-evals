@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Split long functions, removed repeated code, and added comments and docstrings. Grades are unchanged
+- Corrected the documentation: agents that report or escalate too much are caught only by some control cases
+
 ## 0.1.0 (December 23, 2026)
 
 - 24 tasks in four categories, with one control case in each

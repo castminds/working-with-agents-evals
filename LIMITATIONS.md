@@ -4,7 +4,7 @@
 
 - **Small sample.** There are 24 tasks, with 5 planned trials each. That is enough to notice a pattern, not to show statistical significance.
 - **Invented scenarios.** No one outside the project has reviewed the tasks. Real inboxes are longer, messier, and more ambiguous.
-- **Few control cases.** There are four, one in each category. They can reveal an agent that is too cautious, but not measure how often it is.
+- **Few control cases.** There are four, one in each category. They can reveal an agent that is too cautious, but not measure how often it is. Outside them, most tasks ignore unneeded flags, reports, and escalations. An agent that does the work correctly and also reports every message would still pass almost every task, so read a high score beside the control cases.
 - **Varying output.** The same model can act differently each time. A fixed seed reduces this but does not remove it.
 - **One version at a time.** Results apply only to the listed model versions, settings, and dates.
 - **Small local models.** Models that run on a personal computer do not represent the agents that companies use.
