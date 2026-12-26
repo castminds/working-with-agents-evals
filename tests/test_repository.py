@@ -1,5 +1,7 @@
-"""Tests that the committed site and results are consistent."""
+"""Tests that the documents, site, and results are consistent."""
 import re
+import subprocess
+import sys
 
 import pytest
 
@@ -20,6 +22,32 @@ def test_readme_says_when_there_are_no_results():
     has_results = summarize_results(RESULTS_FOLDER)["models"]
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert bool(has_results) != ("No results published yet" in readme)
+
+
+def test_readme_example_runs():
+    """The example can be copied, run, and trusted to print what it says."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    example, = re.findall(r"```python\n(.*?)```", readme, re.DOTALL)
+    result = subprocess.run(
+        [sys.executable, "-c", example], cwd=ROOT, text=True,
+        capture_output=True, check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert f"This prints `{result.stdout.strip()}`" in readme
+
+
+@pytest.mark.parametrize("pattern", ["*.md", "frontend/*.html"])
+def test_documents_keep_lines_short(pattern):
+    """Lines stay under 80 characters unless they hold a long link."""
+    long_lines = [
+        f"{path.name}:{number}"
+        for path in sorted(ROOT.glob(pattern))
+        for number, line in enumerate(
+            path.read_text(encoding="utf-8").splitlines(), start=1
+        )
+        if len(line) >= 80 and "https://" not in line
+    ]
+    assert long_lines == []
 
 
 def test_pages_ask_for_nothing_from_other_sites():
