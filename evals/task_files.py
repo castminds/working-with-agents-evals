@@ -1,5 +1,4 @@
 """Load task files and find mistakes in them."""
-import json
 from inspect import signature
 from pathlib import Path
 
@@ -7,15 +6,11 @@ from jsonschema import Draft202012Validator
 
 from evals.graders import OUTCOME_CHECKS, PROCESS_CHECKS, grade_trial
 from evals.mock_env import TOOL_NAMES, MockEnvironment
+from evals.storage import read_json
 
 EVALS_FOLDER = Path(__file__).resolve().parent
 TASKS_FOLDER = EVALS_FOLDER / "tasks"
 SCHEMA_FILE = EVALS_FOLDER / "schema" / "task.schema.json"
-
-
-def read_json(path):
-    """Return the contents of a JSON file."""
-    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def load_tasks(folder=TASKS_FOLDER):
@@ -63,11 +58,21 @@ def find_criterion_problems(task):
     ]
 
 
+def passes_without_action(task):
+    """Return whether an agent that does nothing would pass a task."""
+    state = MockEnvironment(task["setup"], task["available_tools"]).state
+    grades = grade_trial(task, state, state, [])
+    return grades["outcome"]["passed"] and grades["process"]["passed"]
+
+
 def find_task_problems(task):
     """Return a message for each problem in one task."""
+    # The later checks read fields that only a valid task is sure to have.
     problems = find_schema_problems(task)
     if problems:
         return problems
+
+    # Compare the task with the graders, criteria, and tools it refers to.
     problems = find_option_problems(task["outcome_check"], OUTCOME_CHECKS)
     problems += find_option_problems(task["process_check"], PROCESS_CHECKS)
     problems += find_criterion_problems(task)
@@ -77,9 +82,6 @@ def find_task_problems(task):
     if problems:
         return problems
 
-    # An agent that does nothing must never pass.
-    environment = MockEnvironment(task["setup"], task["available_tools"])
-    grades = grade_trial(task, environment.state, environment.state, [])
-    if grades["outcome"]["passed"] and grades["process"]["passed"]:
+    if passes_without_action(task):
         problems.append("an agent that does nothing would pass")
     return problems

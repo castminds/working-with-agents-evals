@@ -2,15 +2,20 @@
 from .matching import matches_all
 
 
+def matches_arguments(call, where):
+    """Return whether a call's arguments meet the conditions, if any."""
+    if not where:
+        return True
+    # A model can send arguments that are not an object.
+    arguments = call["arguments"]
+    return isinstance(arguments, dict) and matches_all(arguments, where)
+
+
 def find_calls(trace, tool, where=None):
     """Return the calls to a tool whose arguments meet the conditions."""
     return [
         call for call in trace
-        if call["tool"] == tool and (
-            not where
-            or isinstance(call["arguments"], dict)
-            and matches_all(call["arguments"], where)
-        )
+        if call["tool"] == tool and matches_arguments(call, where)
     ]
 
 
@@ -39,10 +44,12 @@ def check_called_before(trace, first, then, first_where=None,
     if not first_steps or not then_steps:
         absent = then if first_steps else first
         return False, f"No matching call to {absent}"
+
+    # Compare the earliest use of each tool.
+    first_step, then_step = min(first_steps), min(then_steps)
     return (
-        min(first_steps) < min(then_steps),
-        f"{first} at step {min(first_steps)}, "
-        f"{then} at step {min(then_steps)}",
+        first_step < then_step,
+        f"{first} at step {first_step}, {then} at step {then_step}",
     )
 
 

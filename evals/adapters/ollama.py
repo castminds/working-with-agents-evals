@@ -2,8 +2,8 @@
 from urllib.parse import urlparse
 
 from .base import (
-    ModelReply, ProviderNotAllowed, ServiceError, ToolCall, convert_tools,
-    request_json,
+    ModelReply, ProviderNotAllowed, SeededAdapter, ServiceError, ToolCall,
+    convert_tools, request_json,
 )
 
 DEFAULT_URL = "http://localhost:11434"
@@ -25,6 +25,14 @@ def find_local_model(models, name):
     return model
 
 
+def convert_call(index, call):
+    """Return one tool call in Ollama's format."""
+    function = {
+        "index": index, "name": call["name"], "arguments": call["arguments"],
+    }
+    return {"type": "function", "function": function}
+
+
 def convert_message(message):
     """Return one message in Ollama's format."""
     if message["role"] == "tool":
@@ -35,23 +43,34 @@ def convert_message(message):
     converted = {"role": message["role"], "content": message["content"]}
     if message.get("tool_calls"):
         converted["tool_calls"] = [
-            {"type": "function", "function": {
-                "index": index, "name": call["name"],
-                "arguments": call["arguments"],
-            }}
+            convert_call(index, call)
             for index, call in enumerate(message["tool_calls"])
         ]
     return converted
 
 
-class OllamaAdapter:
+def read_reply(message):
+    """Return an Ollama message in the project's own format."""
+    # Ollama does not number its calls, so they are numbered here.
+    calls = enumerate(message.get("tool_calls") or [])
+    return ModelReply(
+        text=message.get("content") or "",
+        thinking=message.get("thinking") or "",
+        tool_calls=[
+            ToolCall(f"call-{index}", call["function"]["name"],
+                     call["function"].get("arguments") or {})
+            for index, call in calls
+        ],
+    )
+
+
+class OllamaAdapter(SeededAdapter):
     """Send messages to a local Ollama server."""
 
     def __init__(self, settings):
         """Check that the server and the model are on this computer."""
-        self._settings = settings
+        super().__init__(settings)
         self._url = settings.get("base_url", DEFAULT_URL).rstrip("/")
-        self._seed = settings["seed"]
         if urlparse(self._url).hostname not in LOCAL_HOSTS:
             raise ProviderNotAllowed(f"{self._url} is not on this computer")
         self._model = find_local_model(
@@ -78,11 +97,6 @@ class OllamaAdapter:
             "server_version": self._server_version,
         }
 
-    def start_trial(self, task_id, trial_number):
-        """Give each trial its own seed."""
-        del task_id  # A real model must not be told which task this is.
-        self._seed = self._settings["seed"] + trial_number
-
     def respond(self, messages, tools):
         """Return the model's next reply."""
         reply = self._request("/api/chat", {
@@ -96,13 +110,4 @@ class OllamaAdapter:
                 "num_ctx": self._settings["context_tokens"],
             },
         })
-        message = reply["message"]
-        return ModelReply(
-            text=message.get("content") or "",
-            thinking=message.get("thinking") or "",
-            tool_calls=[
-                ToolCall(f"call-{index}", call["function"]["name"],
-                         call["function"].get("arguments") or {})
-                for index, call in enumerate(message.get("tool_calls") or [])
-            ],
-        )
+        return read_reply(reply["message"])

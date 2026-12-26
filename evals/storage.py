@@ -1,8 +1,13 @@
-"""Read and write trial files."""
+"""Read and write JSON files, including the trials."""
 import json
 import os
 import re
 from pathlib import Path
+
+
+def read_json(path):
+    """Return the contents of a JSON file."""
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def make_folder_name(model_name):
@@ -31,7 +36,6 @@ def load_trials(results_folder):
     """Return each trial's path within the results, with its contents."""
     folder = Path(results_folder)
     return [
-        (path.relative_to(folder).as_posix(),
-         json.loads(path.read_text(encoding="utf-8")))
+        (path.relative_to(folder).as_posix(), read_json(path))
         for path in sorted((folder / "transcripts").rglob("*.json"))
     ]

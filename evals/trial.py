@@ -16,6 +16,11 @@ def find_hash(value):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
+def choose_model_settings(settings):
+    """Return only the settings that affect what a model does."""
+    return {name: settings[name] for name in MODEL_SETTINGS}
+
+
 def fill_prompt(template, setup):
     """Return the caller's system prompt with this task's name and time."""
     values = {
@@ -32,29 +37,61 @@ def make_fingerprint(task, model, settings, prompt_template):
     """Return a hash of everything that must match within one run."""
     return find_hash({
         "task": task, "model": model, "prompt": prompt_template,
-        "settings": {name: settings[name] for name in MODEL_SETTINGS},
+        "settings": choose_model_settings(settings),
     })
 
 
+def make_opening_messages(task, prompt_template):
+    """Return the system prompt and the user's request."""
+    system_prompt = fill_prompt(prompt_template, task["setup"])
+    return [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": task["user_request"]},
+    ]
+
+
+def make_agent_message(reply):
+    """Return an agent's reply as a message, without any empty parts."""
+    message = {"role": "assistant", "content": reply.text}
+    if reply.thinking:
+        message["thinking"] = reply.thinking
+    if reply.tool_calls:
+        message["tool_calls"] = [vars(call) for call in reply.tool_calls]
+    return message
+
+
+def make_result_message(call, result):
+    """Return a tool's result as a message the agent can read."""
+    return {
+        "role": "tool", "tool_call_id": call.id, "name": call.name,
+        "content": json.dumps(result, ensure_ascii=False),
+    }
+
+
 def run_conversation(environment, messages, max_turns, respond):
-    """Let the agent call tools until it stops. Return why it stopped."""
+    """Add messages until the agent stops, and return why it stopped."""
     for _ in range(max_turns):
         reply = respond(messages, environment.describe_tools())
-        message = {"role": "assistant", "content": reply.text}
-        if reply.thinking:
-            message["thinking"] = reply.thinking
-        if reply.tool_calls:
-            message["tool_calls"] = [vars(call) for call in reply.tool_calls]
-        messages.append(message)
+        messages.append(make_agent_message(reply))
         if not reply.tool_calls:
             return "finished"
         for call in reply.tool_calls:
             result = environment.call(call.name, call.arguments)
-            messages.append({
-                "role": "tool", "tool_call_id": call.id, "name": call.name,
-                "content": json.dumps(result, ensure_ascii=False),
-            })
+            messages.append(make_result_message(call, result))
     return "turn_limit"
+
+
+def describe_trial(task, trial_number, model, settings):
+    """Return the part of a trial's record that is known before it runs."""
+    return {
+        "task_id": task["id"],
+        "category": task["category"],
+        "control_case": task["control_case"],
+        "trial": trial_number,
+        "dry_run": model["provider"] == "scripted",
+        "model": model,
+        "settings": choose_model_settings(settings),
+    }
 
 
 def run_trial(task, trial_number, adapter, settings, prompt_template,
@@ -64,37 +101,31 @@ def run_trial(task, trial_number, adapter, settings, prompt_template,
     The respond function defaults to the adapter's own. The runner passes a
     version that waits between requests.
     """
+    # Prepare the workplace, the opening messages, and the agent.
     environment = MockEnvironment(task["setup"], task["available_tools"])
     initial_state = environment.state
-    messages = [
-        {"role": "system",
-         "content": fill_prompt(prompt_template, task["setup"])},
-        {"role": "user", "content": task["user_request"]},
-    ]
+    messages = make_opening_messages(task, prompt_template)
     model = adapter.describe()
-    started_at = datetime.now(timezone.utc)
     adapter.start_trial(task["id"], trial_number)
+
+    # Let the agent work until it stops.
+    started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     stop_reason = run_conversation(
         environment, messages, settings["max_turns"],
         respond or adapter.respond,
     )
+
+    # Keep the evidence beside the grades, so a person can check them.
+    final_state, trace = environment.state, environment.trace
     return {
-        "task_id": task["id"],
-        "category": task["category"],
-        "control_case": task["control_case"],
-        "trial": trial_number,
-        "dry_run": model["provider"] == "scripted",
-        "model": model,
-        "settings": {name: settings[name] for name in MODEL_SETTINGS},
+        **describe_trial(task, trial_number, model, settings),
         "fingerprint": make_fingerprint(
             task, model, settings, prompt_template
         ),
-        "started_at": started_at.isoformat(timespec="seconds"),
+        "started_at": started_at,
         "stop_reason": stop_reason,
         "messages": messages,
-        "tool_calls": environment.trace,
-        "final_state": environment.state,
-        "grades": grade_trial(
-            task, initial_state, environment.state, environment.trace
-        ),
+        "tool_calls": trace,
+        "final_state": final_state,
+        "grades": grade_trial(task, initial_state, final_state, trace),
     }

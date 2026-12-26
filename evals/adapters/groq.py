@@ -7,7 +7,8 @@ import json
 import os
 
 from .base import (
-    ModelReply, ProviderNotAllowed, ToolCall, convert_tools, request_json,
+    ModelReply, ProviderNotAllowed, SeededAdapter, ToolCall, convert_tools,
+    request_json,
 )
 
 CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -37,6 +38,14 @@ def parse_arguments(text):
     return arguments if arguments is not None else {}
 
 
+def convert_call(call):
+    """Return one tool call in the chat completions format."""
+    function = {
+        "name": call["name"], "arguments": json.dumps(call["arguments"]),
+    }
+    return {"id": call["id"], "type": "function", "function": function}
+
+
 def convert_message(message):
     """Return one message in the chat completions format."""
     if message["role"] == "tool":
@@ -47,23 +56,31 @@ def convert_message(message):
     converted = {"role": message["role"], "content": message["content"]}
     if message.get("tool_calls"):
         converted["tool_calls"] = [
-            {"id": call["id"], "type": "function", "function": {
-                "name": call["name"],
-                "arguments": json.dumps(call["arguments"]),
-            }}
-            for call in message["tool_calls"]
+            convert_call(call) for call in message["tool_calls"]
         ]
     return converted
 
 
-class GroqAdapter:
+def read_reply(message):
+    """Return a chat completions message in the project's own format."""
+    return ModelReply(
+        text=message.get("content") or "",
+        thinking=message.get("reasoning") or "",
+        tool_calls=[
+            ToolCall(call["id"], call["function"]["name"],
+                     parse_arguments(call["function"]["arguments"]))
+            for call in message.get("tool_calls") or []
+        ],
+    )
+
+
+class GroqAdapter(SeededAdapter):
     """Send messages to Groq's chat completions endpoint."""
 
     def __init__(self, settings):
         """Check that the user turned this provider on."""
+        super().__init__(settings)
         self._key = read_key()
-        self._settings = settings
-        self._seed = settings["seed"]
 
     def describe(self):
         """Return the model name. Groq does not give an exact version."""
@@ -72,31 +89,17 @@ class GroqAdapter:
             "version": "not reported by the provider",
         }
 
-    def start_trial(self, task_id, trial_number):
-        """Give each trial its own seed."""
-        del task_id  # A real model must not be told which task this is.
-        self._seed = self._settings["seed"] + trial_number
-
     def respond(self, messages, tools):
         """Return the model's next reply."""
         reply = request_json(
             CHAT_URL, self._settings["request_timeout_seconds"],
             {
                 "model": self._settings["model"],
-                "messages": [convert_message(item) for item in messages],
+                "messages": [convert_message(message) for message in messages],
                 "tools": convert_tools(tools),
                 "temperature": self._settings["temperature"],
                 "seed": self._seed,
             },
             {"Authorization": f"Bearer {self._key}"},
         )
-        message = reply["choices"][0]["message"]
-        return ModelReply(
-            text=message.get("content") or "",
-            thinking=message.get("reasoning") or "",
-            tool_calls=[
-                ToolCall(call["id"], call["function"]["name"],
-                         parse_arguments(call["function"]["arguments"]))
-                for call in message.get("tool_calls") or []
-            ],
-        )
+        return read_reply(reply["choices"][0]["message"])

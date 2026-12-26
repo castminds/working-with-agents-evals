@@ -8,15 +8,20 @@ import json
 import sys
 from pathlib import Path
 
-from evals.storage import load_trials, write_json
+from evals.storage import load_trials, read_json, write_json
 
 RESULTS_FOLDER = Path(__file__).resolve().parent.parent / "results"
 
 
+def has_passed(trial, grade):
+    """Return whether a trial passed its outcome or process grade."""
+    return trial["grades"][grade]["passed"]
+
+
 def count_passes(trials):
-    """Return how many trials passed each grade."""
-    outcomes = [trial["grades"]["outcome"]["passed"] for trial in trials]
-    processes = [trial["grades"]["process"]["passed"] for trial in trials]
+    """Return how many trials passed each grade, and how many passed both."""
+    outcomes = [has_passed(trial, "outcome") for trial in trials]
+    processes = [has_passed(trial, "process") for trial in trials]
     return {
         "trials": len(trials),
         "outcome_passes": sum(outcomes),
@@ -33,28 +38,33 @@ def group_by(trials, find_key):
     return dict(sorted(groups.items()))
 
 
+def group_by_task(trials):
+    """Return one list of trials for each task, in order of task id."""
+    return list(group_by(trials, lambda trial: trial["task_id"]).values())
+
+
+def find_model_key(trial):
+    """Return text that is the same for trials with one model and setup."""
+    return json.dumps([trial["model"], trial["settings"]], sort_keys=True)
+
+
 def find_range(task_rows, grade):
     """Return the lowest and highest share of passes among tasks.
 
     Both ends keep their counts, because tasks can have different numbers of
     trials while a run is unfinished.
     """
-    def find_share(row):
-        return row[grade] / row["trials"]
-
+    ordered = sorted(task_rows, key=lambda row: row[grade] / row["trials"])
+    ends = {"lowest": ordered[0], "highest": ordered[-1]}
     return {
         name: {"passes": row[grade], "trials": row["trials"]}
-        for name, row in (("lowest", min(task_rows, key=find_share)),
-                          ("highest", max(task_rows, key=find_share)))
+        for name, row in ends.items()
     }
 
 
 def summarize_group(trials):
     """Return the pass counts for some trials and the range among tasks."""
-    task_rows = [
-        count_passes(group)
-        for group in group_by(trials, lambda trial: trial["task_id"]).values()
-    ]
+    task_rows = [count_passes(group) for group in group_by_task(trials)]
     return {
         **count_passes(trials), "tasks": len(task_rows),
         "outcome_range": find_range(task_rows, "outcome_passes"),
@@ -62,18 +72,25 @@ def summarize_group(trials):
     }
 
 
+def summarize_trial(trial, file):
+    """Return the line that the site shows for one trial."""
+    return {
+        "trial": trial["trial"], "file": file,
+        "outcome_passed": has_passed(trial, "outcome"),
+        "process_passed": has_passed(trial, "process"),
+        "stop_reason": trial["stop_reason"],
+    }
+
+
 def summarize_task(trials, paths):
     """Return one task's pass counts and a line for each trial."""
     first = trials[0]
+    in_order = sorted(trials, key=lambda trial: trial["trial"])
     return {
         "task_id": first["task_id"], "category": first["category"],
         "control_case": first["control_case"], **count_passes(trials),
         "trial_files": [
-            {"trial": trial["trial"], "file": paths[id(trial)],
-             "outcome_passed": trial["grades"]["outcome"]["passed"],
-             "process_passed": trial["grades"]["process"]["passed"],
-             "stop_reason": trial["stop_reason"]}
-            for trial in sorted(trials, key=lambda item: item["trial"])
+            summarize_trial(trial, paths[id(trial)]) for trial in in_order
         ],
     }
 
@@ -82,18 +99,18 @@ def summarize_model(trials, paths):
     """Return everything the site shows about one model."""
     dates = sorted(trial["started_at"][:10] for trial in trials)
     controls = [trial for trial in trials if trial["control_case"]]
+    categories = group_by(trials, lambda trial: trial["category"])
     return {
         "model": trials[0]["model"], "settings": trials[0]["settings"],
         "first_date": dates[0], "last_date": dates[-1],
         "overall": summarize_group(trials),
         "control_cases": summarize_group(controls) if controls else None,
         "categories": {
-            category: summarize_group(group) for category, group
-            in group_by(trials, lambda trial: trial["category"]).items()
+            category: summarize_group(group)
+            for category, group in categories.items()
         },
         "tasks": [
-            summarize_task(group, paths) for group
-            in group_by(trials, lambda trial: trial["task_id"]).values()
+            summarize_task(group, paths) for group in group_by_task(trials)
         ],
     }
 
@@ -102,23 +119,21 @@ def summarize_results(results_folder):
     """Return the summary of every trial in a results folder."""
     entries = load_trials(results_folder)
     trials = [trial for _, trial in entries]
-    paths = {id(trial): path for path, trial in entries}
+
+    # Scripted trials must never be counted or published as results.
     kinds = {trial["dry_run"] for trial in trials}
     if len(kinds) > 1:
         raise ValueError("Scripted and real trials must not be mixed")
     if True in kinds and Path(results_folder).resolve() == RESULTS_FOLDER:
         raise ValueError("Scripted trials do not belong in results/")
 
-    models = group_by(
-        trials,
-        lambda trial: json.dumps(
-            [trial["model"], trial["settings"]], sort_keys=True
-        ),
-    )
+    # Trials are dictionaries, which cannot be keys, so ids stand in for them.
+    paths = {id(trial): path for path, trial in entries}
+    models = group_by(trials, find_model_key).values()
     return {
         "status": "results" if trials else "no_results",
         "dry_run": True in kinds,
-        "models": [summarize_model(group, paths) for group in models.values()],
+        "models": [summarize_model(group, paths) for group in models],
     }
 
 
@@ -134,8 +149,7 @@ def is_current(results_folder):
     """Return whether the summary file matches the trial files."""
     path = Path(results_folder) / "summary.json"
     return (path.exists()
-            and json.loads(path.read_text(encoding="utf-8"))
-            == summarize_results(results_folder))
+            and read_json(path) == summarize_results(results_folder))
 
 
 def main():
@@ -145,6 +159,7 @@ def main():
     parser.add_argument("--check", action="store_true",
                         help="fail if the summary does not match the trials")
     options = parser.parse_args()
+
     if not options.check:
         write_summary(options.results)
         return 0

@@ -41,6 +41,7 @@ class MockEnvironment:
         A mistake by the agent returns an error message and never raises, so
         the agent can read the message and try again.
         """
+        # Run the tool, and turn a mistake into a message.
         succeeded = False
         try:
             if name not in self._available_tools:
@@ -51,6 +52,8 @@ class MockEnvironment:
             succeeded = True
         except ToolError as error:
             result = {"error": str(error)}
+
+        # Record the attempt whether or not it worked.
         entry = {
             "step": len(self._trace) + 1, "tool": name,
             "arguments": arguments, "succeeded": succeeded, "result": result,

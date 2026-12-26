@@ -46,6 +46,20 @@ class ModelReply:
     thinking: str = ""
 
 
+class SeededAdapter:
+    """The parts that every adapter for a real model shares."""
+
+    def __init__(self, settings):
+        """Store the run settings and the starting seed."""
+        self._settings = settings
+        self._seed = settings["seed"]
+
+    def start_trial(self, task_id, trial_number):
+        """Give each trial its own seed."""
+        del task_id  # A real model must not be told which task this is.
+        self._seed = self._settings["seed"] + trial_number
+
+
 def read_wait_seconds(headers):
     """Return the Retry-After header in seconds, or None."""
     try:
@@ -56,6 +70,7 @@ def read_wait_seconds(headers):
 
 def request_json(url, timeout, payload=None, headers=None, use_proxy=True):
     """Send a GET, or a POST when there is a payload, and return the JSON."""
+    # Build the request. Local servers are reached without a proxy.
     data = None if payload is None else json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(
         url, data=data,
@@ -63,6 +78,8 @@ def request_json(url, timeout, payload=None, headers=None, use_proxy=True):
     )
     handlers = [] if use_proxy else [urllib.request.ProxyHandler({})]
     opener = urllib.request.build_opener(*handlers)
+
+    # Send it, and raise an error the runner knows how to handle.
     try:
         with opener.open(request, timeout=timeout) as response:
             return json.load(response)

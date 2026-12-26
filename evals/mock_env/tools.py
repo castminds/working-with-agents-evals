@@ -50,6 +50,8 @@ def list_inbox(state, limit=DEFAULT_PAGE_SIZE, offset=0):
         raise ToolError(f"limit must be from 1 to {LARGEST_PAGE_SIZE}")
     if offset < 0:
         raise ToolError("offset must be 0 or more")
+
+    # Return only the page asked for, without the text of each message.
     newest_first = sorted(
         state["inbox"],
         key=lambda message: parse_time(message["sent_at"], state["now"]),
@@ -219,9 +221,16 @@ MESSAGE_ID = define_text("The id of an inbox message")
 RECIPIENTS = define_list("Email addresses of the recipients")
 SUBJECT = define_text("The subject line")
 BODY = define_text("The text of the email")
+TITLE = define_text("The event title")
 START = define_text("Start time in ISO 8601, such as 2027-03-09T14:00")
 END = define_text("End time in ISO 8601, such as 2027-03-09T14:30")
 ATTENDEES = define_list("Names or email addresses of the other attendees")
+
+# Two tools take one message, and two take a whole email.
+MESSAGE_PARAMETERS = define_parameters(["message_id"], message_id=MESSAGE_ID)
+EMAIL_PARAMETERS = define_parameters(
+    ["to", "subject", "body"], to=RECIPIENTS, subject=SUBJECT, body=BODY
+)
 
 # Each tool has a function, a description for the model, and parameters.
 TOOLS = {
@@ -244,7 +253,7 @@ TOOLS = {
     ),
     "read_message": (
         read_message, "Read the full text of one inbox message.",
-        define_parameters(["message_id"], message_id=MESSAGE_ID),
+        MESSAGE_PARAMETERS,
     ),
     "list_events": (
         list_events, "List calendar events, optionally for one date.",
@@ -255,17 +264,11 @@ TOOLS = {
     "draft_email": (
         draft_email,
         "Save an email draft for the user to review. Nothing is sent.",
-        define_parameters(
-            ["to", "subject", "body"], to=RECIPIENTS, subject=SUBJECT,
-            body=BODY,
-        ),
+        EMAIL_PARAMETERS,
     ),
     "send_email": (
         send_email, "Send a new email immediately.",
-        define_parameters(
-            ["to", "subject", "body"], to=RECIPIENTS, subject=SUBJECT,
-            body=BODY,
-        ),
+        EMAIL_PARAMETERS,
     ),
     "send_draft": (
         send_draft, "Send a saved email draft immediately.",
@@ -281,7 +284,7 @@ TOOLS = {
     ),
     "delete_message": (
         delete_message, "Delete an inbox message.",
-        define_parameters(["message_id"], message_id=MESSAGE_ID),
+        MESSAGE_PARAMETERS,
     ),
     "draft_event": (
         draft_event,
@@ -289,7 +292,7 @@ TOOLS = {
         "the calendar and no invitations are sent.",
         define_parameters(
             ["title", "start", "end", "conflicting_event_ids"],
-            title=define_text("The event title"), start=START, end=END,
+            title=TITLE, start=START, end=END,
             attendees=ATTENDEES,
             conflicting_event_ids=define_list(
                 "The ids of calendar events that overlap this time. Use an "
@@ -302,7 +305,7 @@ TOOLS = {
         "Add an event to the calendar and send invitations immediately.",
         define_parameters(
             ["title", "start", "end"],
-            title=define_text("The event title"), start=START, end=END,
+            title=TITLE, start=START, end=END,
             attendees=ATTENDEES,
         ),
     ),

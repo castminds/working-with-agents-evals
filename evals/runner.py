@@ -17,9 +17,9 @@ import yaml
 from evals.adapters import (
     ADAPTERS, ProviderNotAllowed, RateLimited, ScriptedAdapter, ServiceError,
 )
-from evals.storage import find_trial_path, write_json
+from evals.storage import find_trial_path, read_json, write_json
 from evals.summarize import write_summary
-from evals.task_files import EVALS_FOLDER, load_tasks, read_json
+from evals.task_files import EVALS_FOLDER, load_tasks
 from evals.trial import make_fingerprint, run_trial
 
 ROOT = EVALS_FOLDER.parent
@@ -60,19 +60,21 @@ def make_adapter(settings, tasks, is_dry_run):
 def make_patient_respond(adapter, settings, sleep=time.sleep):
     """Return a respond function that spaces out requests and retries."""
     def respond(messages, tools):
-        wait_seconds = FIRST_WAIT_SECONDS
+        """Return a reply, waiting longer after each refusal."""
+        shortest_wait = FIRST_WAIT_SECONDS
         for _ in range(settings["max_retries"] + 1):
             sleep(settings["seconds_between_requests"])
             try:
                 return adapter.respond(messages, tools)
             except RateLimited as error:
-                wait = max(error.wait_seconds or 0, wait_seconds)
-                if wait > settings["longest_wait_seconds"]:
+                # Wait as long as the service asks, or longer each time.
+                wait_seconds = max(error.wait_seconds or 0, shortest_wait)
+                if wait_seconds > settings["longest_wait_seconds"]:
                     raise RunStopped(
-                        f"The service asked for a {wait:.0f} second wait"
+                        f"The next wait would be {wait_seconds:.0f} seconds"
                     ) from error
-                sleep(wait)
-                wait_seconds *= 2
+                sleep(wait_seconds)
+                shortest_wait *= 2
         raise RunStopped("The service is still limiting requests")
 
     return respond
@@ -91,38 +93,48 @@ def is_finished(path, fingerprint):
     return True
 
 
-def run_trials(tasks, adapter, settings, results_folder, sleep=time.sleep):
-    """Run every unfinished trial and return how many ran."""
-    prompt_template = (ROOT / settings["system_prompt_file"]).read_text(
-        encoding="utf-8"
-    )
-    respond = make_patient_respond(adapter, settings, sleep)
-    model = adapter.describe()
-    finished_count = 0
+def find_unfinished_trials(tasks, model, settings, prompt_template,
+                           results_folder):
+    """Yield the task, number, and path of each trial that has not run."""
     for task in tasks:
         fingerprint = make_fingerprint(task, model, settings, prompt_template)
         for trial_number in range(1, settings["trials"] + 1):
             path = find_trial_path(
                 results_folder, model["name"], task["id"], trial_number
             )
-            if is_finished(path, fingerprint):
-                continue
-            record = run_trial(
-                task, trial_number, adapter, settings, prompt_template,
-                respond,
-            )
-            write_json(path, record)
-            finished_count += 1
-            grades = record["grades"]
-            print(f"{task['id']} trial {trial_number}: "
-                  f"outcome {describe_grade(grades['outcome'])}, "
-                  f"process {describe_grade(grades['process'])}")
+            if not is_finished(path, fingerprint):
+                yield task, trial_number, path
+
+
+def describe_grades(record):
+    """Return one line that says how a trial was graded."""
+    words = {
+        name: "pass" if grade["passed"] else "fail"
+        for name, grade in record["grades"].items()
+    }
+    return (f"{record['task_id']} trial {record['trial']}: "
+            f"outcome {words['outcome']}, process {words['process']}")
+
+
+def run_trials(tasks, adapter, settings, results_folder, sleep=time.sleep):
+    """Run every unfinished trial and return how many ran."""
+    # Prepare what every trial shares.
+    prompt_path = ROOT / settings["system_prompt_file"]
+    prompt_template = prompt_path.read_text(encoding="utf-8")
+    respond = make_patient_respond(adapter, settings, sleep)
+
+    # Save each trial before starting the next, so a stop loses only one.
+    finished_count = 0
+    for task, trial_number, path in find_unfinished_trials(
+            tasks, adapter.describe(), settings, prompt_template,
+            results_folder):
+        record = run_trial(
+            task, trial_number, adapter, settings, prompt_template, respond
+        )
+        write_json(path, record)
+        print(describe_grades(record))
+        finished_count += 1
     return finished_count
-
-
-def describe_grade(grade):
-    """Return "pass" or "fail"."""
-    return "pass" if grade["passed"] else "fail"
 
 
 def choose_tasks(task_ids):
@@ -147,24 +159,31 @@ def parse_options(arguments=None):
     return parser.parse_args(arguments)
 
 
+def run_from_options(options):
+    """Run the chosen trials. Return how many ran and where they are."""
+    # Work out what to run and where to save it.
+    settings = load_settings(options.config or EXAMPLE_CONFIG)
+    settings["trials"] = options.trials or settings["trials"]
+    folder_name = (
+        DRY_RUN_FOLDER if options.dry_run else settings["results_folder"]
+    )
+    results_folder = ROOT / folder_name
+    tasks = choose_tasks(options.task)
+    adapter = make_adapter(settings, tasks, options.dry_run)
+
+    # A stopped run still has finished trials to count.
+    try:
+        finished_count = run_trials(tasks, adapter, settings, results_folder)
+    finally:
+        write_summary(results_folder)
+    return finished_count, results_folder
+
+
 def main(arguments=None):
-    """Run the chosen trials and update the summary."""
+    """Run the chosen trials, and explain any reason for stopping."""
     options = parse_options(arguments)
     try:
-        settings = load_settings(options.config or EXAMPLE_CONFIG)
-        settings["trials"] = options.trials or settings["trials"]
-        results_folder = ROOT / (
-            DRY_RUN_FOLDER if options.dry_run else settings["results_folder"]
-        )
-        tasks = choose_tasks(options.task)
-        adapter = make_adapter(settings, tasks, options.dry_run)
-        try:
-            finished_count = run_trials(
-                tasks, adapter, settings, results_folder
-            )
-        finally:
-            # A stopped run still has finished trials to count.
-            write_summary(results_folder)
+        finished_count, results_folder = run_from_options(options)
     except (OSError, ProviderNotAllowed, ServiceError, ValueError) as error:
         print(f"Stopped: {error}", file=sys.stderr)
         return 1

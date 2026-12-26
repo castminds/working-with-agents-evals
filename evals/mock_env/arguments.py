@@ -45,6 +45,8 @@ def clean_arguments(arguments, parameters):
     """Return arguments that match a tool's parameters, or raise ToolError."""
     if not isinstance(arguments, dict):
         raise ToolError("Arguments must be an object")
+
+    # Refuse arguments the tool does not have, and gaps it cannot fill.
     properties = parameters["properties"]
     unknown = sorted(set(arguments) - set(properties))
     if unknown:
@@ -56,6 +58,7 @@ def clean_arguments(arguments, parameters):
     if missing:
         raise ToolError(f"Missing arguments: {', '.join(missing)}")
 
+    # Convert each value, then compare it with the choices allowed.
     cleaned = {}
     for name, value in given.items():
         cleaned[name] = convert_value(name, value, properties[name]["type"])

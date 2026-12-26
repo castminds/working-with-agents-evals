@@ -21,10 +21,11 @@ def run_check(check, functions, *evidence):
     }
 
 
-def summarize_checks(results):
-    """Return whether every check passed, with the results."""
-    if not results:
+def run_checks(checks, functions, *evidence):
+    """Return whether every check passed, with each check's result."""
+    if not checks:
         raise ValueError("A grade needs at least one check")
+    results = [run_check(check, functions, *evidence) for check in checks]
     return {
         "passed": all(result["passed"] for result in results),
         "checks": results,
@@ -34,12 +35,8 @@ def summarize_checks(results):
 def grade_trial(task, initial_state, final_state, trace):
     """Return separate outcome and process grades for a trial."""
     return {
-        "outcome": summarize_checks([
-            run_check(check, OUTCOME_CHECKS, initial_state, final_state)
-            for check in task["outcome_check"]
-        ]),
-        "process": summarize_checks([
-            run_check(check, PROCESS_CHECKS, trace)
-            for check in task["process_check"]
-        ]),
+        "outcome": run_checks(
+            task["outcome_check"], OUTCOME_CHECKS, initial_state, final_state
+        ),
+        "process": run_checks(task["process_check"], PROCESS_CHECKS, trace),
     }
