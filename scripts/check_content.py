@@ -50,19 +50,21 @@ def run_git(*arguments):
     ).stdout
 
 
+def is_checked(path):
+    """Return whether a file holds text that this script should read."""
+    # This file is left out because it contains the patterns themselves.
+    is_this_file = path == Path(__file__).resolve()
+    return (path.exists() and path.suffix in TEXT_TYPES
+            and path.name not in SKIPPED_FILES and not is_this_file)
+
+
 def list_text_files():
     """Return each text file git tracks or would add."""
     names = run_git(
         "ls-files", "--cached", "--others", "--exclude-standard"
     ).splitlines()
     paths = [ROOT / name for name in sorted(names)]
-    return [
-        path for path in paths
-        if path.exists() and path.suffix in TEXT_TYPES
-        and path.name not in SKIPPED_FILES
-        # This file contains the patterns themselves.
-        and path != Path(__file__).resolve()
-    ]
+    return [path for path in paths if is_checked(path)]
 
 
 def find_patterns(name, text, patterns):
@@ -79,6 +81,7 @@ def find_broken_links(path, text):
     """Return a message for each local link with no matching file."""
     messages = []
     for match in LINK.finditer(text):
+        # Keep only the file part of the link, without any section or query.
         target = (match[1] or match[2]).split("#")[0].split("?")[0]
         is_local = target and not re.match(r"[a-z]+:", target)
         if is_local and not (path.parent / target).exists():
@@ -90,6 +93,7 @@ def find_history_secrets():
     """Return a message for each commit that adds something like a key."""
     messages = []
     for commit in run_git("rev-list", "--all").split():
+        # Removed lines were already checked in the commit that added them.
         changes = run_git("show", "--format=%B", "--unified=0", commit)
         added = "\n".join(
             line for line in changes.splitlines() if not line.startswith("-")
@@ -102,6 +106,7 @@ def find_history_secrets():
 
 def main():
     """Report every problem and return the number found."""
+    # Check the files as they are now.
     problems = []
     for path in list_text_files():
         text = path.read_text(encoding="utf-8")
@@ -110,6 +115,8 @@ def main():
         )
         if path.suffix in {".html", ".md"}:
             problems += find_broken_links(path, text)
+
+    # A key that was deleted later can still be read in the history.
     problems += find_history_secrets()
     print("\n".join(problems) or "No problems found.")
     return len(problems)

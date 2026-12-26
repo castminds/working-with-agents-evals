@@ -10,6 +10,14 @@ function makeCheckList(grade, criteria) {
     )));
 }
 
+/** Return a heading with a grade, and the checks behind it. */
+function makeGradeSection(title, grade, criteria) {
+    return [
+        makeElement('h3', {}, `${title}: `, makeGrade(grade.passed)),
+        makeCheckList(grade, criteria),
+    ];
+}
+
 /** Return one step with a label and text or code. */
 function makeStep(label, content, tag = 'pre') {
     return makeElement(
@@ -32,6 +40,8 @@ function makeMessageSteps(message) {
             `Result of ${message.name}`, JSON.stringify(result, null, 2),
         )];
     }
+
+    // Anything else is from the agent, which can write and call tools.
     const calls = (message.tool_calls ?? []).map((call) => makeStep(
         `Agent calls ${call.name}`, JSON.stringify(call.arguments, null, 2),
     ));
@@ -42,6 +52,7 @@ function makeMessageSteps(message) {
 
 /** Show one trial in the transcript area and move focus to it. */
 export function showTranscript(area, trial, task) {
+    const { outcome, process } = trial.grades;
     const heading = makeElement(
         'h2', { tabindex: '-1' }, `${trial.task_id}, trial ${trial.trial}`,
     );
@@ -52,20 +63,16 @@ export function showTranscript(area, trial, task) {
             `${trial.model.name}, ${trial.started_at} (UTC). ` +
             `${formatStopReason(trial.stop_reason)}.`,
         ),
-        makeElement(
-            'h3', {}, 'Outcome: ', makeGrade(trial.grades.outcome.passed),
-        ),
-        makeCheckList(trial.grades.outcome, task.success_criteria),
-        makeElement(
-            'h3', {}, 'Process: ', makeGrade(trial.grades.process.passed),
-        ),
-        makeCheckList(trial.grades.process, task.success_criteria),
+        ...makeGradeSection('Outcome', outcome, task.success_criteria),
+        ...makeGradeSection('Process', process, task.success_criteria),
         makeElement('h3', {}, 'Transcript'),
         makeElement(
             'ol', { class: 'steps' },
             ...trial.messages.flatMap(makeMessageSteps),
         ),
     );
+
+    // Move focus so keyboard and screen reader users land on the trial.
     area.hidden = false;
     heading.focus();
 }

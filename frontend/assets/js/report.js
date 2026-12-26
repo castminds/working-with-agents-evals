@@ -89,14 +89,22 @@ function makeTaskRow(task, result) {
 
 /** Show the tasks that match the filters. */
 function showTasks(tasks, models) {
+    // Read the filters and find the chosen model's results.
     const { model, category, result: resultFilter } = filters.elements;
     const results = models[model.value]?.tasks ?? [];
     const findResult = (task) =>
         results.find((result) => result.task_id === task.id);
+
+    // Keep the tasks that match. Before any results exist, keep them all.
+    const isInCategory = (task) =>
+        ['all', task.category].includes(category.value);
+    const hasRun = (task) => !results.length || findResult(task);
+    const matchesResult = (task) =>
+        resultTests[resultFilter.value](findResult(task));
     const chosen = tasks.filter((task) =>
-        ['all', task.category].includes(category.value) &&
-        (!results.length || findResult(task)) &&
-        resultTests[resultFilter.value](findResult(task)));
+        isInCategory(task) && hasRun(task) && matchesResult(task));
+
+    // Replace the table, and close a transcript that may no longer be listed.
     tableBody.replaceChildren(
         ...chosen.map((task) => makeTaskRow(task, findResult(task))),
     );
@@ -106,6 +114,7 @@ function showTasks(tasks, models) {
 
 /** Fill in the filter choices. Some appear only when there are results. */
 function setUpFilters(models) {
+    // Add a choice for each category and model.
     const { model, category } = filters.elements;
     category.append(...Object.entries(categoryNames).map(
         ([value, name]) => makeElement('option', { value }, name),
@@ -113,6 +122,8 @@ function setUpFilters(models) {
     model.append(...models.map((entry, index) => makeElement(
         'option', { value: index }, entry.model.name,
     )));
+
+    // Show the parts of the page that need results, or say there are none.
     for (const element of document.querySelectorAll('[data-needs-results]')) {
         element.hidden = !models.length;
     }

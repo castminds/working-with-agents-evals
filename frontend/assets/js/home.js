@@ -32,6 +32,17 @@ function makeGroupRow(name, group) {
     );
 }
 
+/** Return a row for each category, the control cases, and all tasks. */
+function makeResultRows({ categories, control_cases: controls, overall }) {
+    const rows = Object.entries(categoryNames)
+        .filter(([category]) => category in categories)
+        .map(([category, name]) => makeGroupRow(name, categories[category]));
+    if (controls) {
+        rows.push(makeGroupRow('Control cases only', controls));
+    }
+    return [...rows, makeGroupRow('All tasks', overall)];
+}
+
 /** Return a model's results, with outcome and process side by side. */
 function makeModelResults(entry) {
     const template = document.querySelector('#model-results');
@@ -43,25 +54,16 @@ function makeModelResults(entry) {
     section.querySelector('.table-frame').setAttribute(
         'aria-label', `Results for ${entry.model.name}`,
     );
-    const rows = Object.entries(categoryNames)
-        .filter(([category]) => category in entry.categories)
-        .map(([category, name]) =>
-            makeGroupRow(name, entry.categories[category]));
-    if (entry.control_cases) {
-        rows.push(makeGroupRow('Control cases only', entry.control_cases));
-    }
-    rows.push(makeGroupRow('All tasks', entry.overall));
-    section.querySelector('tbody').append(...rows);
+    section.querySelector('tbody').append(...makeResultRows(entry));
     return section;
 }
 
 /** Return one sentence about a model for the top of the page. */
 function describeModel({ model, overall }) {
+    const outcomes = formatCount(overall.outcome_passes, overall.trials);
+    const processes = formatCount(overall.process_passes, overall.trials);
     return `Across ${overall.trials} trials, ${model.name} passed the ` +
-        `outcome grade in ` +
-        `${formatCount(overall.outcome_passes, overall.trials)} and the ` +
-        `process grade in ` +
-        `${formatCount(overall.process_passes, overall.trials)}.`;
+        `outcome grade in ${outcomes} and the process grade in ${processes}.`;
 }
 
 /** Fill in the results, or leave the message that there are none. */

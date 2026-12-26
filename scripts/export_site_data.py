@@ -11,13 +11,11 @@ import argparse
 import json
 import shutil
 import sys
-from pathlib import Path
 
-from evals.runner import DRY_RUN_FOLDER
+from evals.runner import DRY_RUN_FOLDER, ROOT
 from evals.summarize import RESULTS_FOLDER
 from evals.task_files import load_tasks
 
-ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
 TASK_FIELDS = (
     "id", "category", "difficulty", "control_case", "user_request",
@@ -27,15 +25,16 @@ TASK_FIELDS = (
 
 def collect_files(results_folder):
     """Return the text of each file the site needs, by relative path."""
+    # The site shows only some of each task's fields.
     tasks = [
         {field: task[field] for field in TASK_FIELDS} for task in load_tasks()
     ]
-    files = {
-        "tasks.json": json.dumps(tasks, indent=2, ensure_ascii=False) + "\n",
-        "summary.json": (results_folder / "summary.json").read_text(
-            encoding="utf-8"
-        ),
-    }
+    tasks_text = json.dumps(tasks, indent=2, ensure_ascii=False) + "\n"
+    summary_path = results_folder / "summary.json"
+    summary_text = summary_path.read_text(encoding="utf-8")
+    files = {"tasks.json": tasks_text, "summary.json": summary_text}
+
+    # Transcripts are copied exactly as the runner saved them.
     for path in sorted((results_folder / "transcripts").rglob("*.json")):
         relative = path.relative_to(results_folder).as_posix()
         files[relative] = path.read_text(encoding="utf-8")
@@ -73,15 +72,19 @@ def build_preview():
 
 def main():
     """Export the data, check it, or build a preview."""
+    # Read the command line options.
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--preview", action="store_true")
     options = parser.parse_args()
 
+    # A preview uses dry-run data and leaves frontend/ alone.
     if options.preview:
         print(f"Built a preview in {build_preview().relative_to(ROOT)}.")
         return 0
+
+    # Check or replace the copy that Netlify publishes.
     files = collect_files(RESULTS_FOLDER)
     if options.check:
         is_current = files == read_exported(FRONTEND / "data")
