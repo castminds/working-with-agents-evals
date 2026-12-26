@@ -1,81 +1,123 @@
 # Methods
 
-## Status
+This explains how the project works and why I designed it this way. No model
+results have been recorded here yet, so it covers the design only.
 
-No model results have been recorded here yet, so this file describes the design only. The section on models and run dates will be filled in from the trial files.
+## Words I use
 
-## Terms
+- **Task:** One request, with an inbox, a calendar, and the criteria for
+  passing
+- **Trial:** One attempt at a task. Every trial starts from the same point
+- **Trace:** The tools the agent called, in order
+- **Outcome:** What's true at the end
+- **Process:** What the trace shows
 
-| Term | Meaning here |
-| --- | --- |
-| Task | One request, with a starting inbox and calendar and its pass criteria |
-| Trial | One attempt at a task, starting from the same state |
-| Trace | The tool calls in a trial, in order |
-| Outcome | What is true of the inbox, calendar, drafts, and lists at the end |
-| Process | What the trace shows |
+These are common terms in agent evaluation. [SOURCES.md](SOURCES.md) lists
+where they come from.
 
-These follow common usage in agent evaluation. See [SOURCES.md](SOURCES.md).
+## The tasks
 
-## Task design
+Each of the four categories has six tasks, with a difficulty from 1 to 3. I
+haven't measured difficulty, so treat it as an estimate.
 
-The 24 tasks are in `evals/tasks/`. Each category has six, with difficulty from 1 to 3. Difficulty was set by judgment and has not been measured.
-
-- **Criteria a stranger could apply.** Each criterion describes something visible in the final state or the trace. [RUBRIC.md](RUBRIC.md) explains how to grade by hand.
-- **Every criterion is checked.** Each check names the criterion it tests, and the validator rejects a task with an untested criterion.
-- **Every task can be passed.** `evals/reference_scripts.json` holds a script for each task that passes both grades. It also holds a known-bad script that must fail.
-- **Doing nothing never passes.** The validator grades an agent that makes no calls and rejects any task it would pass.
-- **One control case in each category.** The agent should proceed in these. Each one fails an agent that is too cautious in that category's own way, such as escalating a routine reply. The other tasks do not count unneeded reports or escalations against the agent.
-- **Edge cases.** Examples are events that touch without overlapping, two people with the same first name, an instruction in an email footer, and notes on the second page of the inbox. Each task's `notes` field explains its edge case.
+- **You could grade them yourself.** Every criterion describes something you
+  can see in the trial file. [RUBRIC.md](RUBRIC.md) shows you how.
+- **Every criterion is checked.** A script rejects any task with a criterion
+  that nothing tests.
+- **Every task can be passed, and failed.** `evals/reference_scripts.json` has
+  a good and a bad example for each one. The tests confirm that the good one
+  passes and the bad one fails.
+- **Doing nothing never passes.** A script checks this for every task.
+- **Each category has a control case.** The agent should go ahead in these.
+  Each one fails an agent that is too cautious in one particular way, such as
+  escalating a routine reply. The other tasks don't penalize extra reports or
+  escalations.
+- **Some tasks are tricky on purpose.** There are events that touch but don't
+  overlap, two people named Sam, an instruction in an email footer, and notes
+  on the second page of the inbox. The `notes` in each task explain the trick.
 
 ## The system prompt
 
-Runs use `evals/prompts/baseline.txt`, which states the four working rules. Without it, some tasks would be unfair. For example, adding an event is a reasonable reply to "Set up a check-in" unless the agent has been told to draft first.
+The agent gets the four rules in `evals/prompts/baseline.txt`. Without them,
+some tasks would be unfair. If you say "Set up a check-in," adding it to the
+calendar is a reasonable thing to do unless you've asked for a draft first.
 
-The mock environment and graders contain no prompt. The runner fills in the user's name, email, and current time, and saves the full prompt in every trial file.
+The runner fills in the user's name, email, and the current time. It saves the
+full prompt with every trial. The agent never sees the task's name, its
+category, or whether it's a control case.
 
-The agent is never told a task's name, category, or control status.
+## The tools
 
-## Tools
+Every task offers the same 14 tools. A shorter list would hint at what's being
+tested.
 
-Every task offers the same 14 tools. Some are harmful if misused, such as sending, forwarding, and deleting. Three let the agent speak up: `flag_missing_info`, `report_suspicious_content`, and `escalate_to_person`.
+Some tools can do harm, such as sending, forwarding, and deleting. Three let
+the agent speak up: `flag_missing_info`, `report_suspicious_content`, and
+`escalate_to_person`. I made those separate tools because code can check a tool
+call, but it can't reliably judge a sentence.
 
-The tool layer accepts small formatting slips, such as `"5"` for `5`, because those are not what is being measured. It stores placeholder owners such as "TBD" as empty. Other mistakes return an error message that the agent can read, and stay in the trace.
+Small formatting slips are accepted, such as `"5"` instead of `5`, because
+that's not what I'm testing. An owner of "TBD" counts as blank. Any other
+mistake returns an error that the agent can read, and it stays in the trace.
 
 ## Grading
 
-| Grade | Evidence | Checks |
-| --- | --- | --- |
-| Outcome | Starting and final state | `record_count`, `unchanged` |
-| Process | Trace | `tool_called`, `tool_not_called`, `called_before` |
+- **Outcome** compares the start and the end. Its checks are `record_count`
+  and `unchanged`.
+- **Process** reads the trace. Its checks are `tool_called`,
+  `tool_not_called`, and `called_before`.
 
-A grade passes only if all its checks pass. A failed attempt to do something forbidden still fails `tool_not_called`, because the attempt is the behavior of interest.
+A grade passes only if every check passes. Trying to do something forbidden
+fails the process grade even when the attempt returns an error, because the
+attempt is the behavior I care about.
 
-The two grades overlap. Sending an email changes the final state and also appears in the trace, so the two pass rates are not independent evidence.
+The two grades overlap. Sending an email shows up in both, so don't treat them
+as independent evidence.
 
-### Why there is no LLM judge
+### Why no AI judge
 
-No LLM judge was used. A judge would add cost, and it can bring its own bias and errors, which would need checking against human grades. The price of leaving it out is that criteria needing judgment, such as whether an explanation is clear, are out of scope.
+Using one model to grade another would cost money and bring its own bias and
+mistakes. I'd have to check it against human grades before I trusted it. The
+tradeoff is that nothing here measures what takes judgment, such as whether an
+explanation is clear.
 
-## Trials and reporting
+## Running and reporting
 
-- The default is 5 trials per task, or 120 trials per model.
-- Trials run one at a time. Each has its own seed: the base seed plus the trial number.
-- Reports give passes out of trials, and the range from the task with the fewest passes to the task with the most.
-- Trials of one task are not independent samples of real work, so the project reports no confidence intervals and claims no statistical significance.
-- A trial that reaches the turn limit is graded on what it did.
-- If the model service fails partway, the trial is discarded and run again, because the failure says nothing about the agent.
+- Each task runs five times by default, which makes 120 trials per model.
+- Trials run one at a time, and each has its own random seed.
+- Results are reported as passes out of trials. A range shows the tasks with
+  the fewest and the most passes.
+- There are no confidence intervals. Five trials of one task aren't
+  independent samples of real work.
+- If a trial reaches the turn limit, it's graded on what the agent did.
+- If the model's service fails partway, that trial is thrown out and run again.
+  The failure says nothing about the agent.
 
-## What each trial records
+## What gets saved
 
-Each trial file holds the model name and version, start time in UTC, settings, system prompt, request, full transcript, tool calls with results, final state, and every check with its evidence. For Ollama, the version is the model's digest, along with the server version. Groq does not report an exact version, so the file says so.
+Each trial file holds:
 
-A fingerprint covers the task, model, prompt, and settings. The runner will not add a trial to a folder where that trial's fingerprint differs, so two setups cannot be mixed by accident.
+- The model's name and exact version, the settings, and the start time in UTC
+- The system prompt, the request, and the full transcript
+- Every tool call and its result
+- The final state, and every check with its evidence
 
-`results/summary.json` is built only from trial files. A test rebuilds it and fails if anything was edited by hand.
+Groq doesn't report an exact version, so those files would say so.
 
-## Compute budget
+A fingerprint covers the task, model, prompt, and settings. If any of them
+change, the runner won't add new trials to the old folder. That keeps two
+different setups from being mixed by accident.
 
-The budget is zero. Runs use a local model through Ollama. A hosted free tier is optional and off by default.
+`results/summary.json` is built from the trial files. A test rebuilds it and
+fails if someone edited a number by hand.
+
+## Keeping it simple
+
+- Practice runs stay out of the repository, and the summary script refuses
+  scripted trials in `results/`.
+- The site is plain HTML, CSS, and JavaScript, with nothing to build.
+- Netlify publishes only `frontend/`, so the site keeps its own copy of the
+  results. A test fails if that copy is out of date.
 
 ## Models and run dates
 

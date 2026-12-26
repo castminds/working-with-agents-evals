@@ -5,6 +5,7 @@
 .netlify/
 .pytest_cache/
 __pycache__/
+.venv/
 # Scripted output is never a result, so it stays out of the repository.
 dry_run_output/
 # Local run settings. Each trial file records the settings it used.

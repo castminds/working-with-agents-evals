@@ -2,14 +2,18 @@
 
 ## Unreleased
 
-- Split long functions, removed repeated code, and added comments and docstrings. Grades are unchanged
-- Corrected the documentation: agents that report or escalate too much are caught only by some control cases
+- Rewrote the documents and site text in plain, first-person language
+- Applied the BYU style guides to every file, and added `CONTRIBUTING.md`
+- Split long functions and removed repeated code. Grades are unchanged
+- Corrected a claim about control cases. Only some of them catch an agent that
+  reports or escalates too much
 
 ## 0.1.0 (December 23, 2026)
 
 - 24 tasks in four categories, with one control case in each
-- Mock inbox, calendar, and 14 tools
+- Pretend inbox, calendar, and 14 tools
 - Separate outcome and process graders
-- Runner with a dry-run mode, an Ollama adapter, and an optional hosted free tier
-- Static site and documentation
+- A runner with a dry-run mode, an Ollama connection, and an optional hosted
+  free tier
+- A static site and documentation
 - No results published yet
