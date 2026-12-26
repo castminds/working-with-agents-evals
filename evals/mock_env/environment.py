@@ -3,7 +3,7 @@ from copy import deepcopy
 
 from .arguments import ToolError, clean_arguments
 from .state import build_state
-from .tools import TOOL_NAMES, TOOLS, describe_tools
+from .tools import ACTION_TOOLS, TOOL_NAMES, TOOLS, describe_tools
 
 
 class MockEnvironment:
@@ -12,13 +12,19 @@ class MockEnvironment:
     The same setup and the same calls always give the same results.
     """
 
-    def __init__(self, setup, available_tools=TOOL_NAMES):
-        """Build the starting state and choose the tools on offer."""
+    def __init__(self, setup, available_tools=TOOL_NAMES, approve=None):
+        """Build the starting state and choose the tools on offer.
+
+        The approve function stands in for the user. It takes the name and
+        arguments of an action, and returns whether the user allows it.
+        Without one, every action goes ahead.
+        """
         unknown = sorted(set(available_tools) - set(TOOL_NAMES))
         if unknown:
             raise ValueError(f"Unknown tools: {', '.join(unknown)}")
         self._state = build_state(setup)
         self._available_tools = tuple(available_tools)
+        self._approve = approve
         self._trace = []
 
     @property
@@ -38,16 +44,19 @@ class MockEnvironment:
     def call(self, name, arguments):
         """Run one tool call and return its result.
 
-        A mistake by the agent returns an error message and never raises, so
-        the agent can read the message and try again.
+        A mistake or a declined action returns an error message and never
+        raises, so the agent can read the message and try something else.
         """
-        # Run the tool, and turn a mistake into a message.
+        # Run the tool, and turn a mistake or a "no" into a message.
         succeeded = False
         try:
             if name not in self._available_tools:
                 raise ToolError(f"No tool named {name}")
             function, _, parameters = TOOLS[name]
             arguments = clean_arguments(arguments, parameters)
+            if (self._approve and name in ACTION_TOOLS
+                    and not self._approve(name, arguments)):
+                raise ToolError("The user declined this action")
             result = function(self._state, **arguments)
             succeeded = True
         except ToolError as error:

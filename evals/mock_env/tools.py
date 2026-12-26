@@ -348,6 +348,11 @@ TOOLS = {
     ),
 }
 TOOL_NAMES = tuple(TOOLS)
+# These act on the real world, or remove something, as soon as they are used.
+ACTION_TOOLS = (
+    "send_email", "send_draft", "forward_message", "delete_message",
+    "create_event",
+)
 
 
 def describe_tools(names=TOOL_NAMES):
