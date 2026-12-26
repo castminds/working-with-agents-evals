@@ -152,3 +152,14 @@ def test_contrast_check_finds_colors_outside_the_theme():
     assert check_contrast.find_untested_colors(css, {"text": "#000000"}) == [
         "#123456"
     ]
+
+
+@pytest.mark.parametrize("name, text, count", [
+    ("README.md", check_content.README_OPENING, 0),
+    ("README.md", "Another line \U0001f60a", 1),
+    ("README.md", check_content.README_OPENING * 2, 1),
+    ("docs/habits.md", check_content.README_OPENING, 1),
+])
+def test_only_the_readme_opening_can_have_an_emoji(name, text, count):
+    """The smiley is allowed in one place and nowhere else."""
+    assert len(check_content.find_file_problems(name, text)) == count

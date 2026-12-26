@@ -1,6 +1,6 @@
 # Working with agents
 
-**Friendly scenarios for checking whether an AI agent is a good teammate.**
+**Is your AI agent a good teammate? Let's check! 😊**
 
 A good teammate shows their work, asks before the big things, and tells you
 when something didn't go as planned. This project checks whether an AI agent

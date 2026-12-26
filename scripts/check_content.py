@@ -39,6 +39,8 @@ STYLE_PATTERNS = {
     ),
     "phone number": r"\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b",
 }
+# The smiley in the README's opening line is the only emoji allowed.
+README_OPENING = "Let's check! \U0001f60a**"
 LINK = re.compile(r'(?:href|src)="([^"$]+)"|\]\(([^)]+)\)')
 
 
@@ -77,6 +79,13 @@ def find_patterns(name, text, patterns):
     ]
 
 
+def find_file_problems(name, text):
+    """Return a message for each unwanted pattern in one file."""
+    if str(name) == "README.md":
+        text = text.replace(README_OPENING, "", 1)
+    return find_patterns(name, text, SECRET_PATTERNS | STYLE_PATTERNS)
+
+
 def find_broken_links(path, text):
     """Return a message for each local link with no matching file."""
     messages = []
@@ -110,9 +119,7 @@ def main():
     problems = []
     for path in list_text_files():
         text = path.read_text(encoding="utf-8")
-        problems += find_patterns(
-            path.relative_to(ROOT), text, SECRET_PATTERNS | STYLE_PATTERNS
-        )
+        problems += find_file_problems(path.relative_to(ROOT), text)
         if path.suffix in {".html", ".md"}:
             problems += find_broken_links(path, text)
 
