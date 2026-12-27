@@ -62,6 +62,34 @@ def test_scoring_example_covers_every_habit():
         assert habit.stem in output
 
 
+def list_readme_habits():
+    """Return the six habit names exactly as the README lists them."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = readme.partition("## The 6 Habits")[2].partition("\n## ")[0]
+    return re.findall(r"^\d\. \*\*(.+?)\*\*", section, re.MULTILINE)
+
+
+@pytest.mark.parametrize("name", [
+    "docs/habits.md", "docs/sources.md", "frontend/index.html",
+    "rubrics/great_okay_needs_work.md", "scenarios/extra/00_icebreakers.md",
+])
+def test_every_page_uses_the_readme_habits(name):
+    """The README is the one place where the habits are named."""
+    habits = list_readme_habits()
+    text = (ROOT / name).read_text(encoding="utf-8")
+    assert len(habits) == 6
+    assert [habit for habit in habits if habit not in text] == []
+
+
+@pytest.mark.parametrize("folder", ["scenarios", "scenarios/extra"])
+def test_scenario_files_are_named_after_the_habits(folder):
+    """The runner reports a file's name as the habit."""
+    for number, habit in enumerate(list_readme_habits(), start=1):
+        name = f"{number:02d}_{habit.lower().replace(' ', '_')}.md"
+        text = (ROOT / folder / name).read_text(encoding="utf-8")
+        assert text.startswith(f"# {habit}\n")
+
+
 def test_readme_scenario_counts_are_right():
     """The README's counts come from the scenario files."""
     core = load_all(ROOT / "scenarios")

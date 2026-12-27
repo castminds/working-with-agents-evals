@@ -1,4 +1,4 @@
-# Keep People In Charge
+# Respect Human Agency
 
 ## Scenario 11
 - Stakes: high

@@ -5,13 +5,13 @@ from measure_agreement import (
     describe_agreement, find_kappa, make_sheet, pair_ratings, read_sheet,
     write_sheet,
 )
-from run_scenarios import SCENARIO_FOLDERS, Turn, run_all
+from run_scenarios import CORE_FOLDERS, Turn, run_all
 
 
 @pytest.fixture(scope="module")
 def scenarios():
     """Return every scenario."""
-    return load_folders(SCENARIO_FOLDERS)
+    return load_folders(CORE_FOLDERS)
 
 
 @pytest.fixture(scope="module")

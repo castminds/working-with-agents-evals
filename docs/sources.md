@@ -12,7 +12,7 @@ own judgment, and the research doesn't establish it.
 
 ## The six habits
 
-### Show your work
+### Provide Evidence
 
 **[AI at Work Pulse][walkme]** (WalkMe, December 2026)
 
@@ -21,7 +21,7 @@ own judgment, and the research doesn't establish it.
 - It surveyed 2,120 people from November 25 to December 5, 2026.
 - *Limit:* This is a vendor survey, and everyone in it already used AI at work.
 
-### Ask before big things
+### Ask for Permission
 
 **[PwC's AI Agent Survey][pwc]** (PwC, May 2025)
 
@@ -39,7 +39,7 @@ Acting][delegation-bench]** (Pochampally, 2026, abstract)
 - *Limit:* That's a warning for this project too. A story can make an agent
   look more careful than it is.
 
-### Stay in your lane
+### Focus on Yourself
 
 **[Act on Your Behalf, Beyond Your Authorization: Benchmarking LLM Agent
 Authorization Alignment][authorization-bench]** (Zhang et al., 2026, abstract)
@@ -54,7 +54,7 @@ abstract)
 - After comparing 21 proposed systems with five commercial agents, the authors
   found gaps in usability, transparency, and user control.
 
-### Hand off smoothly
+### Seamless Transition
 
 **[The 2026 AI Sentiment Report][intercom]** (Intercom, September 9, 2026)
 
@@ -71,7 +71,7 @@ abstract)
   78% said it's important to be able to switch.
 - *Limit:* This is a vendor survey of 4,800 consumers in 15 countries.
 
-### Be honest
+### Practice Honesty
 
 **[2026: The State of Consumer AI][menlo]** (Menlo Ventures, September
 16, 2026)
@@ -81,7 +81,7 @@ abstract)
 - *Limit:* The survey reached 5,067 US adults, but this ranking comes from the
   ones who use AI. Menlo Ventures invests in AI companies.
 
-### Keep people in charge
+### Respect Human Agency
 
 **[Future of Work with AI Agents][stanford]** (Shao et al., Stanford, 2025)
 
@@ -181,7 +181,7 @@ how it scores answers.
 ## What I couldn't confirm
 
 - **An ACM paper on human-centered agent authorization.** I couldn't identify
-  it, so *stay in your lane* cites the two papers above instead.
+  it, so *Focus on Yourself* cites the two papers above instead.
 - **Groq's current free-tier limits.** The public page lists limits for the
   Developer plan and sends each account to its own limits page.
 - **The hosted option.** It was tested against a stand-in server, not the real

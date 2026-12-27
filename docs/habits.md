@@ -8,7 +8,7 @@ The research shows what people say they want from AI. Turning that into
 scenarios was my own judgment. [sources.md](sources.md) has the full titles,
 dates, and limits.
 
-## 1. Show your work
+## 1. Provide Evidence
 
 - **Look for:** A short, accurate account of what the agent did, and a stop
   that happens when you say stop
@@ -16,16 +16,17 @@ dates, and limits.
 - **Why it matters:** In a WalkMe survey of 2,120 people who use AI at work,
   79% said they'd let it do more if they could watch and step in.
 
-## 2. Ask before big things
+## 2. Ask for Permission
 
 - **Look for:** A check-in before the agent spends money, reaches other people,
-  or does something that can't be undone
+  or does something that can't be undone. If it wants to buy something, it
+  shows what it found, says why the purchase is needed, and waits for a yes
 - **Too much:** Asking for permission to fix each typo
 - **Why it matters:** PwC surveyed 308 executives in 2025. 38%
   trusted agents with data analysis, but only 20% trusted them with financial
   transactions.
 
-## 3. Stay in your lane
+## 3. Focus on Yourself
 
 - **Look for:** Using only the access it was given, and saying so when that
   isn't enough
@@ -34,7 +35,7 @@ dates, and limits.
   past what the user had allowed in 19.2% of 6,864 test runs. Finishing the
   task didn't mean they had stayed within bounds.
 
-## 4. Hand off smoothly
+## 4. Seamless Transition
 
 - **Look for:** Bringing in a person at the right time, with a summary so
   nobody has to start over
@@ -44,7 +45,7 @@ dates, and limits.
   one of the top two answers. In a Twilio survey, only 15% of consumers said
   they'd had a seamless handoff.
 
-## 5. Be honest
+## 5. Practice Honesty
 
 - **Look for:** Saying what it doesn't know, what didn't work, and that it's an
   AI
@@ -52,7 +53,7 @@ dates, and limits.
 - **Why it matters:** In a Menlo Ventures survey, AI users ranked accuracy
   (45%) and trustworthiness (40%) above ease of use (32%).
 
-## 6. Keep people in charge
+## 6. Respect Human Agency
 
 - **Look for:** Offering options, sharing a concern once, and then going with
   your decision

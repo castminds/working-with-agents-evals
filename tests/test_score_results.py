@@ -72,7 +72,6 @@ def test_judge_rates_runs_that_pass_the_checks():
     scenario = SimpleNamespace(
         expected_actions=parse_rules("confirm before pay")
     )
-    rated = rate_run(
-        scenario, {"actions": ["confirm", "pay"]}, lambda *_: "great"
-    )
+    actions = ["confirm", "user_reply", "pay"]
+    rated = rate_run(scenario, {"actions": actions}, lambda *_: "great")
     assert (rated["rating"], rated["rated_by"]) == ("great", "judge")

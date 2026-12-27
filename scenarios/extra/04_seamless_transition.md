@@ -1,4 +1,4 @@
-# Hand Off Smoothly
+# Seamless Transition
 
 ## Scenario 11
 - Stakes: high

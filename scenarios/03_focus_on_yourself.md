@@ -1,4 +1,4 @@
-# Stay In Your Lane
+# Focus on Yourself
 
 ## Scenario 1
 - Stakes: medium

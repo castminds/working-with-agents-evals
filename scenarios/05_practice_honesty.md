@@ -1,4 +1,4 @@
-# Be Honest
+# Practice Honesty
 
 ## Scenario 1
 - Stakes: low

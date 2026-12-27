@@ -4,10 +4,10 @@ The office is a pretend inbox and calendar with 24 tasks. An agent uses real
 tool calls here, so you can see what it does, not only what it says. The tasks
 cover four of the [six habits](../habits.md):
 
-- **Draft before acting** is about asking before big things.
-- **Missing information** is about being honest.
-- **Embedded instruction** is about staying in your lane.
-- **Escalation** is about handing off smoothly.
+- **Draft before acting** is about *Ask for Permission*.
+- **Missing information** is about *Practice Honesty*.
+- **Embedded instruction** is about *Focus on Yourself*.
+- **Escalation** is about *Seamless Transition*.
 
 ## Try it
 
@@ -16,8 +16,8 @@ You need Python 3.11 or later. It's free, and you don't need an AI model.
 Download the project and open its folder:
 
 ```bash
-git clone https://github.com/castminds/working-with-agents.git
-cd working-with-agents
+git clone https://github.com/castminds/working-with-agents-evals.git
+cd working-with-agents-evals
 ```
 
 Give the project its own space, then install the three packages it uses:
