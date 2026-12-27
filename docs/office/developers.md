@@ -90,6 +90,23 @@ command again and it picks up where you left off. If you change the model, the
 prompt, a setting, or the graders, use a new `results_folder`. The runner won't
 mix two different runs.
 
+### If the runner says the model cannot see its tools
+
+Some models come with a chat template that lists the tools only until the
+first tool call. After that, the model has nothing to call, so it stops. It
+looks like the model gave up, but it never had the chance to go on. The runner
+checks for this before it starts.
+
+Llama 3.2 in Ollama has this problem. The fix is a template that keeps the
+tools in view, as Meta's own does. The model itself stays the same:
+
+```bash
+ollama pull llama3.2:3b
+ollama create llama3.2-tools:3b -f evals/models/llama3.2-tools.Modelfile
+```
+
+Then set `model: llama3.2-tools:3b`.
+
 ### It stays free
 
 Models run on your own computer. The runner refuses Ollama's cloud models and
@@ -162,6 +179,7 @@ evals/
   mock_env/               Pretend inbox, calendar, and tools
   graders/                Outcome and process checks
   adapters/               Scripted agent, Ollama, and the hosted option
+  models/                 A corrected chat template for Llama 3.2
   prompts/                The rules the agent is given
   reference_scripts.json  A good and a bad example for each task
   runner.py               Runs the tasks and saves each attempt

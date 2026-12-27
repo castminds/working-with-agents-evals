@@ -8,6 +8,18 @@ from .base import (
 
 DEFAULT_URL = "http://localhost:11434"
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+# A short conversation that stops where the agent should choose its next step.
+PROBE_TOOL = {
+    "name": "probe_tool", "description": "A tool that must stay in view",
+    "parameters": {"type": "object", "properties": {}},
+}
+PROBE_MESSAGES = [
+    {"role": "user", "content": "Look it up"},
+    {"role": "assistant", "content": "", "tool_calls": [
+        {"name": "other_tool", "arguments": {}},
+    ]},
+    {"role": "tool", "name": "other_tool", "content": "{}"},
+]
 
 
 def find_local_model(models, name):
@@ -77,6 +89,7 @@ class OllamaAdapter(SeededAdapter):
             self._request("/api/tags")["models"], settings["model"]
         )
         self._server_version = self._request("/api/version")["version"]
+        self._check_tools_stay_in_view()
 
     def _request(self, path, payload=None):
         """Send a request to the local server."""
@@ -84,6 +97,28 @@ class OllamaAdapter(SeededAdapter):
             self._url + path, self._settings["request_timeout_seconds"],
             payload, use_proxy=False,
         )
+
+    def _check_tools_stay_in_view(self):
+        """Raise ServiceError if the model loses its tools after one call.
+
+        Some templates list the tools only when the user spoke last. A model
+        that cannot see its tools stops after one step, which looks like the
+        model's mistake but is not. A server that cannot show the text it
+        builds is given the benefit of the doubt.
+        """
+        reply = self._request("/api/chat", {
+            "model": self._model["name"], "stream": False,
+            "messages": [convert_message(item) for item in PROBE_MESSAGES],
+            "tools": convert_tools([PROBE_TOOL]),
+            "options": {"num_predict": 1}, "_debug_render_only": True,
+        })
+        text = reply.get("_debug_info", {}).get("rendered_template")
+        if text and PROBE_TOOL["name"] not in text:
+            raise ServiceError(
+                f"{self._model['name']} cannot see its tools after the first "
+                "call, so its results would not mean anything. See "
+                "docs/office/developers.md"
+            )
 
     def describe(self):
         """Return the exact model and server version."""

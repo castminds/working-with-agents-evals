@@ -124,6 +124,26 @@ def test_ollama_cloud_models_are_refused(ollama_settings, server, model):
         OllamaAdapter({**ollama_settings, "model": model["name"]})
 
 
+@pytest.mark.parametrize("text, is_refused", [
+    ("user: Look it up. tool: {}", True),
+    ("tools: probe_tool. user: Look it up. tool: {}", False),
+    (None, False),
+])
+def test_model_that_loses_its_tools_is_refused(
+        ollama_settings, server, text, is_refused):
+    """A model has to see its tools after a result, not only at the start."""
+    info = {"_debug_info": {"rendered_template": text}} if text else {}
+    server.replies["/api/chat"] = (200, {}, {"message": {}, **info})
+    if is_refused:
+        with pytest.raises(ServiceError, match="cannot see its tools"):
+            OllamaAdapter(ollama_settings)
+    else:
+        assert OllamaAdapter(ollama_settings).describe()
+    body = server.requests[-1][1]
+    assert body["_debug_render_only"]
+    assert body["messages"][-1]["role"] == "tool"
+
+
 def test_ollama_on_another_computer_is_refused(settings):
     """Only a server on this computer is allowed."""
     with pytest.raises(ProviderNotAllowed):

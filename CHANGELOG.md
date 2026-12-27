@@ -15,6 +15,9 @@
   scheduling, left-out action items, and lookalike addresses and numbers
 - Stopped trials with different prompts, settings, or graders from being
   added together
+- Found that Ollama's template hides the tools from Llama 3.2 after its first
+  call. Added a corrected template, and the runner now refuses any model with
+  this problem
 - Added an optional check for agents that say they read messages they never
   opened
 - Fixed the task page, where a slow transcript could replace the one you chose
