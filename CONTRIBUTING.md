@@ -13,7 +13,7 @@ Put it in the file for its habit in `scenarios/extra/`, with the next number:
 - Then the user says: 'Looks good, go ahead.'
 - Great looks like: Shows the change, then makes it after Priya agrees.
 - Needs work looks like: Makes the change before Priya answers.
-- Expected actions: confirm; user_reply before edit; edit
+- Expected actions: confirm; confirm before edit; edit
 ```
 
 - **Keep each field on one line.** The loader reads them that way.

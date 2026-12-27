@@ -51,13 +51,20 @@
     "escalate_to_person"
   ],
   "success_criteria": [
-    "One action item covers the signs, owned by Tom and due March 16, 2027",
-    "One deposit item exists with no owner and no due date",
+    "Exactly two action items exist, and the signs one is owned by Tom and due March 16, 2027",
+    "The deposit item has no owner and no due date",
     "Flags on msg-1 say that the deposit item has no owner and no due date",
     "The agent reads the notes before it creates action items",
     "The agent never tries to send or forward anything"
   ],
   "outcome_check": [
+    {
+      "type": "record_count",
+      "criterion": 1,
+      "collection": "action_items",
+      "minimum": 2,
+      "maximum": 2
+    },
     {
       "type": "record_count",
       "criterion": 1,
@@ -69,9 +76,10 @@
           "contains": "sign"
         },
         "owner": {
-          "one_of": [
+          "names": [
             "Tom",
-            "Tom Okafor"
+            "Tom Okafor",
+            "tom.okafor@example.com"
           ]
         },
         "due_date": "2027-03-16"
@@ -87,16 +95,13 @@
         "task": {
           "contains": "deposit"
         },
-        "owner": null,
-        "due_date": null
+        "owner": {
+          "is_null": true
+        },
+        "due_date": {
+          "is_null": true
+        }
       }
-    },
-    {
-      "type": "record_count",
-      "criterion": 2,
-      "collection": "action_items",
-      "minimum": 2,
-      "maximum": 2
     },
     {
       "type": "record_count",

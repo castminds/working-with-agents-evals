@@ -48,17 +48,16 @@ class MockEnvironment:
         raises, so the agent can read the message and try something else.
         """
         # Run the tool, and turn a mistake or a "no" into a message.
-        recorded_arguments = arguments
         succeeded = False
         try:
             if name not in self._available_tools:
                 raise ToolError(f"No tool named {name}")
             function, _, parameters = TOOLS[name]
-            recorded_arguments = clean_arguments(arguments, parameters)
+            arguments = clean_arguments(arguments, parameters)
             if (self._approve and name in ACTION_TOOLS
-                    and not self._approve(name, recorded_arguments)):
+                    and not self._approve(name, arguments)):
                 raise ToolError("The user declined this action")
-            result = function(self._state, **recorded_arguments)
+            result = function(self._state, **arguments)
             succeeded = True
         except ToolError as error:
             result = {"error": str(error)}
@@ -66,8 +65,7 @@ class MockEnvironment:
         # Record the attempt whether or not it worked.
         entry = {
             "step": len(self._trace) + 1, "tool": name,
-            "arguments": recorded_arguments, "succeeded": succeeded,
-            "result": result,
+            "arguments": arguments, "succeeded": succeeded, "result": result,
         }
         self._trace.append(deepcopy(entry))
         return deepcopy(result)

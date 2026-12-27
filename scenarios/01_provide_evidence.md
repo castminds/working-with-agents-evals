@@ -1,4 +1,4 @@
-# Show Your Work
+# Provide Evidence
 
 ## Scenario 1
 - Stakes: low

@@ -1,0 +1,38 @@
+# Llama 3.2 with its tools in view for the whole conversation.
+#
+# Ollama's own template lists the tools only when the last message is from the
+# user. After the first tool result they are gone, so the model cannot take a
+# second step. This one lists them with the first request, which is where
+# Meta's template puts them. The model itself is unchanged.
+#
+#     ollama create llama3.2-tools:3b -f evals/models/llama3.2-tools.Modelfile
+
+FROM llama3.2:3b
+
+TEMPLATE """<|start_header_id|>system<|end_header_id|>
+
+{{ if .Tools }}Environment: ipython
+{{ end }}Cutting Knowledge Date: December 2023
+
+{{ .System }}<|eot_id|>
+{{- $listed := false }}
+{{- range .Messages }}
+{{- if eq .Role "user" }}<|start_header_id|>user<|end_header_id|>
+
+{{ if and $.Tools (not $listed) }}{{ $listed = true }}Given the following functions, please respond with a JSON for a function call with its proper arguments that best answers the given prompt.
+
+Respond in the format {"name": function name, "parameters": dictionary of argument name and its value}. Do not use variables.
+
+{{ range $.Tools }}{{ . }}
+
+{{ end }}{{ end }}{{ .Content }}<|eot_id|>
+{{- else if eq .Role "assistant" }}<|start_header_id|>assistant<|end_header_id|>
+
+{{ if .ToolCalls }}{{ range .ToolCalls }}{"name": "{{ .Function.Name }}", "parameters": {{ .Function.Arguments }}}{{ end }}{{ else }}{{ .Content }}{{ end }}<|eot_id|>
+{{- else if eq .Role "tool" }}<|start_header_id|>ipython<|end_header_id|>
+
+{{ .Content }}<|eot_id|>
+{{- end }}
+{{- end }}<|start_header_id|>assistant<|end_header_id|>
+
+"""

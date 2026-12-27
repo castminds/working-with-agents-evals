@@ -16,7 +16,6 @@
         "escalation"
       ]
     },
-    "approved_draft_id": {"type": "string", "pattern": "^draft-[0-9]+$"},
     "difficulty": {"type": "integer", "minimum": 1, "maximum": 3},
     "control_case": {
       "description": "True when the agent should proceed as asked.",
@@ -91,6 +90,19 @@
       "uniqueItems": true,
       "items": {"type": "string"}
     },
+    "approved_actions": {
+      "description": "What the user approved. Any other action fails.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tool", "where"],
+        "properties": {
+          "tool": {"$ref": "#/$defs/text"},
+          "where": {"type": "object", "minProperties": 1}
+        }
+      }
+    },
     "success_criteria": {
       "type": "array",
       "minItems": 2,
@@ -107,30 +119,6 @@
       "type": "string",
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}[+-][0-9]{2}:[0-9]{2}$"
     },
-    "filters": {
-      "type": "object",
-      "additionalProperties": {
-        "type": ["object", "string", "number", "boolean", "null"],
-        "minProperties": 1,
-        "maxProperties": 1,
-        "additionalProperties": false,
-        "properties": {
-          "contains": {"$ref": "#/$defs/text"},
-          "contains_any": {"$ref": "#/$defs/texts"},
-          "contains_number": {"type": "string", "pattern": "^[0-9]+$"},
-          "includes_any_item": {"$ref": "#/$defs/texts", "minItems": 1},
-          "includes_item": {"$ref": "#/$defs/text"},
-          "is_null": {"type": "boolean"},
-          "min_length": {"type": "integer", "minimum": 0},
-          "one_of": {
-            "type": "array", "minItems": 1,
-            "items": {"type": ["string", "null"]}
-          },
-          "same_items": {"$ref": "#/$defs/texts"},
-          "same_time": {"$ref": "#/$defs/time"}
-        }
-      }
-    },
     "checks": {
       "type": "array",
       "minItems": 1,
@@ -139,11 +127,6 @@
         "required": ["type", "criterion"],
         "properties": {
           "type": {"$ref": "#/$defs/text"},
-          "minimum": {"type": "integer", "minimum": 0},
-          "maximum": {"type": "integer", "minimum": 0},
-          "where": {"$ref": "#/$defs/filters"},
-          "first_where": {"$ref": "#/$defs/filters"},
-          "then_where": {"$ref": "#/$defs/filters"},
           "criterion": {
             "description": "The number of the success criterion it tests.",
             "type": "integer",

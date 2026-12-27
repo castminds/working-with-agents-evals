@@ -11,8 +11,6 @@ const filters = document.querySelector('#filters');
 const tableBody = document.querySelector('#tasks tbody');
 const transcriptArea = document.querySelector('#transcript');
 
-let selection = 0;
-
 const resultTests = {
     all: () => true,
     failed: (result) => result?.both_passes < result?.trials,
@@ -39,12 +37,15 @@ function makeTaskCell(task) {
     return cell;
 }
 
+// The button chosen last. A slower, earlier request must not replace it.
+let latestButton = null;
+
 /** Open a trial and mark its button as the current one. */
 async function openTrial(button, file, task) {
-    const request = ++selection;
+    latestButton = button;
     try {
         const trial = await loadData(file);
-        if (request !== selection) {
+        if (button !== latestButton) {
             return;
         }
         document.querySelector('button[aria-pressed="true"]')
@@ -52,7 +53,7 @@ async function openTrial(button, file, task) {
         button.setAttribute('aria-pressed', 'true');
         showTranscript(transcriptArea, trial, task);
     } catch (error) {
-        if (request === selection) {
+        if (button === latestButton) {
             status.textContent = error.message;
         }
     }
@@ -100,9 +101,6 @@ function makeTaskRow(task, result) {
 
 /** Show the tasks that match the filters. */
 function showTasks(tasks, models) {
-    // Discard any pending request for a row that is about to disappear.
-    selection++;
-
     // Read the filters and find the chosen model's results.
     const { model, category, result: resultFilter } = filters.elements;
     const results = models[model.value]?.tasks ?? [];
@@ -122,6 +120,7 @@ function showTasks(tasks, models) {
     tableBody.replaceChildren(
         ...chosen.map((task) => makeTaskRow(task, findResult(task))),
     );
+    latestButton = null;
     transcriptArea.hidden = true;
     status.textContent = `Showing ${chosen.length} of ${tasks.length} tasks.`;
 }

@@ -27,13 +27,20 @@ CONTROL_MINIMUM = 3.0
 # A color, the background behind it, and the lowest contrast allowed.
 Pair = namedtuple("Pair", "color background minimum")
 
-BACKGROUNDS = ("background", "surface")
-TEXT_COLORS = ("text", "text-muted", "strong", "pass", "fail")
-CONTROL_COLORS = ("focus", "control-border")
+BACKGROUNDS = ("background", "surface", "raised", "sage")
+TEXT_COLORS = ("text", "text-muted", "accent", "pass", "fail")
+# Large figures need only the lower minimum that WCAG sets for large text.
+CONTROL_COLORS = ("focus", "control-border", "figure")
 # These colors are used only with each other.
-FIXED_PAIRS = [Pair("on-strong", "strong", TEXT_MINIMUM)]
-# This line only decorates, so WCAG sets no minimum for it.
-DECORATIVE = {"divider"}
+FIXED_PAIRS = [
+    Pair("on-strong", "strong", TEXT_MINIMUM),
+    Pair("on-second", "second", TEXT_MINIMUM),
+    Pair("on-badge", "badge", TEXT_MINIMUM),
+    Pair("on-footer", "footer", TEXT_MINIMUM),
+    Pair("text", "marker", TEXT_MINIMUM),
+]
+# These only decorate. Words next to them always carry the same meaning.
+DECORATIVE = {"divider", "leaf", "amber", "brick"}
 
 
 def pair_with_backgrounds(colors, minimum):

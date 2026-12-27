@@ -15,7 +15,7 @@ from collections import Counter
 from pathlib import Path
 
 from load_scenarios import load_folders
-from run_scenarios import SCENARIO_FOLDERS
+from run_scenarios import ALL_FOLDERS
 from score_results import check_rating
 
 DEFAULT_SAMPLE_SIZE = 30
@@ -144,7 +144,7 @@ def main():
     if options.command == "sample":
         if options.sheet.exists():
             parser.error(f"{options.sheet} already exists")
-        scenarios = load_folders(SCENARIO_FOLDERS)
+        scenarios = load_folders(ALL_FOLDERS)
         rows = make_sheet(results, scenarios, options.size)
         write_sheet(options.sheet, rows)
         print(f"Wrote {len(rows)} runs to rate to {options.sheet}.")

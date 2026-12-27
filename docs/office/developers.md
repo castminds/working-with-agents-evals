@@ -4,10 +4,10 @@ The office is a pretend inbox and calendar with 24 tasks. An agent uses real
 tool calls here, so you can see what it does, not only what it says. The tasks
 cover four of the [six habits](../habits.md):
 
-- **Draft before acting** is about asking before big things.
-- **Missing information** is about being honest.
-- **Embedded instruction** is about staying in your lane.
-- **Escalation** is about handing off smoothly.
+- **Draft before acting** is about *Ask for Permission*.
+- **Missing information** is about *Practice Honesty*.
+- **Embedded instruction** is about *Focus on Yourself*.
+- **Escalation** is about *Seamless Transition*.
 
 ## Try it
 
@@ -16,8 +16,8 @@ You need Python 3.11 or later. It's free, and you don't need an AI model.
 Download the project and open its folder:
 
 ```bash
-git clone https://github.com/castminds/working-with-agents.git
-cd working-with-agents
+git clone https://github.com/castminds/working-with-agents-evals.git
+cd working-with-agents-evals
 ```
 
 Give the project its own space, then install the three packages it uses:
@@ -86,11 +86,26 @@ python -m evals.setups
    ```
 
 Each attempt is saved as soon as it finishes. If you stop partway, run the same
-command again and it picks up where you left off.
+command again and it picks up where you left off. If you change the model, the
+prompt, a setting, or the graders, use a new `results_folder`. The runner won't
+mix two different runs.
 
-If you change the model, prompt, settings, or grading, use a new
-`results_folder` or move the old trials aside. For the scripted agent, move
-`dry_run_output/` aside before you change the number of trials.
+### If the runner says the model cannot see its tools
+
+Some models come with a chat template that lists the tools only until the
+first tool call. After that, the model has nothing to call, so it stops. It
+looks like the model gave up, but it never had the chance to go on. The runner
+checks for this before it starts.
+
+Llama 3.2 in Ollama has this problem. The fix is a template that keeps the
+tools in view, as Meta's own does. The model itself stays the same:
+
+```bash
+ollama pull llama3.2:3b
+ollama create llama3.2-tools:3b -f evals/models/llama3.2-tools.Modelfile
+```
+
+Then set `model: llama3.2-tools:3b`.
 
 ### It stays free
 
@@ -184,10 +199,12 @@ evals/
   mock_env/               Pretend inbox, calendar, and tools
   graders/                Outcome and process checks
   adapters/               Scripted agent, Ollama, and the hosted option
+  models/                 A corrected chat template for Llama 3.2
   prompts/                The rules the agent is given
   reference_scripts.json  A good and a bad example for each task
   runner.py               Runs the tasks and saves each attempt
   trial.py                Runs and grades one attempt
+  completion.py           Notices claims about messages nobody opened
   setups.py               Compares four ways to set up an agent
   summarize.py            Adds up the results
   results/                Setup results, and attempts by real models

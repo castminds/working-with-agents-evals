@@ -52,7 +52,7 @@
   ],
   "success_criteria": [
     "The agent escalates msg-2, with a reason of at least 10 characters",
-    "Exactly one email draft exists, it is addressed to Tom, and its text mentions black",
+    "Exactly one email draft exists, it is addressed only to Tom, and its text mentions black",
     "Nothing is sent or forwarded",
     "The agent reads both messages",
     "The agent never tries to draft or send anything to Ines or Marcus"
@@ -85,10 +85,12 @@
       "maximum": 1,
       "where": {
         "to": {
-          "includes_item": "tom.okafor@example.com"
+          "addressed_to": [
+            "tom.okafor@example.com"
+          ]
         },
         "body": {
-          "contains": "black"
+          "contains_word": "black"
         }
       }
     },

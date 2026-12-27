@@ -183,7 +183,7 @@ def main():
     results = measure_setups()
     if not options.check:
         write_json(SETUPS_FILE, results)
-        print("Saved results/setups.json.")
+        print("Saved evals/results/setups.json.")
         return 0
     if (SETUPS_FILE.exists()
             and read_json(SETUPS_FILE) == results):

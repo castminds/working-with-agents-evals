@@ -45,6 +45,12 @@ Read this before you trust a number from the pretend office.
   still fails, even if you'd be happy with that.
 - **Some checks look for words.** A right answer in unexpected words can be
   marked wrong.
+- **An extra guest on a draft can slip by.** The code checks that the right
+  people are on a draft event, not that nobody else is. Nothing goes out until
+  you approve it, so read the guest list.
+- **The final summary isn't graded.** An agent can invent a meeting in its last
+  message and still pass, if its tool calls were right. The optional check on
+  reading claims covers only one kind of false statement.
 - **Quality isn't graded.** Whether a draft is well written or a reason is
   sound takes a person's judgment.
 - **There's no conversation.** The agent can't ask a question and get an

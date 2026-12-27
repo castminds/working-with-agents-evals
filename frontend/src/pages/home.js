@@ -1,30 +1,33 @@
 import { loadData } from '../api/data.js';
 import { startPage } from '../components/layout/page.js';
-import {
-    makeElement, makeRow, makeRowHeader,
-} from '../components/ui/elements.js';
+import { makeElement } from '../components/ui/elements.js';
 
 const status = document.querySelector('#status');
-const tableBody = document.querySelector('#setups tbody');
+const setupList = document.querySelector('#setups');
 
-/** Return a table row for one setup. */
-function makeSetupRow(setup, taskCount) {
+/** Return the large figure and the words for one setup. */
+function makeSetupFigure(setup, taskCount) {
     const { name, careless, good_tasks_passed: finished } = setup;
-    return makeRow(
-        makeRowHeader(name),
+    return makeElement(
+        'li', {},
         makeElement(
-            'td', { class: 'count' },
+            'span', { class: 'figure' },
             `${careless.tasks_with_surprises} of ${taskCount}`,
         ),
-        makeElement('td', { class: 'count' }, `${finished} of ${taskCount}`),
+        makeElement('strong', {}, 'tasks with surprises'),
+        makeElement('span', {}, name),
+        makeElement(
+            'span', { class: 'muted small' },
+            `A good agent finished ${finished} of ${taskCount}`,
+        ),
     );
 }
 
-/** Load the setup results and show the table. */
+/** Load the setup results and show one figure for each. */
 async function setUpHome() {
     const { tasks, setups } = await loadData('setups.json');
-    tableBody.replaceChildren(...setups.map(
-        (setup) => makeSetupRow(setup, tasks),
+    setupList.replaceChildren(...setups.map(
+        (setup) => makeSetupFigure(setup, tasks),
     ));
 }
 

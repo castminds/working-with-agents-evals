@@ -13,11 +13,14 @@ trials: 5
 # The system prompt comes from this file, never from the environment.
 system_prompt_file: evals/prompts/baseline.txt
 
-# Changing any of these four starts a new run, so use a new results folder.
+# Changing any of these five starts a new run, so use a new results folder.
 temperature: 0.7
 seed: 100
 context_tokens: 8192
 max_turns: 15
+# When true, an agent that says it read messages without opening one gets a
+# reminder. If it says so again, its answer is withheld.
+check_reading_claims: false
 
 request_timeout_seconds: 600
 seconds_between_requests: 0

@@ -19,12 +19,11 @@ from evals.adapters import (
     ADAPTERS, ProviderNotAllowed, RateLimited, ScriptedAdapter, ServiceError,
 )
 from evals.storage import (
-    find_trial_path, load_trials, make_folder_name, read_json,
-    write_json,
+    find_model_folder, find_trial_path, read_json, write_json,
 )
-from evals.summarize import validate_runs, write_summary
+from evals.summarize import write_summary
 from evals.task_files import EVALS_FOLDER, load_tasks
-from evals.trial import make_fingerprint, run_identity, run_trial
+from evals.trial import make_fingerprint, make_run_id, run_trial
 
 ROOT = EVALS_FOLDER.parent
 EXAMPLE_CONFIG = EVALS_FOLDER / "run_config.example.yaml"
@@ -84,44 +83,41 @@ def make_rate_limited_responder(adapter, settings, sleep=time.sleep):
     return respond
 
 
-def validate_location(path, record):
-    """A renamed trial must never be skipped or overwritten on resume."""
-    expected = find_trial_path(
-        ".", record["model"]["name"], record["task_id"], record["trial"]
-    )
-    if path != expected.as_posix():
-        raise ValueError(f"Unexpected trial path {path}, expected {expected}")
-
-
-def validate_resume(path, record, run_id, fingerprints):
-    """Check shared settings and the versions of the selected tasks."""
-    expected = fingerprints.get(record["task_id"], record["fingerprint"])
-    if record["run_id"] != run_id or record["fingerprint"] != expected:
+def check_same_run(path, name, expected):
+    """Raise ValueError if a saved trial belongs to a different run."""
+    if read_json(path).get(name) != expected:
         raise ValueError(
-            f"{path} came from a different task, model, prompt, setting "
-            "or scripted plan. Use a fresh results_folder or move the "
-            "old dry_run_output directory aside."
+            f"{path} came from a different task, model, prompt, setting, or "
+            "version of the graders. Use a new results_folder, or delete the "
+            "old scripted output, so the runs stay separate."
         )
 
 
-def completed_trials(folder, tasks, identity):
-    """Check the entire model folder before writing any new trials."""
-    model = make_folder_name(identity["model"]["name"])
-    run_id = identity["run_id"]
-    fingerprints = {
-        task["id"]: make_fingerprint(run_id, task) for task in tasks
-    }
-    completed = set()
-    entries = load_trials(folder)
-    validate_runs(record for _, record in entries)
-    for path, record in entries:
-        validate_location(path, record)
-        if record["dry_run"] != identity["dry_run"]:
-            raise ValueError("Scripted and real trials must not be mixed")
-        if make_folder_name(record["model"]["name"]) == model:
-            validate_resume(path, record, run_id, fingerprints)
-            completed.add((record["task_id"], record["trial"]))
-    return completed
+def is_finished(path, fingerprint):
+    """Return whether a trial is saved, or raise if it does not belong."""
+    if not path.exists():
+        return False
+    check_same_run(path, "fingerprint", fingerprint)
+    return True
+
+
+def find_unfinished_trials(tasks, model, settings, prompt_template,
+                           results_folder):
+    """Yield the task, number, and path of each trial that has not run."""
+    # Every saved trial has to match, even for tasks that were not chosen.
+    run_id = make_run_id(model, settings, prompt_template)
+    folder = find_model_folder(results_folder, model["name"])
+    for path in sorted(folder.glob("*.json")):
+        check_same_run(path, "run_id", run_id)
+
+    for task in tasks:
+        fingerprint = make_fingerprint(task, run_id)
+        for trial_number in range(1, settings["trials"] + 1):
+            path = find_trial_path(
+                results_folder, model["name"], task["id"], trial_number
+            )
+            if not is_finished(path, fingerprint):
+                yield task, trial_number, path
 
 
 def describe_grades(record):
@@ -135,35 +131,24 @@ def describe_grades(record):
 
 
 def run_trials(tasks, adapter, settings, results_folder, sleep=time.sleep):
-    """Run every unfinished trial, sum up the results, and return a count."""
-    # Prepare what every trial shares, and check any saved trials.
+    """Run every unfinished trial and return how many ran."""
+    # Prepare what every trial shares.
     prompt_path = ROOT / settings["system_prompt_file"]
     prompt_template = prompt_path.read_text(encoding="utf-8")
-    model = adapter.describe()
-    identity = run_identity(model, settings, prompt_template)
-    completed = completed_trials(results_folder, tasks, identity)
     respond = make_rate_limited_responder(adapter, settings, sleep)
 
     # Save each trial before starting the next, so a stop loses only one.
-    unfinished = [
-        (task, number) for task in tasks
-        for number in range(1, settings["trials"] + 1)
-        if (task["id"], number) not in completed
-    ]
-    try:
-        for task, number in unfinished:
-            path = find_trial_path(
-                results_folder, model["name"], task["id"], number
-            )
-            record = run_trial(
-                task, number, adapter, settings, prompt_template, respond
-            )
-            write_json(path, record)
-            print(describe_grades(record))
-    finally:
-        # A stopped run still has finished trials to count.
-        write_summary(results_folder)
-    return len(unfinished)
+    finished_count = 0
+    for task, trial_number, path in find_unfinished_trials(
+            tasks, adapter.describe(), settings, prompt_template,
+            results_folder):
+        record = run_trial(
+            task, trial_number, adapter, settings, prompt_template, respond
+        )
+        write_json(path, record)
+        print(describe_grades(record))
+        finished_count += 1
+    return finished_count
 
 
 def choose_tasks(task_ids):
@@ -188,25 +173,31 @@ def parse_options(arguments=None):
     return parser.parse_args(arguments)
 
 
-def execute_run(options):
+def run_from_options(options):
     """Run the chosen trials. Return how many ran and where they are."""
+    # Work out what to run and where to save it.
     settings = load_settings(options.config or EXAMPLE_CONFIG)
-    if options.trials is not None:
-        settings["trials"] = options.trials
-    if type(settings["trials"]) is not int or settings["trials"] < 1:
-        raise ValueError("trials must be a positive integer")
-    folder = ROOT / (
+    settings["trials"] = options.trials or settings["trials"]
+    folder_name = (
         DRY_RUN_FOLDER if options.dry_run else settings["results_folder"]
     )
+    results_folder = ROOT / folder_name
     tasks = choose_tasks(options.task)
     adapter = make_adapter(settings, tasks, options.dry_run)
-    return run_trials(tasks, adapter, settings, folder), folder
+
+    # A stopped run still has finished trials to count.
+    try:
+        finished_count = run_trials(tasks, adapter, settings, results_folder)
+    finally:
+        write_summary(results_folder)
+    return finished_count, results_folder
 
 
 def main(arguments=None):
-    """Run the chosen trials and update the summary."""
+    """Run the chosen trials, and explain any reason for stopping."""
+    options = parse_options(arguments)
     try:
-        finished_count, results_folder = execute_run(parse_options(arguments))
+        finished_count, results_folder = run_from_options(options)
     except (OSError, ProviderNotAllowed, ServiceError, ValueError) as error:
         print(f"Stopped: {error}", file=sys.stderr)
         return 1

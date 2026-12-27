@@ -5,8 +5,12 @@
 :root {
   --background: #191d1b;
   --surface: #222824;
+  --raised: #222824;
+  --sage: #2a312c;
   --text: #f2eee4;
   --text-muted: #bfc8bb;
+  --accent: #e2b49c;
+  --figure: #e2b49c;
   --pass: #a9d6a5;
   --fail: #f0a08c;
   --focus: #f2eee4;
@@ -14,6 +18,16 @@
   --divider: #4a554b;
   --strong: #e2b49c;
   --on-strong: #111713;
+  --second: #5b6f85;
+  --on-second: #ffffff;
+  --badge: #41604f;
+  --on-badge: #faf9f5;
+  --footer: #111713;
+  --on-footer: #f2eee4;
+  --marker: #5e4033;
+  --leaf: #7f9a76;
+  --amber: #d99b62;
+  --brick: #b56b5d;
   --radius: 0;
   --content-width: 77.5rem;
   color-scheme: dark;
@@ -24,15 +38,29 @@
   :root {
     --background: #ffffff;
     --surface: #f3f3f0;
+    --raised: #f3f3f0;
+    --sage: #e5ebe3;
     --text: #161616;
     --text-muted: #4a4a4a;
+    --accent: #7a4a35;
+    --figure: #7a4a35;
     --pass: #0b6b34;
-    --fail: #b42318;
+    --fail: #a0321f;
     --focus: #161616;
     --control-border: #6b6b6b;
     --divider: #d6d6d3;
     --strong: #7a4a35;
     --on-strong: #ffffff;
+    --second: #5b6f85;
+    --on-second: #ffffff;
+    --badge: #2f4a3c;
+    --on-badge: #ffffff;
+    --footer: #161616;
+    --on-footer: #ffffff;
+    --marker: #f3d9c6;
+    --leaf: #7f9a76;
+    --amber: #d99b62;
+    --brick: #b56b5d;
     color-scheme: light;
   }
 }
@@ -62,7 +90,7 @@ main:focus {
 
 .slide {
   border-top: 1px solid var(--divider);
-  padding: 56px 0;
+  padding: 56px max(20px, (100% - var(--content-width)) / 2);
 }
 
 .slide > * {
@@ -99,29 +127,40 @@ main:focus {
   margin-top: 20px;
 }
 
+/* Slides keep square corners and plain tables. */
+.slide .notice,
+.slide .tag {
+  border-radius: 0;
+}
+
 .slide .notice {
   margin-top: 0;
 }
 
 .slide .table-frame {
+  border: 0;
+  border-radius: 0;
+  background: none;
   margin: 0 0 20px;
+  padding: 0;
 }
 
 .eyebrow {
   margin-bottom: 14px;
-  color: var(--strong);
+  color: var(--accent);
   font-family: var(--font-code);
   font-size: 0.875rem;
 }
 
 .slide-title .lead {
   max-width: 36ch;
+  color: var(--text-muted);
   font-size: clamp(1.25rem, 2.2vw, 1.75rem);
 }
 
 blockquote {
   margin: 0;
-  border-left: 2px solid var(--strong);
+  border-left: 2px solid var(--accent);
   padding: 4px 0 4px 20px;
   font-size: 1.1875rem;
 }
@@ -200,11 +239,11 @@ blockquote {
 }
 
 .cells .highlight {
-  border-top-color: var(--strong);
+  border-top-color: var(--accent);
 }
 
 .cells .highlight strong {
-  color: var(--strong);
+  color: var(--accent);
 }
 
 /* Diagram */
@@ -221,7 +260,7 @@ blockquote {
 }
 
 .diagram .highlight {
-  stroke: var(--strong);
+  stroke: var(--accent);
   stroke-width: 2;
 }
 
@@ -255,6 +294,12 @@ blockquote {
 
 .diagram .notes .start {
   text-anchor: start;
+}
+
+/* Tables */
+.slide th,
+.slide td {
+  padding-block: 10px;
 }
 
 /* Interactive slides */
@@ -305,9 +350,9 @@ blockquote {
 }
 
 #replay-steps [aria-current] {
-  border-color: var(--strong);
+  border-color: var(--accent);
   background: var(--surface);
-  color: var(--strong);
+  color: var(--accent);
 }
 
 #step-detail {
@@ -334,7 +379,7 @@ blockquote {
 }
 
 .bar-value {
-  fill: var(--strong);
+  fill: var(--accent);
 }
 
 /* Slide controls */

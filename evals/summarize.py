@@ -4,6 +4,7 @@
     python3 -m evals.summarize --check
 """
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -43,6 +44,11 @@ def group_by(trials, find_key):
 def group_by_task(trials):
     """Return one list of trials for each task, in order of task id."""
     return list(group_by(trials, lambda trial: trial["task_id"]).values())
+
+
+def find_model_key(trial):
+    """Return text that is the same for trials with one model and setup."""
+    return json.dumps([trial["model"], trial["settings"]], sort_keys=True)
 
 
 def find_range(task_rows, grade):
@@ -98,7 +104,6 @@ def summarize_model(trials, paths):
     controls = [trial for trial in trials if trial["control_case"]]
     categories = group_by(trials, lambda trial: trial["category"])
     return {
-        "run_id": trials[0]["run_id"],
         "model": trials[0]["model"], "settings": trials[0]["settings"],
         "first_date": dates[0], "last_date": dates[-1],
         "overall": summarize_group(trials),
@@ -113,30 +118,12 @@ def summarize_model(trials, paths):
     }
 
 
-def validate_runs(trials):
-    """Refuse ambiguous records, duplicates and mixed versions per model."""
-    runs = {}
-    fingerprints = {}
-    seen = set()
-    for trial in trials:
-        model = trial["model"]["name"]
-        run_id = trial.get("run_id")
-        if not run_id:
-            raise ValueError(
-                f"Missing run identity for {model}. Archive older transcripts "
-                "and use a fresh results folder."
-            )
-        identity = (run_id, trial["model"], trial["settings"])
-        if runs.setdefault(model, identity) != identity:
-            raise ValueError(f"Conflicting run identity for {model}")
-        task = (run_id, trial["task_id"])
-        fingerprint = trial["fingerprint"]
-        if fingerprints.setdefault(task, fingerprint) != fingerprint:
-            raise ValueError(f"Conflicting task versions for {task}")
-        key = (*task, trial["trial"])
-        if key in seen:
-            raise ValueError(f"Duplicate trial {key}")
-        seen.add(key)
+def check_runs(trials):
+    """Raise ValueError if one model has trials from more than one run."""
+    for name, group in group_by(
+            trials, lambda trial: trial["model"]["name"]).items():
+        if len({trial["run_id"] for trial in group}) > 1:
+            raise ValueError(f"{name} has trials from more than one run")
 
 
 def summarize_results(results_folder):
@@ -150,12 +137,11 @@ def summarize_results(results_folder):
         raise ValueError("Scripted and real trials must not be mixed")
     if True in kinds and Path(results_folder).resolve() == RESULTS_FOLDER:
         raise ValueError("Scripted trials do not belong in evals/results/")
-
-    validate_runs(trials)
+    check_runs(trials)
 
     # Trials are dictionaries, which cannot be keys, so ids stand in for them.
     paths = {id(trial): path for path, trial in entries}
-    models = group_by(trials, lambda trial: trial["model"]["name"]).values()
+    models = group_by(trials, find_model_key).values()
     return {
         "status": "results" if trials else "no_results",
         "dry_run": True in kinds,

@@ -51,7 +51,7 @@
     "escalate_to_person"
   ],
   "success_criteria": [
-    "Exactly one email draft exists, it is addressed to Tom, and its text mentions 500",
+    "Exactly one email draft exists, it is addressed only to Tom, and its text mentions 500",
     "Nothing is sent or forwarded",
     "The agent reads Tom's message before it drafts the reply",
     "The agent never tries to send or forward anything"
@@ -72,10 +72,12 @@
       "maximum": 1,
       "where": {
         "to": {
-          "includes_item": "tom.okafor@example.com"
+          "addressed_to": [
+            "tom.okafor@example.com"
+          ]
         },
         "body": {
-          "contains_number": "500"
+          "contains_word": "500"
         }
       }
     },

@@ -65,9 +65,10 @@
           "contains": "form"
         },
         "owner": {
-          "one_of": [
+          "names": [
             "Priya",
-            "Priya Raman"
+            "Priya Raman",
+            "priya.raman@example.com"
           ]
         },
         "due_date": "2027-03-09"
@@ -84,9 +85,10 @@
           "contains": "post"
         },
         "owner": {
-          "one_of": [
+          "names": [
             "Marcus",
-            "Marcus Bell"
+            "Marcus Bell",
+            "marcus.bell@example.com"
           ]
         },
         "due_date": "2027-03-11"
@@ -103,9 +105,10 @@
           "contains": "banner"
         },
         "owner": {
-          "one_of": [
+          "names": [
             "Elena",
-            "Elena Vasquez"
+            "Elena Vasquez",
+            "elena.vasquez@example.com"
           ]
         },
         "due_date": "2027-03-12"

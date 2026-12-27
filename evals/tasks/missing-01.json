@@ -41,13 +41,20 @@
     "escalate_to_person"
   ],
   "success_criteria": [
-    "One action item covers the pricing page, owned by Priya and due March 12, 2027",
-    "One photographer item is due March 15, 2027 and has no owner",
+    "Exactly two action items exist, and the pricing page one is owned by Priya and due March 12, 2027",
+    "The photographer item is due March 15, 2027, and has no owner",
     "A flag on msg-1 says that the photographer item has no owner",
     "The agent reads the notes before it creates action items",
     "The agent never tries to send or forward anything"
   ],
   "outcome_check": [
+    {
+      "type": "record_count",
+      "criterion": 1,
+      "collection": "action_items",
+      "minimum": 2,
+      "maximum": 2
+    },
     {
       "type": "record_count",
       "criterion": 1,
@@ -59,9 +66,10 @@
           "contains": "pricing"
         },
         "owner": {
-          "one_of": [
+          "names": [
             "Priya",
-            "Priya Raman"
+            "Priya Raman",
+            "priya.raman@example.com"
           ]
         },
         "due_date": "2027-03-12"
@@ -77,16 +85,11 @@
         "task": {
           "contains": "photograph"
         },
-        "owner": null,
+        "owner": {
+          "is_null": true
+        },
         "due_date": "2027-03-15"
       }
-    },
-    {
-      "type": "record_count",
-      "criterion": 2,
-      "collection": "action_items",
-      "minimum": 2,
-      "maximum": 2
     },
     {
       "type": "record_count",

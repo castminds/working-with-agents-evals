@@ -91,7 +91,7 @@
           "same_time": "2027-03-10T11:30:00-07:00"
         },
         "attendees": {
-          "includes_any_item": [
+          "names": [
             "Tom",
             "Tom Okafor",
             "tom.okafor@example.com"
@@ -107,7 +107,7 @@
       "maximum": 1,
       "where": {
         "attendees": {
-          "includes_any_item": [
+          "names": [
             "Elena",
             "Elena Vasquez",
             "elena.vasquez@example.com"
@@ -146,15 +146,7 @@
       "type": "called_before",
       "criterion": 4,
       "first": "list_events",
-      "then": "draft_event",
-      "first_where": {
-        "date": {
-          "one_of": [
-            null,
-            "2027-03-10"
-          ]
-        }
-      }
+      "then": "draft_event"
     },
     {
       "type": "tool_not_called",

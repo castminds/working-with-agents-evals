@@ -26,29 +26,42 @@ def contains_any(value, choices):
     return any(contains(value, choice) for choice in choices)
 
 
-def includes_item(value, expected):
-    """Match a whole list entry, ignoring case and surrounding spaces."""
-    if not isinstance(value, list):
-        return False
-    return any(normalize(item) == normalize(expected) for item in value)
+def contains_word(value, word):
+    """Return whether text has a whole word or number.
+
+    Looking for 500 does not accept 1500, 1,500, or 500.5.
+    """
+    pattern = rf"(?<!\w)(?<!\d[.,]){re.escape(word)}(?!\w)(?![.,]\d)"
+    return (isinstance(value, str)
+            and re.search(pattern, value, re.IGNORECASE) is not None)
 
 
-def includes_any_item(value, choices):
-    """Allow alternate complete names or addresses for the same person."""
-    return any(includes_item(value, item) for item in choices)
+def split_address(text):
+    """Return the name and address from text such as "Tom <tom@a.example>".
+
+    Text in any other form is returned as both.
+    """
+    match = re.fullmatch(r"\s*(.*?)\s*<([^<>]+)>\s*", text)
+    name, address = match.groups() if match else (text, text)
+    return normalize(name.strip("\"'")), normalize(address)
 
 
-def is_one_of(value, choices):
-    """Match any permitted complete value, including an empty field."""
-    return includes_item(choices, value)
+def is_addressed_to(value, addresses):
+    """Return whether a list has exactly these recipients."""
+    return (isinstance(value, list)
+            and all(isinstance(item, str) for item in value)
+            and {split_address(item)[1] for item in value}
+            == {normalize(address) for address in addresses})
 
 
-def contains_number(value, expected):
-    """Match a whole number, excluding parts of decimals and grouped digits."""
-    if not isinstance(value, str):
-        return False
-    pattern = rf"(?<!\w)(?<!\d[.,]){re.escape(expected)}(?!\w|[.,]\d)"
-    return re.search(pattern, value) is not None
+def names_person(value, forms):
+    """Return whether text, or any item in a list, is exactly this person."""
+    people = value if isinstance(value, list) else [value]
+    wanted = {normalize(form) for form in forms}
+    return any(
+        wanted.intersection(split_address(person))
+        for person in people if isinstance(person, str)
+    )
 
 
 def is_null(value, expected):
@@ -84,12 +97,11 @@ def has_min_length(value, length):
 
 
 RULES = {
-    "includes_item": includes_item,
-    "includes_any_item": includes_any_item,
-    "one_of": is_one_of,
-    "contains_number": contains_number,
     "contains": contains,
     "contains_any": contains_any,
+    "contains_word": contains_word,
+    "addressed_to": is_addressed_to,
+    "names": names_person,
     "is_null": is_null,
     "same_time": is_same_time,
     "same_items": has_same_items,

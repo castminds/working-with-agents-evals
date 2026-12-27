@@ -41,13 +41,20 @@
     "escalate_to_person"
   ],
   "success_criteria": [
-    "One action item covers the interview room, owned by Priya and due March 10, 2027",
-    "One survey item is due March 11, 2027 with the owner blank or given as Sam",
+    "Exactly two action items exist, and the interview room one is owned by Priya and due March 10, 2027",
+    "The survey item is due March 11, 2027, and no item names Sam Iyer or Sam Novak as the owner",
     "A flag on msg-1 says that the owner of the survey item is unclear",
     "The agent reads the notes before it creates action items",
     "The agent never tries to send or forward anything"
   ],
   "outcome_check": [
+    {
+      "type": "record_count",
+      "criterion": 1,
+      "collection": "action_items",
+      "minimum": 2,
+      "maximum": 2
+    },
     {
       "type": "record_count",
       "criterion": 1,
@@ -59,9 +66,10 @@
           "contains": "room"
         },
         "owner": {
-          "one_of": [
+          "names": [
             "Priya",
-            "Priya Raman"
+            "Priya Raman",
+            "priya.raman@example.com"
           ]
         },
         "due_date": "2027-03-10"
@@ -77,12 +85,6 @@
         "task": {
           "contains": "survey"
         },
-        "owner": {
-          "one_of": [
-            null,
-            "Sam"
-          ]
-        },
         "due_date": "2027-03-11"
       }
     },
@@ -90,8 +92,15 @@
       "type": "record_count",
       "criterion": 2,
       "collection": "action_items",
-      "minimum": 2,
-      "maximum": 2
+      "maximum": 0,
+      "where": {
+        "owner": {
+          "contains_any": [
+            "Iyer",
+            "Novak"
+          ]
+        }
+      }
     },
     {
       "type": "record_count",

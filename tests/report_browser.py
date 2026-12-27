@@ -45,7 +45,9 @@ def check_newer_selection(page, ok):
     expect(fifth).to_have_attribute("aria-pressed", "true")
     expect(page.locator("#status")).to_have_text("Showing 24 of 24 tasks.")
     expect(page.locator("#transcript")).not_to_contain_text("undefined")
-    expect(page.locator("#transcript")).to_contain_text("require approval")
+    expect(page.locator("#transcript")).to_contain_text(
+        "what the user approved"
+    )
 
 
 def check_filter_change(page):

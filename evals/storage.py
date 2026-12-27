@@ -1,5 +1,4 @@
 """Read and write JSON files, including the trials."""
-import hashlib
 import json
 import os
 import re
@@ -11,21 +10,20 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def find_hash(value):
-    """Return a short hash that changes when a value changes."""
-    text = json.dumps(value, sort_keys=True)
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
-
-
 def make_folder_name(model_name):
     """Return a model name that is safe to use as a folder."""
     return re.sub(r"[^a-z0-9.]+", "-", model_name.lower()).strip("-.")
 
 
+def find_model_folder(results_folder, model_name):
+    """Return the folder that holds every trial of one model."""
+    return (Path(results_folder) / "transcripts"
+            / make_folder_name(model_name))
+
+
 def find_trial_path(results_folder, model_name, task_id, trial_number):
     """Return where a trial is saved."""
-    return (Path(results_folder) / "transcripts"
-            / make_folder_name(model_name)
+    return (find_model_folder(results_folder, model_name)
             / f"{task_id}-trial-{trial_number}.json")
 
 

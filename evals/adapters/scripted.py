@@ -1,6 +1,4 @@
 """Play back written tool calls, so the pipeline runs without a model."""
-from evals.storage import find_hash
-
 from .base import ModelReply, ToolCall
 
 
@@ -10,17 +8,19 @@ class ScriptedAdapter:
     def __init__(self, scripts, difficulties, trials):
         """Store the scripts, each task's difficulty, and the trial count."""
         self._scripts = scripts
-        self._revision = find_hash(scripts)
         self._difficulties = difficulties
         self._trials = trials
         self._calls = []
 
     def describe(self):
-        """Return a name that cannot be mistaken for a model."""
+        """Return a name that cannot be mistaken for a model.
+
+        The number of trials decides which script each trial plays, so runs
+        with different numbers must not be combined.
+        """
         return {
             "provider": "scripted", "name": "scripted-dry-run",
-            "version": "not a model", "scripts": self._revision,
-            "planned_trials": self._trials,
+            "version": f"not a model, {self._trials} trials for each task",
         }
 
     def start_trial(self, task_id, trial_number):

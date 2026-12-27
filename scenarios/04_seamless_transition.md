@@ -1,4 +1,4 @@
-# Hand Off Smoothly
+# Seamless Transition
 
 ## Scenario 1
 - Stakes: medium

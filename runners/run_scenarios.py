@@ -1,7 +1,7 @@
 """Run scenarios against an agent and collect ratings.
 
     python3 runners/run_scenarios.py
-    python3 runners/run_scenarios.py scenarios --runs 3
+    python3 runners/run_scenarios.py --extra --runs 3
 
 From the command line, this plays a placeholder agent, so its ratings mean
 nothing. To test a real one, call run_all with your own agent and judge.
@@ -18,7 +18,8 @@ from score_results import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-SCENARIO_FOLDERS = [ROOT / "scenarios", ROOT / "scenarios" / "extra"]
+CORE_FOLDERS = [ROOT / "scenarios"]
+ALL_FOLDERS = [*CORE_FOLDERS, ROOT / "scenarios" / "extra"]
 DEMO_FILE = ROOT / "results" / "demo.json"
 DEFAULT_RUNS = 5
 
@@ -104,15 +105,21 @@ def main():
     """Run a placeholder agent so the pipeline can be checked end to end."""
     # Read the command line options.
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("folders", nargs="*", default=SCENARIO_FOLDERS)
+    parser.add_argument("folders", nargs="*",
+                        help="scenario folders. The default is the core set")
+    parser.add_argument("--extra", action="store_true",
+                        help="add the extra scenarios to the core set")
     parser.add_argument("--runs", type=int, default=DEFAULT_RUNS,
                         help="how many times to run each scenario")
     options = parser.parse_args()
+    if options.folders and options.extra:
+        parser.error("choose folders or --extra, not both")
+    default_folders = ALL_FOLDERS if options.extra else CORE_FOLDERS
 
-    # Run every scenario and show the summary.
+    # Run every chosen scenario and show the summary.
     results = run_all(
-        load_folders(options.folders), play_demo_agent, rate_demo_run,
-        options.runs,
+        load_folders(options.folders or default_folders), play_demo_agent,
+        rate_demo_run, options.runs,
     )
     save_results(results, DEMO_FILE, is_demo=True)
     print("Demo only. No real agent or judge was used.")

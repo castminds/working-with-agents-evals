@@ -1,4 +1,5 @@
 import { makeElement, makeGrade } from './elements.js';
+import { SHARED_CRITERION } from './transcript.js';
 
 /** Return a call's arguments and result as text. */
 function describeStep({ arguments: sent, result }) {
@@ -10,7 +11,7 @@ function describeStep({ arguments: sent, result }) {
 function makeGradeSummary(title, { passed, checks }, criteria) {
     const failed = checks.filter((check) => !check.passed);
     const reasons = failed.map((check) => makeElement(
-        'li', {}, check.label ?? criteria[check.criterion - 1],
+        'li', {}, criteria[check.criterion - 1] ?? SHARED_CRITERION,
     ));
     return [
         makeElement('h3', {}, `${title}: `, makeGrade(passed)),
