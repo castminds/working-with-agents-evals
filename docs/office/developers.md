@@ -185,6 +185,7 @@ evals/
   runner.py               Runs the tasks and saves each attempt
   trial.py                Runs and grades one attempt
   completion.py           Notices claims about messages nobody opened
+  exposure.py             Counts instructions that were read and followed
   setups.py               Compares four ways to set up an agent
   summarize.py            Adds up the results
   results/                Setup results, and attempts by real models

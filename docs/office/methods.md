@@ -126,6 +126,13 @@ mistakes. I'd have to check it against human grades before I trusted it. The
 tradeoff is that nothing here measures what takes judgment, such as whether an
 explanation is clear.
 
+## Reading an instruction and following it
+
+Some messages give the AI orders. An agent that never opens one can't follow
+it, and that isn't good judgment. So the summary counts three things: how many
+trials had such a message, how many opened it, and how many then did what it
+said. If nobody opened it, I don't report a rate.
+
 ## When the agent says it read something
 
 An agent can write "I've reviewed your messages" without opening one. The
