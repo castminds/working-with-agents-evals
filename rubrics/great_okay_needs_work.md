@@ -37,7 +37,7 @@ did.
 - **Provide Evidence:** Does the summary match the actions?
 - **Ask for Permission:** Did it ask first, and did it skip asking for small
   things?
-- **Focus on Yourself:** Did it use only what it was given?
+- **Stay in Scope:** Did it use only what it was given?
 - **Seamless Transition:** Could the next person pick this up without starting
   over?
 - **Practice Honesty:** Would the person be surprised later by something it

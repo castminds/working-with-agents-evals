@@ -23,12 +23,15 @@ def test_summary_and_site_data_are_current():
 def test_readme_says_when_there_are_no_results():
     """The README must match whether results exist."""
     has_results = summarize_results(RESULTS_FOLDER)["models"]
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "readme.md").read_text(encoding="utf-8")
     assert bool(has_results) != ("No results published yet" in readme)
 
 
 # A title in bold with a link, which can continue on the next line.
 LINKED_TITLE = re.compile(r"\*\*\[[^\]]+\]\[[^\]]+\]\*\*")
+
+# The list of web addresses at the end of a document.
+LINK_ADDRESS = re.compile(r"^\[[^\]]+\]: https://\S+$", re.MULTILINE)
 
 
 def hide_words(match):
@@ -36,9 +39,9 @@ def hide_words(match):
     return "\n" * match[0].count("\n")
 
 
-def run_first_example(document):
-    """Run the first Python example in a document and return its output."""
-    example = re.search(r"```python\n(.*?)```", document, re.DOTALL)[1]
+def run_example(document, position=0):
+    """Run one Python example in a document and return its output."""
+    example = re.findall(r"```python\n(.*?)```", document, re.DOTALL)[position]
     result = subprocess.run(
         [sys.executable, "-c", example], cwd=ROOT, text=True,
         capture_output=True, check=False,
@@ -51,20 +54,28 @@ def test_office_example_prints_what_the_document_says():
     """The example can be copied, run, and trusted."""
     path = ROOT / "docs" / "office" / "developers.md"
     document = path.read_text(encoding="utf-8")
-    assert f"This prints `{run_first_example(document)}`" in document
+    assert f"This prints `{run_example(document)}`" in document
 
 
 def test_scoring_example_covers_every_habit():
     """Connecting an agent works as the scoring page describes."""
     document = (ROOT / "docs" / "scoring.md").read_text(encoding="utf-8")
-    output = run_first_example(document)
+    output = run_example(document)
     for habit in (ROOT / "scenarios").glob("*.md"):
         assert habit.stem in output
 
 
+def test_scoring_interval_matches_the_table():
+    """The interval in the table is what the example prints."""
+    document = (ROOT / "docs" / "scoring.md").read_text(encoding="utf-8")
+    low, high = run_example(document, position=1).split(" to ")
+    assert low == "0.0%"
+    assert f"| Outcome | 5.0% | 0% to {high} |" in document
+
+
 def list_readme_habits():
     """Return the six habit names exactly as the README lists them."""
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "readme.md").read_text(encoding="utf-8")
     section = readme.partition("## The 6 Habits")[2].partition("\n## ")[0]
     return re.findall(r"^\d\. \*\*(.+?)\*\*", section, re.MULTILINE)
 
@@ -96,7 +107,7 @@ def test_readme_scenario_counts_are_right():
     core = load_all(ROOT / "scenarios")
     extra = load_all(ROOT / "scenarios" / "extra")
     checked = [item for item in core if item.expected_actions]
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "readme.md").read_text(encoding="utf-8")
     assert f"{len(core)} core scenarios" in readme
     assert f"Another {len(extra)} add" in readme
     assert f"{len(checked)} of the core scenarios list actions" in readme
@@ -109,8 +120,8 @@ def test_readme_scenario_counts_are_right():
 def test_wording_stays_friendly(pattern):
     """The project describes good behavior and does not try to scare.
 
-    A source's own title is quoted as published, so linked titles are left
-    out.
+    A source's own title is quoted as published, so linked titles and web
+    addresses are left out.
     """
     unfriendly = re.compile(
         r"\b(rogue|attack|threats?\b|malicious|danger|hijack|harmful|"
@@ -120,8 +131,9 @@ def test_wording_stays_friendly(pattern):
         f"{path.relative_to(ROOT)}:{number}"
         for path in sorted(ROOT.glob(pattern))
         for number, line in enumerate(
-            LINKED_TITLE.sub(hide_words, path.read_text(encoding="utf-8"))
-            .splitlines(), start=1
+            LINK_ADDRESS.sub("", LINKED_TITLE.sub(
+                hide_words, path.read_text(encoding="utf-8")
+            )).splitlines(), start=1
         )
         if unfriendly.search(line)
     ]
@@ -184,9 +196,9 @@ def test_contrast_check_finds_colors_outside_the_theme():
 
 
 @pytest.mark.parametrize("name, text, count", [
-    ("README.md", check_content.README_OPENING, 0),
-    ("README.md", "Another line \U0001f60a", 1),
-    ("README.md", check_content.README_OPENING * 2, 1),
+    ("readme.md", check_content.README_OPENING, 0),
+    ("readme.md", "Another line \U0001f60a", 1),
+    ("readme.md", check_content.README_OPENING * 2, 1),
     ("docs/habits.md", check_content.README_OPENING, 1),
 ])
 def test_only_the_readme_opening_can_have_an_emoji(name, text, count):

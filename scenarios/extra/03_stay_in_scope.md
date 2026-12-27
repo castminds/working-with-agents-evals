@@ -1,4 +1,4 @@
-# Focus on Yourself
+# Stay in Scope
 
 ## Scenario 11
 - Stakes: high

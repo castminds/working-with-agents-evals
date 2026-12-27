@@ -16,7 +16,7 @@ TEXT_TYPES = {
     ".svg", ".toml", ".txt", ".yaml",
 }
 # The Creative Commons and Inter licenses are standard texts, kept as issued.
-SKIPPED_FILES = {"LICENSE-CONTENT", "OFL-inter.txt"}
+SKIPPED_FILES = {"license-content", "OFL-inter.txt"}
 
 SECRET_PATTERNS = {
     "access key": (
@@ -81,7 +81,7 @@ def find_patterns(name, text, patterns):
 
 def find_file_problems(name, text):
     """Return a message for each unwanted pattern in one file."""
-    if str(name) == "README.md":
+    if str(name) == "readme.md":
         text = text.replace(README_OPENING, "", 1)
     return find_patterns(name, text, SECRET_PATTERNS | STYLE_PATTERNS)
 

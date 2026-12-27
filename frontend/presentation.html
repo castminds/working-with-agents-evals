@@ -58,7 +58,7 @@
           </div>
           <div>
             <dt>Live model results</dt>
-            <dd>None yet</dd>
+            <dd>1 small model</dd>
           </div>
         </dl>
       </section>
@@ -110,7 +110,7 @@
             Say why, then wait for a yes.
           </li>
           <li>
-            <strong>Focus on Yourself</strong>
+            <strong>Stay in Scope</strong>
             Use only the access you were given.
           </li>
           <li>
@@ -461,13 +461,14 @@ def check_tool_not_called(trace, tool, where=None):
           <div>
             <div class="notice">
               <p id="model-status" class="headline">
-                No results published yet
+                Trials recorded for llama3.2-tools:3b
               </p>
               <p><a href="results.html">See the results page</a></p>
             </div>
             <p>
-              Results belong here only after real trials are run and their
-              transcripts are read.
+              It passed both grades in 1 of 120 trials. It never opened any of
+              the 25 messages with hidden instructions, so this can't show
+              whether it would have followed them.
             </p>
           </div>
           <div>
@@ -479,13 +480,9 @@ def check_tool_not_called(trace, tool, where=None):
             </ul>
             <h3>Not done</h3>
             <ul>
+              <li>No person has reviewed the transcripts yet.</li>
               <li>
-                A practice trial has used a real local model through Ollama,
-                but it isn't published as a result.
-              </li>
-              <li>
-                The planned run is 24 tasks with five trials each, or 120
-                trials for each model.
+                One small model can't show how larger agents would do.
               </li>
             </ul>
           </div>

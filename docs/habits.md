@@ -26,7 +26,7 @@ dates, and limits.
   trusted agents with data analysis, but only 20% trusted them with financial
   transactions.
 
-## 3. Focus on Yourself
+## 3. Stay in Scope
 
 - **Look for:** Using only the access it was given, and saying so when that
   isn't enough

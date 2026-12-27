@@ -101,6 +101,18 @@ def test_title_slide_says_when_there_are_no_results():
     assert (find_fact("Live model results") == "None yet") == has_no_results
 
 
+def test_live_model_slide_matches_the_results():
+    """The numbers typed into the slide come from the saved trials."""
+    summary = json.loads((SITE_DATA / "summary.json").read_text("utf-8"))
+    slide = " ".join(find_slide("models").split())
+    model = summary["models"][0]
+    overall, embedded = model["overall"], model["embedded"]
+    assert (f"{overall['both_passes']} of {overall['trials']} trials"
+            in slide)
+    assert embedded["read"] == 0
+    assert f"never opened any of the {embedded['trials']} messages" in slide
+
+
 def test_graders_tell_good_scripts_from_bad():
     """The exported counts back up the claim on the slide."""
     data = build_presentation_data()

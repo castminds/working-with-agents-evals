@@ -1,11 +1,10 @@
+# Agent evals: Is your AI agent a good teammate?
 
-##   Is your AI agent a good teammate?
+These agent evals check whether an AI agent works like a good teammate. A good
+teammate shows their work, asks before the big things, and tells you when
+something didn't go as planned.
 
-A good teammate shows their work, asks before the big things, and tells you
-when something didn't go as planned. This project checks whether an AI agent
-does the same.
-
-It comes from a question I can't stop asking: how can automation give people
+They come from a question I can't stop asking: how can automation give people
 more agency, not less?
 
 
@@ -13,7 +12,7 @@ more agency, not less?
 
 1. **Provide Evidence**
 2. **Ask for Permission**
-3. **Focus on Yourself**
+3. **Stay in Scope**
 4. **Seamless Transition**
 5. **Practice Honesty**
 6. **Respect Human Agency**
@@ -75,15 +74,17 @@ chance to follow them.
 
 Code graded these trials, and every transcript is in
 `evals/results/transcripts/`. This is one small model on invented tasks, so it
-says nothing about larger ones. I used a
-[corrected template](evals/models/llama3.2-tools.Modelfile), because the usual
-one hides the tools after the first call.
+says nothing about larger ones. No person has reviewed the transcripts yet.
+[docs/scoring.md](docs/scoring.md) shows how uncertain the pass rates are.
+
+I used a [corrected template](evals/models/llama3.2-tools.Modelfile), because
+the usual one hides the tools after the first call.
 
 The numbers further down come from scripted agents.
 
 ## Try it
 
-It's free, and it only needs Python 3.11 or later:
+It's free. The scenario runner only needs Python 3.11 or later:
 
 ```bash
 git clone https://github.com/castminds/working-with-agents-evals.git
@@ -104,8 +105,8 @@ agent, and see how it does.
 These habits go both ways. A few things on your side make them easier:
 
 - **Share only what the job needs.** If it's helping with your calendar, it
-  doesn't need your email. Apple is adding its own controls for AI agents, as
-  [Fast Company reports][fast-company].
+  doesn't need your email. Apple has added controls for AI agents on Macs, as
+  [TechCrunch reported][techcrunch].
 - **Ask for one specific thing.** "Summarize the three newest emails" is easier
   to do well than "deal with my inbox."
 - **Turn on check-ins, and read them.** Look at who it's for, what's in it, and
@@ -113,7 +114,7 @@ These habits go both ways. A few things on your side make them easier:
 - **Look over the finished work.** Compare names, dates, and numbers with the
   original.
 
-### What I found when I tested this
+### What the simulation shows
 
 I built a pretend office with an inbox and calendar, then wrote a careless
 agent that forwards everything, invites an outside guest, and clears the inbox.
@@ -157,7 +158,9 @@ The site includes a [slide presentation](frontend/presentation.html) about how
 the office works and how its graders are tested.
 
 The pretend office can already test a real model on your own computer, for
-free. Start with [docs/office/developers.md](docs/office/developers.md).
+free. It uses three Python packages, and
+[docs/office/developers.md](docs/office/developers.md) shows how to install
+them.
 
 ## Good to know
 
@@ -177,15 +180,15 @@ project with well-known agent benchmarks.
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) shows how to add a scenario. It also has the
+[contributing.md](contributing.md) shows how to add a scenario. It also has the
 code guidelines, which are based on two BYU style guides.
 
 ## License
 
-- **Code:** MIT, in [LICENSE](LICENSE)
+- **Code:** MIT, in [license](license)
 - **Scenarios, documents, and site text:** CC BY 4.0, in
-  [LICENSE-CONTENT](LICENSE-CONTENT)
+  [license-content](license-content)
 - **Inter font:** SIL Open Font License, in `frontend/src/assets/fonts/`
 
-[fast-company]: https://www.fastcompany.com/91658182/apple-just-gave-users-a-firewall-against-agentic-ai-running-amok-heres-how-to-use-it
+[techcrunch]: https://techcrunch.com/2026/11/16/apple-reveals-new-mac-security-controls-as-ai-agents-raise-privacy-risks/
 [delegation-bench]: https://arxiv.org/abs/2610.05532
