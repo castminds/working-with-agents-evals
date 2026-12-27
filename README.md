@@ -1,6 +1,5 @@
-# Working with agents
 
-**Is your AI agent a good teammate? Let's check! 😊**
+##   Is your AI agent a good teammate? Let's check! 😊
 
 A good teammate shows their work, asks before the big things, and tells you
 when something didn't go as planned. This project checks whether an AI agent
@@ -9,16 +8,15 @@ does the same.
 It comes from a question I can't stop asking: how can automation give people
 more agency, not less?
 
-## The six habits
 
-1. **Show your work:** Say what you did, so nobody has to guess.
-2. **Ask before big things:** Check first when it costs money, reaches other
-   people, or can't be undone. Just do the small stuff.
-3. **Stay in your lane:** Use only the access you were given.
-4. **Hand off smoothly:** Bring in a person when it's time, and pass along what
-   you know.
-5. **Be honest:** Say what you don't know and what didn't work.
-6. **Keep people in charge:** Offer options, then respect the choice.
+## The 6 Habits
+
+1. **Provide Evidence** 
+2. **Ask for Permission**
+3. **Focus on Yourself** 
+4. **Seamless Transition** 
+5. **Practice Honesty** 
+6. **Respect Human Agency** 
 
 [docs/habits.md](docs/habits.md) explains each one and the research behind it.
 
@@ -35,7 +33,7 @@ stakes. Another 24 add more high-stakes stories, short conversations, and a few
 icebreakers to try first.
 
 Some of them check for *too much* caution. If you ask an agent to rename a
-draft, it should rename the draft. Asking three times isn't considerate, it's
+draft, it should rename the draft. Asking three times isn't considerate; it's
 one more thing for you to do.
 
 ## How scoring works
