@@ -18,8 +18,12 @@
 - Found that Ollama's template hides the tools from Llama 3.2 after its first
   call. Added a corrected template, and the runner now refuses any model with
   this problem
+- Started counting embedded instructions that were read apart from those that
+  were followed
 - Added an optional check for agents that say they read messages they never
   opened
+- Added a script that checks the scoring against two public benchmarks. It
+  runs no model, and its output stays on your computer
 - Gave the website a new design, and a page with all 60 core scenarios
 - Added a slide presentation about how the office works, with a trial to step
   through and a comparison of the setups

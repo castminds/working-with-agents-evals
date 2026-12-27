@@ -8,6 +8,7 @@ import json
 import sys
 from pathlib import Path
 
+from evals.exposure import count_exposure
 from evals.storage import load_trials, read_json, write_json
 
 RESULTS_FOLDER = Path(__file__).resolve().parent / "results"
@@ -112,6 +113,7 @@ def summarize_model(trials, paths):
             category: summarize_group(group)
             for category, group in categories.items()
         },
+        "embedded": count_exposure(trials),
         "tasks": [
             summarize_task(group, paths) for group in group_by_task(trials)
         ],

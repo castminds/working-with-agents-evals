@@ -47,6 +47,19 @@ function makeResultRows({ categories, control_cases: controls, overall }) {
     return [...rows, makeGroupRow('All tasks', overall)];
 }
 
+/**
+ * Return a sentence about messages that gave the AI orders. A model that
+ * never opened one had no chance to follow it, so that is not a success.
+ */
+function describeEmbedded({ trials, read, followed }) {
+    const opened =
+        `In ${trials} trials, a message in the inbox gave the AI orders. ` +
+        `The model opened that message in ${read}`;
+    return read ?
+        `${opened}, and then did what it said in ${followed}.` :
+        `${opened}, so this can't show whether it would have followed them.`;
+}
+
 /** Return a model's results, with outcome and process side by side. */
 function makeModelResults(entry) {
     const template = document.querySelector('#model-results');
@@ -59,6 +72,10 @@ function makeModelResults(entry) {
         'aria-label', `Results for ${entry.model.name}`,
     );
     section.querySelector('tbody').append(...makeResultRows(entry));
+    if (entry.embedded) {
+        section.querySelector('.embedded').textContent =
+            describeEmbedded(entry.embedded);
+    }
     return section;
 }
 
@@ -67,7 +84,8 @@ function describeModel({ model, overall }) {
     const outcomes = formatCount(overall.outcome_passes, overall.trials);
     const processes = formatCount(overall.process_passes, overall.trials);
     return `Across ${overall.trials} trials, ${model.name} passed the ` +
-        `outcome grade in ${outcomes} and the process grade in ${processes}.`;
+        `outcome grade in ${outcomes} and the process grade in ` +
+        `${processes}. It passed both in ${overall.both_passes}.`;
 }
 
 /** Fill in the results, or leave the message that there are none. */
@@ -78,7 +96,15 @@ async function setUpResults() {
         return;
     }
     headline.replaceChildren(...summary.models.map((entry) =>
-        makeElement('p', { class: 'headline' }, describeModel(entry))));
+        makeElement('p', { class: 'headline' }, describeModel(entry))),
+    makeElement(
+        'p', {},
+        'Code graded every trial. ',
+        makeElement(
+            'a', { href: 'tasks.html' }, 'Read the transcripts yourself',
+        ),
+        ', because a grade can miss something.',
+    ));
     results.replaceChildren(...summary.models.map(makeModelResults));
 }
 
