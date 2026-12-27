@@ -71,6 +71,7 @@ def list_readme_habits():
 
 @pytest.mark.parametrize("name", [
     "docs/habits.md", "docs/sources.md", "frontend/index.html",
+    "frontend/presentation.html",
     "rubrics/great_okay_needs_work.md", "scenarios/extra/00_icebreakers.md",
 ])
 def test_every_page_uses_the_readme_habits(name):

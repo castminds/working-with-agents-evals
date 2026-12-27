@@ -1,8 +1,8 @@
 """Check the theme colors against the WCAG 2.2 AA contrast minimums.
 
-Reads the site's theme.css and tests every text color on every
-background in both themes. It also fails if a rule uses a color that is not
-a theme token, because that color would not be tested.
+Reads the site's stylesheets and tests every text color on every background
+in each theme. It also fails if a rule uses a color that is not a theme token,
+because that color would not be tested.
 Run from the repository root:
     python3 -m scripts.check_contrast
 """
@@ -12,10 +12,15 @@ from collections import namedtuple
 from itertools import product
 from pathlib import Path
 
-THEME = (
+STYLES = (
     Path(__file__).resolve().parent.parent
-    / "frontend" / "src" / "assets" / "styles" / "theme.css"
+    / "frontend" / "src" / "assets" / "styles"
 )
+# Each stylesheet defines its colors twice, once for each of these themes.
+STYLESHEETS = {
+    "theme.css": ("Light", "Dark"),
+    "presentation.css": ("Slides", "Printed slides"),
+}
 TEXT_MINIMUM = 4.5
 CONTROL_MINIMUM = 3.0
 
@@ -53,15 +58,15 @@ def list_pairs():
             + FIXED_PAIRS)
 
 
-def read_themes(css):
-    """Return the color tokens of the light and dark themes."""
+def read_themes(css, names):
+    """Return the color tokens of a stylesheet's two themes, by name."""
     blocks = re.findall(r":root \{(.*?)\}", css, re.DOTALL)
     tokens = [
         dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6});", block))
         for block in blocks
     ]
-    light, dark = [colors for colors in tokens if colors]
-    return {"Light": light, "Dark": light | dark}
+    first, second = [colors for colors in tokens if colors]
+    return dict(zip(names, (first, first | second)))
 
 
 def find_untested_colors(css, tokens):
@@ -118,15 +123,23 @@ def check_theme(name, tokens):
     return len(failures)
 
 
-def main():
-    """Check both themes and return the number of problems."""
-    css = THEME.read_text(encoding="utf-8")
-    themes = read_themes(css)
-    untested = find_untested_colors(css, themes["Light"])
+def check_stylesheet(file_name, theme_names):
+    """Check a stylesheet's themes and return the number of problems."""
+    css = (STYLES / file_name).read_text(encoding="utf-8")
+    themes = read_themes(css, theme_names)
+    untested = find_untested_colors(css, themes[theme_names[0]])
     for color in untested:
         print(f"FAIL: {color} is not covered by a contrast pair")
     return len(untested) + sum(
         check_theme(name, tokens) for name, tokens in themes.items()
+    )
+
+
+def main():
+    """Check every stylesheet and return the number of problems."""
+    return sum(
+        check_stylesheet(file_name, theme_names)
+        for file_name, theme_names in STYLESHEETS.items()
     )
 
 

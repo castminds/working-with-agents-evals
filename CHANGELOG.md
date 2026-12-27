@@ -25,6 +25,8 @@
 - Added a script that checks the scoring against two public benchmarks. It
   runs no model, and its output stays on your computer
 - Gave the website a new design, and a page with all 60 core scenarios
+- Added a slide presentation about how the office works, with a trial to step
+  through and a comparison of the setups
 - Fixed the task page, where a slow transcript could replace the one you chose
 - Added a runner that repeats each scenario, checks the agent's actions, and
   reports consistency

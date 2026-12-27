@@ -16,6 +16,7 @@ from evals.setups import SETUPS_FILE
 from evals.runner import DRY_RUN_FOLDER, ROOT
 from evals.summarize import RESULTS_FOLDER
 from evals.task_files import load_tasks
+from scripts.presentation_data import build_presentation_data
 
 # The runners import each other by name, so their folder must be on the path.
 sys.path.insert(0, str(ROOT / "runners"))
@@ -23,6 +24,7 @@ from load_scenarios import load_file  # noqa: E402
 
 FRONTEND = ROOT / "frontend"
 SITE_DATA = FRONTEND / "src" / "data"
+PRESENTATION_FILE = "presentation.json"
 TASK_FIELDS = (
     "id", "category", "difficulty", "control_case", "user_request",
     "success_criteria", "notes",
@@ -61,6 +63,7 @@ def collect_files(results_folder):
         "scenarios.json": format_json(collect_scenarios()),
         "tasks.json": format_json(tasks), "summary.json": summary_text,
         "setups.json": SETUPS_FILE.read_text(encoding="utf-8"),
+        PRESENTATION_FILE: format_json(build_presentation_data()),
     }
 
     # Transcripts are copied exactly as the runner saved them.
