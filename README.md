@@ -1,5 +1,5 @@
 
-##   Is your AI agent a good teammate? Let's check! 😊
+##   Is your AI agent a good teammate?
 
 A good teammate shows their work, asks before the big things, and tells you
 when something didn't go as planned. This project checks whether an AI agent
