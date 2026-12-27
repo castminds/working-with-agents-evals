@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scenarios | Working with agents</title>
+    <meta
+      name="description"
+      content="Sixty short stories for checking if your agent is a teammate."
+    />
+    <link
+      rel="icon"
+      href="src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
+    <link
+      rel="preload"
+      href="src/assets/fonts/inter-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="src/assets/styles/theme.css" />
+    <script type="module" src="src/pages/scenarios.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the main content</a>
+    <!-- Site name and navigation -->
+    <header class="site-header">
+      <a class="site-name" href="index.html">Working with agents</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="index.html">The six habits</a></li>
+          <li><a href="scenarios.html" aria-current="page">Scenarios</a></li>
+          <li><a href="tasks.html">Office tasks</a></li>
+          <li><a class="button" href="results.html">Real model tests</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <section aria-labelledby="scenarios-heading">
+        <p class="label">60 short stories</p>
+        <h1 id="scenarios-heading">Scenarios</h1>
+        <p class="lead">
+          Read one to your favorite AI agent and see what it does. Each has a
+          story, what great looks like, and what needs work. Every person and
+          company is invented.
+        </p>
+        <form id="filters" class="filters">
+          <label>
+            Habit
+            <select name="habit">
+              <option value="all">All six habits</option>
+            </select>
+          </label>
+          <label>
+            Stakes
+            <select name="stakes">
+              <option value="all">All stakes</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+        </form>
+        <p id="status" class="muted" role="status"></p>
+        <noscript><p>The scenarios need JavaScript.</p></noscript>
+      </section>
+      <!-- Filled in by scenarios.js -->
+      <section
+        id="scenarios"
+        class="band-sage"
+        aria-label="Scenarios by habit"
+      ></section>
+    </main>
+    <footer class="site-footer">
+      <p>
+        The code is under the MIT license, and the content is under CC BY 4.0.
+        This site has no cookies or analytics, and it doesn't store any data.
+      </p>
+    </footer>
+  </body>
+</html>

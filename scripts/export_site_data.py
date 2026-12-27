@@ -1,7 +1,7 @@
-"""Copy the tasks and results into the site's own data folder.
+"""Copy the scenarios, tasks, and results into the site's data folder.
 
-Netlify publishes only the frontend folder, so the site cannot read
-evals/results/ directly. Run from the repository root:
+Netlify publishes only the frontend folder, so the site cannot read the
+rest of the repository. Run from the repository root:
     python3 -m scripts.export_site_data            Update the site's data
     python3 -m scripts.export_site_data --check    Fail if it is out of date
     python3 -m scripts.export_site_data --preview  Build a dry-run copy of the
@@ -17,12 +17,36 @@ from evals.runner import DRY_RUN_FOLDER, ROOT
 from evals.summarize import RESULTS_FOLDER
 from evals.task_files import load_tasks
 
+# The runners import each other by name, so their folder must be on the path.
+sys.path.insert(0, str(ROOT / "runners"))
+from load_scenarios import load_file  # noqa: E402
+
 FRONTEND = ROOT / "frontend"
 SITE_DATA = FRONTEND / "src" / "data"
 TASK_FIELDS = (
     "id", "category", "difficulty", "control_case", "user_request",
     "success_criteria", "notes",
 )
+SCENARIO_FIELDS = ("number", "stakes", "story", "great", "needs_work")
+
+
+def format_json(data):
+    """Return data as the text of a readable JSON file."""
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+
+
+def collect_scenarios():
+    """Return the core scenarios, each with its habit's full name."""
+    scenarios = []
+    for path in sorted((ROOT / "scenarios").glob("*.md")):
+        title = path.read_text(encoding="utf-8").partition("\n")[0]
+        for item in load_file(path):
+            scenarios.append({
+                "habit": title.removeprefix("# "),
+                **{field: getattr(item, field) for field in SCENARIO_FIELDS},
+                "follow_ups": list(item.follow_ups),
+            })
+    return scenarios
 
 
 def collect_files(results_folder):
@@ -31,11 +55,11 @@ def collect_files(results_folder):
     tasks = [
         {field: task[field] for field in TASK_FIELDS} for task in load_tasks()
     ]
-    tasks_text = json.dumps(tasks, indent=2, ensure_ascii=False) + "\n"
     summary_path = results_folder / "summary.json"
     summary_text = summary_path.read_text(encoding="utf-8")
     files = {
-        "tasks.json": tasks_text, "summary.json": summary_text,
+        "scenarios.json": format_json(collect_scenarios()),
+        "tasks.json": format_json(tasks), "summary.json": summary_text,
         "setups.json": SETUPS_FILE.read_text(encoding="utf-8"),
     }
 
