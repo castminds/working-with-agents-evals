@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added a slide presentation about how the office works, with a trial to step
+  through and a comparison of the setups
+- Added an approval check that every office task shares, and stricter matching
+  of names, addresses, and quantities
+- Gave each run an identity, so trials from different setups can't be mixed
 - Renamed the project to Working with agents, and rewrote it around six habits
 - Added 60 core scenarios, 18 more with high stakes or follow-ups, and six
   icebreakers

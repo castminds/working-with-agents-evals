@@ -3,22 +3,12 @@
 Run python3 tests/report_browser.py after exporting the scripted preview.
 Requires Playwright and Chromium, independently of the Python unit suite.
 """
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from shutil import which
-from threading import Thread
 
-from playwright.sync_api import expect, sync_playwright
+from browser_support import open_browser, serve
+from playwright.sync_api import expect
 
 SITE = Path(__file__).resolve().parents[1] / "dry_run_output" / "site"
-
-
-class PreviewHandler(SimpleHTTPRequestHandler):
-    """Serve only the generated preview on loopback."""
-
-    def log_message(self, *_):
-        """Suppress the routine HTTP request log."""
 
 
 def delay_first_trial(page):
@@ -85,19 +75,9 @@ def check_report(browser, url):
 
 
 def main():
-    """Use an ephemeral HTTP port and shut down after the test."""
-    handler = partial(PreviewHandler, directory=str(SITE))
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-        Thread(target=server.serve_forever, daemon=True).start()
-        try:
-            with sync_playwright() as playwright:
-                browser = playwright.chromium.launch(
-                    executable_path=which("chromium"), headless=True,
-                )
-                check_report(browser, f"http://127.0.0.1:{server.server_port}")
-                browser.close()
-        finally:
-            server.shutdown()
+    """Serve the preview and check it."""
+    with serve(SITE) as url, open_browser() as browser:
+        check_report(browser, url)
     print("Report passed delayed success, delayed error and filter checks.")
 
 

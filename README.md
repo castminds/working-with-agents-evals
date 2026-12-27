@@ -128,6 +128,9 @@ frontend/      The website
 scripts/       Checks, and the script that updates the site
 ```
 
+The site includes a [slide presentation](frontend/presentation.html) about how
+the office works and how its graders are tested.
+
 The pretend office can already test a real model on your own computer, for
 free. Start with [docs/office/developers.md](docs/office/developers.md).
 

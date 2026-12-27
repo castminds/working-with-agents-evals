@@ -155,6 +155,26 @@ environment = MockEnvironment(
 - `python -m evals.setups --check` confirms that the setup results match what
   the code produces.
 
+Two more checks open the site in a browser. They need Playwright, which isn't
+in `requirements.txt`:
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python tests/presentation_browser.py
+python tests/report_browser.py
+```
+
+The second one reads the preview, so build it first. It needs all five
+practice attempts at each task.
+
+## The presentation
+
+`frontend/presentation.html` holds the slides. Python exports the data they
+show, so a slide never grades anything itself. After you change a task or a
+grader, run `python -m scripts.export_site_data`. The tests fail if a slide's
+code, quotes, or counts no longer match the project.
+
 ## Project structure
 
 ```text

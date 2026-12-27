@@ -1,0 +1,476 @@
+/* Styles for the presentation, loaded after theme.css. After any color
+   change, run: python3 -m scripts.check_contrast */
+
+/* Slides use one dark theme, so they look the same in every room. */
+:root {
+  --background: #191d1b;
+  --surface: #222824;
+  --text: #f2eee4;
+  --text-muted: #bfc8bb;
+  --pass: #a9d6a5;
+  --fail: #f0a08c;
+  --focus: #f2eee4;
+  --control-border: #8a9679;
+  --divider: #4a554b;
+  --strong: #e2b49c;
+  --on-strong: #111713;
+  --radius: 0;
+  --content-width: 77.5rem;
+  color-scheme: dark;
+}
+
+/* Paper is light, and saves ink. */
+@media print {
+  :root {
+    --background: #ffffff;
+    --surface: #f3f3f0;
+    --text: #161616;
+    --text-muted: #4a4a4a;
+    --pass: #0b6b34;
+    --fail: #b42318;
+    --focus: #161616;
+    --control-border: #6b6b6b;
+    --divider: #d6d6d3;
+    --strong: #7a4a35;
+    --on-strong: #ffffff;
+    color-scheme: light;
+  }
+}
+
+/* Page frame */
+.deck-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  border-bottom: 1px solid var(--divider);
+  font-size: 0.9375rem;
+  padding: 14px 20px;
+}
+
+.deck-message:empty {
+  display: none;
+}
+
+.deck-message {
+  margin: 16px 20px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.slide {
+  border-top: 1px solid var(--divider);
+  padding: 56px 0;
+}
+
+.slide > * {
+  min-width: 0;
+}
+
+/* Type */
+.slide h1 {
+  max-width: none;
+  font-size: clamp(2.75rem, 9vw, 7rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.slide h2 {
+  max-width: none;
+  margin-bottom: 24px;
+  font-size: clamp(1.875rem, 4vw, 3.25rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.slide h3 {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.slide h3:not(:first-child),
+.slide pre + p {
+  margin-top: 20px;
+}
+
+.slide .notice {
+  margin-top: 0;
+}
+
+.slide .table-frame {
+  margin: 0 0 20px;
+}
+
+.eyebrow {
+  margin-bottom: 14px;
+  color: var(--strong);
+  font-family: var(--font-code);
+  font-size: 0.875rem;
+}
+
+.slide-title .lead {
+  max-width: 36ch;
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+}
+
+blockquote {
+  margin: 0;
+  border-left: 2px solid var(--strong);
+  padding: 4px 0 4px 20px;
+  font-size: 1.1875rem;
+}
+
+.slide pre {
+  border: 1px solid var(--divider);
+  background: var(--surface);
+  margin: 0;
+  padding: 16px 18px;
+  line-height: 1.55;
+}
+
+/* Layouts */
+.slide > p:not(.lead) {
+  max-width: 62rem;
+}
+
+.columns {
+  display: grid;
+  gap: 32px 56px;
+  margin-bottom: 20px;
+}
+
+.columns > * {
+  min-width: 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px 32px;
+  margin: 48px 0 0;
+}
+
+.facts div {
+  border-top: 1px solid var(--control-border);
+  padding-top: 12px;
+}
+
+.facts dt {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.cells {
+  display: grid;
+  gap: 24px 32px;
+  max-width: none;
+  margin-bottom: 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.cells li {
+  border-top: 1px solid var(--control-border);
+  margin: 0;
+  padding-top: 14px;
+}
+
+.cells strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
+.cells code {
+  display: block;
+  line-height: 1.8;
+}
+
+.cells .highlight {
+  border-top-color: var(--strong);
+}
+
+.cells .highlight strong {
+  color: var(--strong);
+}
+
+/* Diagram */
+.diagram {
+  display: block;
+  width: 100%;
+  max-width: 64rem;
+  min-width: 760px;
+}
+
+.diagram rect {
+  fill: var(--surface);
+  stroke: var(--control-border);
+}
+
+.diagram .highlight {
+  stroke: var(--strong);
+  stroke-width: 2;
+}
+
+.lines path {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  marker-end: url("#arrow");
+}
+
+.arrow-head {
+  fill: var(--text-muted);
+}
+
+.diagram text {
+  fill: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.diagram .notes text {
+  fill: var(--text-muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.diagram .notes .end {
+  text-anchor: end;
+}
+
+.diagram .notes .start {
+  text-anchor: start;
+}
+
+/* Interactive slides */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  max-width: none;
+}
+
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.button-group button + button {
+  margin-left: -1px;
+}
+
+.replay {
+  display: grid;
+  gap: 24px 32px;
+}
+
+.replay > * {
+  min-width: 0;
+}
+
+#replay-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#replay-steps li {
+  margin: 0;
+}
+
+#replay-steps button {
+  width: 100%;
+  border-width: 0 0 0 2px;
+  border-color: var(--divider);
+  font-family: var(--font-code);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+#replay-steps [aria-current] {
+  border-color: var(--strong);
+  background: var(--surface);
+  color: var(--strong);
+}
+
+#step-detail {
+  overflow-y: auto;
+  height: 19rem;
+}
+
+.chart {
+  max-width: 62rem;
+}
+
+.chart .bar-cell {
+  width: 25%;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  height: 18px;
+}
+
+.bar-track {
+  fill: var(--surface);
+}
+
+.bar-value {
+  fill: var(--strong);
+}
+
+/* Slide controls */
+button[aria-disabled="true"] {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.deck-controls {
+  display: none;
+}
+
+@media (min-width: 760px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Code keeps its line breaks when each block gets the full width. */
+  .columns-stacked {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .cells {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cells-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .replay {
+    grid-template-columns: 1.1fr 2fr 1.3fr;
+  }
+
+  .chart .bar-cell {
+    width: 45%;
+  }
+}
+
+/* One slide at a time. deck.js uses the same size limits. */
+@media screen and (min-width: 900px) and (min-height: 560px) {
+  /* Text grows with the screen, so a room can read it. */
+  .is-deck {
+    font-size: clamp(16px, min(1.25vw, 2.2vh), 32px);
+  }
+
+  .is-deck body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .is-deck main {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .is-deck .slide {
+    display: none;
+    overflow-y: auto;
+    height: 100%;
+    border: 0;
+    padding: 24px max(40px, (100% - var(--content-width)) / 2);
+  }
+
+  /* Without this, a slide would shrink a diagram and cut it off. */
+  .is-deck .slide > * {
+    flex-shrink: 0;
+  }
+
+  /* Auto margins center a short slide without cutting off a tall one. */
+  .is-deck .slide.is-current {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .is-deck .slide > :first-child {
+    margin-top: auto;
+  }
+
+  .is-deck .slide > :last-child {
+    margin-bottom: auto;
+  }
+
+  .is-deck .deck-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid var(--divider);
+    padding: 10px 20px;
+  }
+
+  .deck-controls p {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .deck-controls label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9375rem;
+  }
+
+  .deck-controls .key-hint {
+    margin-left: auto;
+    color: var(--text-muted);
+  }
+}
+
+/* One slide on each page */
+@media print {
+  .deck-header,
+  .deck-controls,
+  .controls button {
+    display: none;
+  }
+
+  .slide {
+    border: 0;
+    break-after: page;
+    break-inside: avoid;
+    padding: 0;
+  }
+
+  .slide:last-child {
+    break-after: auto;
+  }
+
+  #step-detail {
+    overflow: hidden;
+    height: auto;
+    max-height: 16rem;
+  }
+}

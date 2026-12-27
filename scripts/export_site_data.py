@@ -16,13 +16,20 @@ from evals.setups import SETUPS_FILE
 from evals.runner import DRY_RUN_FOLDER, ROOT
 from evals.summarize import RESULTS_FOLDER
 from evals.task_files import load_tasks
+from scripts.presentation_data import build_presentation_data
 
 FRONTEND = ROOT / "frontend"
 SITE_DATA = FRONTEND / "src" / "data"
+PRESENTATION_FILE = "presentation.json"
 TASK_FIELDS = (
     "id", "category", "difficulty", "control_case", "user_request",
     "success_criteria", "notes",
 )
+
+
+def format_json(value):
+    """Return a value as the text of a JSON file."""
+    return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
 
 
 def collect_files(results_folder):
@@ -31,12 +38,12 @@ def collect_files(results_folder):
     tasks = [
         {field: task[field] for field in TASK_FIELDS} for task in load_tasks()
     ]
-    tasks_text = json.dumps(tasks, indent=2, ensure_ascii=False) + "\n"
     summary_path = results_folder / "summary.json"
     summary_text = summary_path.read_text(encoding="utf-8")
     files = {
-        "tasks.json": tasks_text, "summary.json": summary_text,
+        "tasks.json": format_json(tasks), "summary.json": summary_text,
         "setups.json": SETUPS_FILE.read_text(encoding="utf-8"),
+        PRESENTATION_FILE: format_json(build_presentation_data()),
     }
 
     # Transcripts are copied exactly as the runner saved them.
