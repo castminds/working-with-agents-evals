@@ -46,4 +46,4 @@
 - A runner with a dry-run mode, an Ollama connection, and an optional hosted
   free tier
 - A static site and documentation
-- No results published yet
+- Published the first results: 120 trials of Llama 3.2 3B

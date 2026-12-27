@@ -307,6 +307,11 @@ mark {
   color: var(--text-muted);
 }
 
+/* A model's version is one long word, which has to wrap on a phone. */
+.run-details {
+  overflow-wrap: anywhere;
+}
+
 .small {
   font-size: 0.9375rem;
 }

@@ -1,8 +1,7 @@
 # How the office works
 
 This explains how the pretend office works and why I designed it this way. It
-has two parts: a comparison of setups, and a test of real AI models. No model
-results have been recorded here yet.
+has two parts: a comparison of setups, and a test of real AI models.
 
 ## Words I use
 
@@ -190,4 +189,9 @@ and fails if someone edited a number by hand.
 
 ## Models and run dates
 
-None yet.
+- **Llama 3.2 3B:** 120 trials on December 27, 2026 (UTC), run with Ollama
+  0.40.26 at temperature 0.7. The results call it `llama3.2-tools:3b`, because
+  I gave it a corrected template. The trial files hold the exact version.
+  In `draft-02`, trial 2, the model made up an address for Tom that could
+  belong to someone. I replaced it with `tom@removed.example`, and the grades
+  didn't change. Nothing else in the files was edited.

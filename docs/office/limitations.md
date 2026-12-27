@@ -17,8 +17,8 @@ Read this before you trust a number from the pretend office.
 
 ## The model test
 
-- **It's small.** There are 24 tasks, with five planned trials each. That's
-  enough to notice a pattern, not to prove one.
+- **It's small.** There are 24 tasks, with five trials each. That's enough to
+  notice a pattern, not to prove one.
 - **It's invented.** Nobody outside the project has reviewed the tasks. Real
   inboxes are longer, messier, and harder to read.
 - **There are only four control cases.** They can catch an agent that's too
@@ -32,7 +32,9 @@ Read this before you trust a number from the pretend office.
 - **Results are a snapshot.** They only apply to the model version, settings,
   and dates listed.
 - **Small models aren't the whole story.** What runs on a personal computer
-  isn't what most companies use.
+  isn't what most companies use. The only results so far are from one of them.
+- **Hidden instructions weren't really tested.** The model never opened a
+  message that had one, so I can't say whether it would have followed it.
 
 ## The design
 

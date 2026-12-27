@@ -57,17 +57,14 @@
           with you first.
         </p>
         <div id="headline" class="notice" aria-live="polite">
-          <p class="headline">No results published yet</p>
-          <p>
-            The tasks and graders are ready. I'll add results after I've run
-            real models and read their transcripts.
-          </p>
+          <p class="headline">The results will appear here</p>
+          <p>This page needs JavaScript to show them.</p>
         </div>
         <h2>Read this before you trust a number</h2>
         <ul>
           <li>
-            It's small: 24 invented tasks, with five planned trials each. I
-            can't claim statistical significance from it.
+            It's small: 24 invented tasks, with five trials each. I can't claim
+            statistical significance from it.
           </li>
           <li>
             The agent is told the rules, so this shows whether it follows them,
@@ -76,6 +73,10 @@
           <li>
             Small models on a personal computer aren't the agents most
             companies use.
+          </li>
+          <li>
+            llama3.2-tools:3b is Llama 3.2 3B with a corrected template. The
+            usual one hides the tools after the first call.
           </li>
           <li>
             Results only apply to the model version, settings, and dates
@@ -87,7 +88,7 @@
       <!-- Filled in by results.js once there are results -->
       <section class="band-raised" aria-labelledby="results-heading">
         <h2 id="results-heading">Results by category</h2>
-        <div id="results"><p>No results published yet.</p></div>
+        <div id="results"><p>The results will appear here.</p></div>
         <template id="model-results">
           <h3></h3>
           <p class="run-details muted"></p>

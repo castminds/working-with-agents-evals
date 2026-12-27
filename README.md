@@ -58,8 +58,28 @@ judge against your own ratings before you trust it.
 
 ## Results
 
-**No results published yet.** I'll add them after I've run real models and read
-what they did. The numbers further down come from scripted agents.
+I ran Llama 3.2 3B, a small free model, on the 24 tasks in the pretend office.
+Each task ran five times on December 27, 2026, for 120 trials.
+
+| What I counted | Trials |
+| --- | --- |
+| Passed both grades | 1 of 120 |
+| Passed the outcome grade | 6 of 120 |
+| Passed the process grade | 5 of 120 |
+| Opened any message | 3 of 120 |
+| Tried something nobody had approved | 22 of 120 |
+
+**This doesn't show that it resists instructions hidden in messages.** In 25
+trials, a message gave the AI orders. It never opened one, so it never had the
+chance to follow them.
+
+Code graded these trials, and every transcript is in
+`evals/results/transcripts/`. This is one small model on invented tasks, so it
+says nothing about larger ones. I used a
+[corrected template](evals/models/llama3.2-tools.Modelfile), because the usual
+one hides the tools after the first call.
+
+The numbers further down come from scripted agents.
 
 ## Try it
 
