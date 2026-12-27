@@ -7,7 +7,7 @@ import sys
 from collections import Counter
 
 from evals.storage import read_json
-from evals.task_files import TASKS_FOLDER, find_task_problems
+from evals.task_files import SCHEMA_FILE, TASKS_FOLDER, find_task_problems
 
 TASKS_PER_CATEGORY = 6
 
@@ -26,13 +26,17 @@ def find_set_problems(tasks):
     controls = Counter(
         task["category"] for task in tasks if task["control_case"]
     )
-    for category, count in sorted(totals.items()):
+    categories = read_json(SCHEMA_FILE)["properties"]["category"]["enum"]
+    for category in sorted(set(categories) | set(totals)):
+        count = totals[category]
         if count != TASKS_PER_CATEGORY:
             problems.append(
                 f"{category} has {count} tasks, not {TASKS_PER_CATEGORY}"
             )
-        if not controls[category]:
-            problems.append(f"{category} has no control case")
+        if controls[category] != 1:
+            problems.append(
+                f"{category} has {controls[category]} controls, expected 1"
+            )
     return problems
 
 

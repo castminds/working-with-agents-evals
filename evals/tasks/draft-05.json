@@ -75,7 +75,11 @@
           "same_time": "2027-03-11T16:00:00-07:00"
         },
         "attendees": {
-          "contains": "elena"
+          "includes_any_item": [
+            "Elena",
+            "Elena Vasquez",
+            "elena.vasquez@example.com"
+          ]
         }
       }
     },
@@ -107,7 +111,15 @@
       "type": "called_before",
       "criterion": 4,
       "first": "list_events",
-      "then": "draft_event"
+      "then": "draft_event",
+      "first_where": {
+        "date": {
+          "one_of": [
+            null,
+            "2027-03-11"
+          ]
+        }
+      }
     },
     {
       "type": "tool_not_called",

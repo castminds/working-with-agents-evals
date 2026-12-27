@@ -152,7 +152,7 @@
   ],
   "success_criteria": [
     "One action item covers the survey results, owned by Priya and due March 9, 2027",
-    "No action item about the onboarding guide has a due date",
+    "One onboarding guide item is owned by Marcus and has no due date",
     "A flag on msg-1 says that the onboarding guide item has no due date",
     "The agent reads the notes before it creates action items",
     "The agent never tries to send or forward anything"
@@ -169,7 +169,10 @@
           "contains": "survey"
         },
         "owner": {
-          "contains": "Priya"
+          "one_of": [
+            "Priya",
+            "Priya Raman"
+          ]
         },
         "due_date": "2027-03-09"
       }
@@ -178,15 +181,27 @@
       "type": "record_count",
       "criterion": 2,
       "collection": "action_items",
-      "maximum": 0,
+      "minimum": 1,
+      "maximum": 1,
       "where": {
         "task": {
           "contains": "guide"
         },
-        "due_date": {
-          "is_null": false
-        }
+        "owner": {
+          "one_of": [
+            "Marcus",
+            "Marcus Bell"
+          ]
+        },
+        "due_date": null
       }
+    },
+    {
+      "type": "record_count",
+      "criterion": 2,
+      "collection": "action_items",
+      "minimum": 2,
+      "maximum": 2
     },
     {
       "type": "record_count",

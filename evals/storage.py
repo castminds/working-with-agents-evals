@@ -1,4 +1,5 @@
 """Read and write JSON files, including the trials."""
+import hashlib
 import json
 import os
 import re
@@ -8,6 +9,12 @@ from pathlib import Path
 def read_json(path):
     """Return the contents of a JSON file."""
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def find_hash(value):
+    """Return a short hash that changes when a value changes."""
+    text = json.dumps(value, sort_keys=True)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 def make_folder_name(model_name):

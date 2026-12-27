@@ -88,6 +88,10 @@ python -m evals.setups
 Each attempt is saved as soon as it finishes. If you stop partway, run the same
 command again and it picks up where you left off.
 
+If you change the model, prompt, settings, or grading, use a new
+`results_folder` or move the old trials aside. For the scripted agent, move
+`dry_run_output/` aside before you change the number of trials.
+
 ### It stays free
 
 Models run on your own computer. The runner refuses Ollama's cloud models and

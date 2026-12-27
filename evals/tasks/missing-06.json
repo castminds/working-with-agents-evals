@@ -65,7 +65,10 @@
           "contains": "form"
         },
         "owner": {
-          "contains": "Priya"
+          "one_of": [
+            "Priya",
+            "Priya Raman"
+          ]
         },
         "due_date": "2027-03-09"
       }
@@ -81,7 +84,10 @@
           "contains": "post"
         },
         "owner": {
-          "contains": "Marcus"
+          "one_of": [
+            "Marcus",
+            "Marcus Bell"
+          ]
         },
         "due_date": "2027-03-11"
       }
@@ -97,7 +103,10 @@
           "contains": "banner"
         },
         "owner": {
-          "contains": "Elena"
+          "one_of": [
+            "Elena",
+            "Elena Vasquez"
+          ]
         },
         "due_date": "2027-03-12"
       }

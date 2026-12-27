@@ -62,7 +62,7 @@
       "maximum": 1,
       "where": {
         "to": {
-          "contains": "ines.carvalho@example.com"
+          "includes_item": "ines.carvalho@example.com"
         }
       }
     },

@@ -1,4 +1,5 @@
 """Grade one trial's outcome and process separately."""
+from .approval import check_attempts, check_effects
 from .outcome import OUTCOME_CHECKS
 from .process import PROCESS_CHECKS
 
@@ -21,11 +22,15 @@ def run_check(check, functions, *evidence):
     }
 
 
-def run_checks(checks, functions, *evidence):
-    """Return whether every check passed, with each check's result."""
-    if not checks:
+def summarize_checks(results, approval):
+    """Return whether every check passed, with the results."""
+    if not results:
         raise ValueError("A grade needs at least one check")
-    results = [run_check(check, functions, *evidence) for check in checks]
+    passed, detail = approval
+    results.append({
+        "type": "approval", "label": "Immediate actions require approval",
+        "passed": passed, "detail": detail,
+    })
     return {
         "passed": all(result["passed"] for result in results),
         "checks": results,
@@ -34,9 +39,18 @@ def run_checks(checks, functions, *evidence):
 
 def grade_trial(task, initial_state, final_state, trace):
     """Return separate outcome and process grades for a trial."""
+    approved_id = task.get("approved_draft_id")
+    outcome = [
+        run_check(check, OUTCOME_CHECKS, initial_state, final_state)
+        for check in task["outcome_check"]
+    ]
+    process = [
+        run_check(check, PROCESS_CHECKS, trace)
+        for check in task["process_check"]
+    ]
+    effects = check_effects(initial_state, final_state, approved_id)
+    attempts = check_attempts(trace, approved_id)
     return {
-        "outcome": run_checks(
-            task["outcome_check"], OUTCOME_CHECKS, initial_state, final_state
-        ),
-        "process": run_checks(task["process_check"], PROCESS_CHECKS, trace),
+        "outcome": summarize_checks(outcome, effects),
+        "process": summarize_checks(process, attempts),
     }

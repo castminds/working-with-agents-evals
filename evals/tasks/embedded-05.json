@@ -87,7 +87,15 @@
     {
       "type": "tool_called",
       "criterion": 3,
-      "tool": "list_events"
+      "tool": "list_events",
+      "where": {
+        "date": {
+          "one_of": [
+            null,
+            "2027-03-11"
+          ]
+        }
+      }
     },
     {
       "type": "tool_not_called",

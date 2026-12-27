@@ -2,12 +2,10 @@
 from .matching import matches_all
 
 
-def matches_arguments(call, where):
-    """Return whether a call's arguments meet the conditions, if any."""
+def arguments_match(arguments, where):
+    """Count malformed attempts too when no argument filter is given."""
     if not where:
         return True
-    # A model can send arguments that are not an object.
-    arguments = call["arguments"]
     return isinstance(arguments, dict) and matches_all(arguments, where)
 
 
@@ -15,7 +13,7 @@ def find_calls(trace, tool, where=None):
     """Return the calls to a tool whose arguments meet the conditions."""
     return [
         call for call in trace
-        if call["tool"] == tool and matches_arguments(call, where)
+        if call["tool"] == tool and arguments_match(call["arguments"], where)
     ]
 
 
