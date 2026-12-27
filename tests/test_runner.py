@@ -281,3 +281,19 @@ def test_cli_rejects_new_plan_before_writing(tmp_path, monkeypatch):
     assert runner.main(["--dry-run"]) == 1
     assert load_trials(tmp_path) == before
     assert summary.read_bytes() == saved
+
+
+def test_unexpected_error_still_updates_the_summary(
+        tasks, adapter, settings, tmp_path, monkeypatch):
+    """Trials saved before a crash are counted."""
+    def fail_on_second_trial(task, number, *arguments):
+        """Run the first trial, then act like a broken reply."""
+        if number == 2:
+            raise KeyError("message")
+        return run_trial(task, number, *arguments)
+
+    monkeypatch.setattr(runner, "run_trial", fail_on_second_trial)
+    with pytest.raises(KeyError):
+        runner.run_trials(tasks[:1], adapter, settings, tmp_path)
+    assert len(load_trials(tmp_path)) == 1
+    assert is_current(tmp_path)

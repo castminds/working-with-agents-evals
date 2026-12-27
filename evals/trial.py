@@ -28,13 +28,16 @@ def fill_prompt(template, setup):
 def run_identity(model, settings, prompt_template):
     """Describe inputs shared across tasks, even for a partial run."""
     parameters = {key: settings[key] for key in MODEL_SETTINGS}
-    if model["provider"] == "scripted":
-        parameters["trials"] = settings["trials"]
     run_id = find_hash(
         [EVALUATION_VERSION, model, parameters, prompt_template]
     )
     return {"run_id": run_id, "model": model, "settings": parameters,
             "dry_run": model["provider"] == "scripted"}
+
+
+def make_fingerprint(run_id, task):
+    """Return a hash that changes when the run or the task changes."""
+    return find_hash([run_id, task])
 
 
 def make_opening_messages(task, prompt_template):
@@ -85,7 +88,7 @@ def trial_metadata(task, trial_number, identity):
         "category": task["category"],
         "control_case": task["control_case"],
         "trial": trial_number,
-        "fingerprint": find_hash([identity["run_id"], task]),
+        "fingerprint": make_fingerprint(identity["run_id"], task),
         "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
 

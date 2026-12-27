@@ -19,12 +19,12 @@ from evals.adapters import (
     ADAPTERS, ProviderNotAllowed, RateLimited, ScriptedAdapter, ServiceError,
 )
 from evals.storage import (
-    find_hash, find_trial_path, load_trials, make_folder_name, read_json,
+    find_trial_path, load_trials, make_folder_name, read_json,
     write_json,
 )
 from evals.summarize import validate_runs, write_summary
 from evals.task_files import EVALS_FOLDER, load_tasks
-from evals.trial import run_identity, run_trial
+from evals.trial import make_fingerprint, run_identity, run_trial
 
 ROOT = EVALS_FOLDER.parent
 EXAMPLE_CONFIG = EVALS_FOLDER / "run_config.example.yaml"
@@ -108,7 +108,9 @@ def completed_trials(folder, tasks, identity):
     """Check the entire model folder before writing any new trials."""
     model = make_folder_name(identity["model"]["name"])
     run_id = identity["run_id"]
-    fingerprints = {task["id"]: find_hash([run_id, task]) for task in tasks}
+    fingerprints = {
+        task["id"]: make_fingerprint(run_id, task) for task in tasks
+    }
     completed = set()
     entries = load_trials(folder)
     validate_runs(record for _, record in entries)
@@ -133,7 +135,7 @@ def describe_grades(record):
 
 
 def run_trials(tasks, adapter, settings, results_folder, sleep=time.sleep):
-    """Run every unfinished trial and return how many ran."""
+    """Run every unfinished trial, sum up the results, and return a count."""
     # Prepare what every trial shares, and check any saved trials.
     prompt_path = ROOT / settings["system_prompt_file"]
     prompt_template = prompt_path.read_text(encoding="utf-8")
@@ -148,15 +150,19 @@ def run_trials(tasks, adapter, settings, results_folder, sleep=time.sleep):
         for number in range(1, settings["trials"] + 1)
         if (task["id"], number) not in completed
     ]
-    for task, number in unfinished:
-        record = run_trial(
-            task, number, adapter, settings, prompt_template, respond
-        )
-        write_json(
-            find_trial_path(results_folder, model["name"], task["id"], number),
-            record,
-        )
-        print(describe_grades(record))
+    try:
+        for task, number in unfinished:
+            path = find_trial_path(
+                results_folder, model["name"], task["id"], number
+            )
+            record = run_trial(
+                task, number, adapter, settings, prompt_template, respond
+            )
+            write_json(path, record)
+            print(describe_grades(record))
+    finally:
+        # A stopped run still has finished trials to count.
+        write_summary(results_folder)
     return len(unfinished)
 
 
@@ -183,7 +189,7 @@ def parse_options(arguments=None):
 
 
 def execute_run(options):
-    """Run the chosen trials, and count finished ones even after a stop."""
+    """Run the chosen trials. Return how many ran and where they are."""
     settings = load_settings(options.config or EXAMPLE_CONFIG)
     if options.trials is not None:
         settings["trials"] = options.trials
@@ -194,13 +200,7 @@ def execute_run(options):
     )
     tasks = choose_tasks(options.task)
     adapter = make_adapter(settings, tasks, options.dry_run)
-    try:
-        count = run_trials(tasks, adapter, settings, folder)
-    except (RunStopped, ServiceError, KeyboardInterrupt):
-        write_summary(folder)
-        raise
-    write_summary(folder)
-    return count, folder
+    return run_trials(tasks, adapter, settings, folder), folder
 
 
 def main(arguments=None):
