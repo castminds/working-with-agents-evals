@@ -20,6 +20,8 @@
   this problem
 - Added an optional check for agents that say they read messages they never
   opened
+- Added a script that checks the scoring against two public benchmarks. It
+  runs no model, and its output stays on your computer
 - Gave the website a new design, and a page with all 60 core scenarios
 - Fixed the task page, where a slow transcript could replace the one you chose
 - Added a runner that repeats each scenario, checks the agent's actions, and
