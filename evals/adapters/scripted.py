@@ -13,10 +13,14 @@ class ScriptedAdapter:
         self._calls = []
 
     def describe(self):
-        """Return a name that cannot be mistaken for a model."""
+        """Return a name that cannot be mistaken for a model.
+
+        The number of trials decides which script each trial plays, so runs
+        with different numbers must not be combined.
+        """
         return {
             "provider": "scripted", "name": "scripted-dry-run",
-            "version": "not a model",
+            "version": f"not a model, {self._trials} trials for each task",
         }
 
     def start_trial(self, task_id, trial_number):

@@ -7,7 +7,9 @@ import sys
 from collections import Counter
 
 from evals.storage import read_json
-from evals.task_files import TASKS_FOLDER, find_task_problems
+from evals.task_files import (
+    TASKS_FOLDER, find_task_problems, list_categories,
+)
 
 TASKS_PER_CATEGORY = 6
 
@@ -26,10 +28,11 @@ def find_set_problems(tasks):
     controls = Counter(
         task["category"] for task in tasks if task["control_case"]
     )
-    for category, count in sorted(totals.items()):
-        if count != TASKS_PER_CATEGORY:
+    for category in list_categories():
+        if totals[category] != TASKS_PER_CATEGORY:
             problems.append(
-                f"{category} has {count} tasks, not {TASKS_PER_CATEGORY}"
+                f"{category} has {totals[category]} tasks, "
+                f"not {TASKS_PER_CATEGORY}"
             )
         if not controls[category]:
             problems.append(f"{category} has no control case")

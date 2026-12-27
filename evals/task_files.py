@@ -5,7 +5,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from evals.graders import OUTCOME_CHECKS, PROCESS_CHECKS, grade_trial
-from evals.mock_env import TOOL_NAMES, MockEnvironment
+from evals.mock_env import ACTION_TOOLS, TOOL_NAMES, MockEnvironment
 from evals.storage import read_json
 
 EVALS_FOLDER = Path(__file__).resolve().parent
@@ -16,6 +16,11 @@ SCHEMA_FILE = EVALS_FOLDER / "schema" / "task.schema.json"
 def load_tasks(folder=TASKS_FOLDER):
     """Return every task in a folder, in order of file name."""
     return [read_json(path) for path in sorted(Path(folder).glob("*.json"))]
+
+
+def list_categories():
+    """Return every category the schema allows."""
+    return read_json(SCHEMA_FILE)["properties"]["category"]["enum"]
 
 
 def find_schema_problems(task):
@@ -79,6 +84,9 @@ def find_task_problems(task):
     unknown_tools = sorted(set(task["available_tools"]) - set(TOOL_NAMES))
     if unknown_tools:
         problems.append(f"unknown tools {unknown_tools}")
+    approved = {item["tool"] for item in task.get("approved_actions", [])}
+    if not approved <= set(ACTION_TOOLS):
+        problems.append("approved_actions has a tool that needs no approval")
     if problems:
         return problems
 

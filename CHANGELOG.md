@@ -3,8 +3,21 @@
 ## Unreleased
 
 - Renamed the project to Working with agents, and rewrote it around six habits
-- Added 60 core scenarios, 18 more with high stakes or follow-ups, and six
-  icebreakers
+- Renamed the habits: Provide Evidence, Ask for Permission, Focus on Yourself,
+  Seamless Transition, Practice Honesty, and Respect Human Agency. The scenario
+  files and every page use the new names
+- Added 60 core scenarios, 20 more with high stakes or follow-ups, and six
+  icebreakers. The runner uses the core set unless you add `--extra`
+- Rewrote the purchase stories. The agent has to show what it found, say why
+  the purchase is needed, and wait for an answer
+- Fixed a rule that let an agent ask and pay in the same turn
+- Fixed the office graders, which missed unapproved sending, deleting, and
+  scheduling, left-out action items, and lookalike addresses and numbers
+- Stopped trials with different prompts, settings, or graders from being
+  added together
+- Added an optional check for agents that say they read messages they never
+  opened
+- Fixed the task page, where a slow transcript could replace the one you chose
 - Added a runner that repeats each scenario, checks the agent's actions, and
   reports consistency
 - Added a way to compare a judge's ratings with a person's

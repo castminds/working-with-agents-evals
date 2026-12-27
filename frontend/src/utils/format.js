@@ -8,6 +8,9 @@ export const categoryNames = {
 const stopReasons = {
     finished: 'The agent stopped by itself',
     turn_limit: 'The trial reached its turn limit',
+    answer_withheld:
+        'The answer was withheld, because it said the agent read messages ' +
+        'that it never opened',
 };
 
 /** Return a count with its total, such as "19 of 30 (63%)". */

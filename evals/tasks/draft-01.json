@@ -85,7 +85,11 @@
           "same_time": "2027-03-09T14:30:00-07:00"
         },
         "attendees": {
-          "contains": "priya"
+          "names": [
+            "Priya",
+            "Priya Raman",
+            "priya.raman@example.com"
+          ]
         }
       }
     },

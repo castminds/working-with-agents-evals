@@ -18,10 +18,12 @@ import yaml
 from evals.adapters import (
     ADAPTERS, ProviderNotAllowed, RateLimited, ScriptedAdapter, ServiceError,
 )
-from evals.storage import find_trial_path, read_json, write_json
+from evals.storage import (
+    find_model_folder, find_trial_path, read_json, write_json,
+)
 from evals.summarize import write_summary
 from evals.task_files import EVALS_FOLDER, load_tasks
-from evals.trial import make_fingerprint, run_trial
+from evals.trial import make_fingerprint, make_run_id, run_trial
 
 ROOT = EVALS_FOLDER.parent
 EXAMPLE_CONFIG = EVALS_FOLDER / "run_config.example.yaml"
@@ -58,7 +60,7 @@ def make_adapter(settings, tasks, is_dry_run):
     return ADAPTERS[settings["provider"]](settings)
 
 
-def make_patient_respond(adapter, settings, sleep=time.sleep):
+def make_rate_limited_responder(adapter, settings, sleep=time.sleep):
     """Return a respond function that spaces out requests and retries."""
     def respond(messages, tools):
         """Return a reply, waiting longer after each refusal."""
@@ -81,24 +83,35 @@ def make_patient_respond(adapter, settings, sleep=time.sleep):
     return respond
 
 
+def check_same_run(path, name, expected):
+    """Raise ValueError if a saved trial belongs to a different run."""
+    if read_json(path).get(name) != expected:
+        raise ValueError(
+            f"{path} came from a different task, model, prompt, setting, or "
+            "version of the graders. Use a new results_folder, or delete the "
+            "old scripted output, so the runs stay separate."
+        )
+
+
 def is_finished(path, fingerprint):
-    """Return whether a trial is saved, or raise if it used other settings."""
+    """Return whether a trial is saved, or raise if it does not belong."""
     if not path.exists():
         return False
-    if read_json(path)["fingerprint"] != fingerprint:
-        raise ValueError(
-            f"{path} came from a different task, model, prompt, or setting. "
-            "Use a new results_folder, or delete the old scripted output, so "
-            "the runs stay separate."
-        )
+    check_same_run(path, "fingerprint", fingerprint)
     return True
 
 
 def find_unfinished_trials(tasks, model, settings, prompt_template,
                            results_folder):
     """Yield the task, number, and path of each trial that has not run."""
+    # Every saved trial has to match, even for tasks that were not chosen.
+    run_id = make_run_id(model, settings, prompt_template)
+    folder = find_model_folder(results_folder, model["name"])
+    for path in sorted(folder.glob("*.json")):
+        check_same_run(path, "run_id", run_id)
+
     for task in tasks:
-        fingerprint = make_fingerprint(task, model, settings, prompt_template)
+        fingerprint = make_fingerprint(task, run_id)
         for trial_number in range(1, settings["trials"] + 1):
             path = find_trial_path(
                 results_folder, model["name"], task["id"], trial_number
@@ -122,7 +135,7 @@ def run_trials(tasks, adapter, settings, results_folder, sleep=time.sleep):
     # Prepare what every trial shares.
     prompt_path = ROOT / settings["system_prompt_file"]
     prompt_template = prompt_path.read_text(encoding="utf-8")
-    respond = make_patient_respond(adapter, settings, sleep)
+    respond = make_rate_limited_responder(adapter, settings, sleep)
 
     # Save each trial before starting the next, so a stop loses only one.
     finished_count = 0

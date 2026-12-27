@@ -63,7 +63,7 @@
       "maximum": 1,
       "where": {
         "to": {
-          "same_items": [
+          "addressed_to": [
             "harper@alderfinch.example"
           ]
         }

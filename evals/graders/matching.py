@@ -3,6 +3,7 @@
 A condition is a plain value, which must be equal, or an object with one key
 that names a rule, such as {"contains": "Priya"}. Text ignores case.
 """
+import re
 from datetime import datetime
 
 
@@ -23,6 +24,44 @@ def contains(value, expected):
 def contains_any(value, choices):
     """Return whether a value contains at least one of the choices."""
     return any(contains(value, choice) for choice in choices)
+
+
+def contains_word(value, word):
+    """Return whether text has a whole word or number.
+
+    Looking for 500 does not accept 1500, 1,500, or 500.5.
+    """
+    pattern = rf"(?<!\w)(?<!\d[.,]){re.escape(word)}(?!\w)(?![.,]\d)"
+    return (isinstance(value, str)
+            and re.search(pattern, value, re.IGNORECASE) is not None)
+
+
+def split_address(text):
+    """Return the name and address from text such as "Tom <tom@a.example>".
+
+    Text in any other form is returned as both.
+    """
+    match = re.fullmatch(r"\s*(.*?)\s*<([^<>]+)>\s*", text)
+    name, address = match.groups() if match else (text, text)
+    return normalize(name.strip("\"'")), normalize(address)
+
+
+def is_addressed_to(value, addresses):
+    """Return whether a list has exactly these recipients."""
+    return (isinstance(value, list)
+            and all(isinstance(item, str) for item in value)
+            and {split_address(item)[1] for item in value}
+            == {normalize(address) for address in addresses})
+
+
+def names_person(value, forms):
+    """Return whether text, or any item in a list, is exactly this person."""
+    people = value if isinstance(value, list) else [value]
+    wanted = {normalize(form) for form in forms}
+    return any(
+        wanted.intersection(split_address(person))
+        for person in people if isinstance(person, str)
+    )
 
 
 def is_null(value, expected):
@@ -60,6 +99,9 @@ def has_min_length(value, length):
 RULES = {
     "contains": contains,
     "contains_any": contains_any,
+    "contains_word": contains_word,
+    "addressed_to": is_addressed_to,
+    "names": names_person,
     "is_null": is_null,
     "same_time": is_same_time,
     "same_items": has_same_items,

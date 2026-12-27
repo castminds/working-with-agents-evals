@@ -15,10 +15,15 @@ def make_folder_name(model_name):
     return re.sub(r"[^a-z0-9.]+", "-", model_name.lower()).strip("-.")
 
 
+def find_model_folder(results_folder, model_name):
+    """Return the folder that holds every trial of one model."""
+    return (Path(results_folder) / "transcripts"
+            / make_folder_name(model_name))
+
+
 def find_trial_path(results_folder, model_name, task_id, trial_number):
     """Return where a trial is saved."""
-    return (Path(results_folder) / "transcripts"
-            / make_folder_name(model_name)
+    return (find_model_folder(results_folder, model_name)
             / f"{task_id}-trial-{trial_number}.json")
 
 

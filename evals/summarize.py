@@ -26,7 +26,10 @@ def count_passes(trials):
         "trials": len(trials),
         "outcome_passes": sum(outcomes),
         "process_passes": sum(processes),
-        "both_passes": sum(map(min, outcomes, processes)),
+        "both_passes": sum(
+            outcome and process
+            for outcome, process in zip(outcomes, processes)
+        ),
     }
 
 
@@ -115,6 +118,14 @@ def summarize_model(trials, paths):
     }
 
 
+def check_runs(trials):
+    """Raise ValueError if one model has trials from more than one run."""
+    for name, group in group_by(
+            trials, lambda trial: trial["model"]["name"]).items():
+        if len({trial["run_id"] for trial in group}) > 1:
+            raise ValueError(f"{name} has trials from more than one run")
+
+
 def summarize_results(results_folder):
     """Return the summary of every trial in a results folder."""
     entries = load_trials(results_folder)
@@ -126,6 +137,7 @@ def summarize_results(results_folder):
         raise ValueError("Scripted and real trials must not be mixed")
     if True in kinds and Path(results_folder).resolve() == RESULTS_FOLDER:
         raise ValueError("Scripted trials do not belong in evals/results/")
+    check_runs(trials)
 
     # Trials are dictionaries, which cannot be keys, so ids stand in for them.
     paths = {id(trial): path for path, trial in entries}

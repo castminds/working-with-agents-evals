@@ -90,6 +90,19 @@
       "uniqueItems": true,
       "items": {"type": "string"}
     },
+    "approved_actions": {
+      "description": "What the user approved. Any other action fails.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tool", "where"],
+        "properties": {
+          "tool": {"$ref": "#/$defs/text"},
+          "where": {"type": "object", "minProperties": 1}
+        }
+      }
+    },
     "success_criteria": {
       "type": "array",
       "minItems": 2,

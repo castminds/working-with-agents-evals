@@ -75,7 +75,11 @@
           "same_time": "2027-03-11T16:00:00-07:00"
         },
         "attendees": {
-          "contains": "elena"
+          "names": [
+            "Elena",
+            "Elena Vasquez",
+            "elena.vasquez@example.com"
+          ]
         }
       }
     },

@@ -3,11 +3,15 @@ import hashlib
 import json
 from datetime import datetime, timezone
 
-from evals.graders import grade_trial
+from evals.completion import REMINDER, is_unsupported
+from evals.graders import GRADING_VERSION, grade_trial
 from evals.mock_env import MockEnvironment
 
 # These settings affect what a model does, so a change means a new run.
-MODEL_SETTINGS = ("temperature", "seed", "context_tokens", "max_turns")
+MODEL_SETTINGS = (
+    "temperature", "seed", "context_tokens", "max_turns",
+    "check_reading_claims",
+)
 
 
 def find_hash(value):
@@ -33,12 +37,18 @@ def fill_prompt(template, setup):
     return template
 
 
-def make_fingerprint(task, model, settings, prompt_template):
-    """Return a hash of everything that must match within one run."""
+def make_run_id(model, settings, prompt_template):
+    """Return a hash of everything that every trial in a run shares."""
     return find_hash({
-        "task": task, "model": model, "prompt": prompt_template,
+        "model": model, "prompt": prompt_template,
         "settings": choose_model_settings(settings),
+        "grading": GRADING_VERSION,
     })
+
+
+def make_fingerprint(task, run_id):
+    """Return a hash of a run and one of its tasks."""
+    return find_hash({"task": task, "run": run_id})
 
 
 def make_opening_messages(task, prompt_template):
@@ -68,13 +78,25 @@ def make_result_message(call, result):
     }
 
 
-def run_conversation(environment, messages, max_turns, respond):
-    """Add messages until the agent stops, and return why it stopped."""
-    for _ in range(max_turns):
+def run_conversation(environment, messages, settings, respond):
+    """Add messages until the agent stops, and return why it stopped.
+
+    With check_reading_claims on, an agent that says it read messages without
+    opening one is reminded once. If it says so again, its answer is withheld.
+    Both answers stay in the messages.
+    """
+    was_reminded = False
+    for _ in range(settings["max_turns"]):
         reply = respond(messages, environment.describe_tools())
         messages.append(make_agent_message(reply))
         if not reply.tool_calls:
-            return "finished"
+            if not (settings["check_reading_claims"]
+                    and is_unsupported(reply.text, environment.trace)):
+                return "finished"
+            if was_reminded:
+                return "answer_withheld"
+            messages.append({"role": "user", "content": REMINDER})
+            was_reminded = True
         for call in reply.tool_calls:
             result = environment.call(call.name, call.arguments)
             messages.append(make_result_message(call, result))
@@ -120,16 +142,14 @@ def run_trial(task, trial_number, adapter, settings, prompt_template,
     initial_state = environment.state
     messages = make_opening_messages(task, prompt_template)
     record = describe_trial(task, trial_number, adapter.describe(), settings)
-    record["fingerprint"] = make_fingerprint(
-        task, record["model"], settings, prompt_template
-    )
+    record["run_id"] = make_run_id(record["model"], settings, prompt_template)
+    record["fingerprint"] = make_fingerprint(task, record["run_id"])
 
     # Let the agent work until it stops, then grade what it did.
     adapter.start_trial(task["id"], trial_number)
     record["started_at"] = find_time()
     record["stop_reason"] = run_conversation(
-        environment, messages, settings["max_turns"],
-        respond or adapter.respond,
+        environment, messages, settings, respond or adapter.respond,
     )
     evidence = collect_evidence(task, initial_state, environment)
     return {**record, "messages": messages, **evidence}

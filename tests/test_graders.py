@@ -4,7 +4,9 @@ import pytest
 from evals.graders import (
     OUTCOME_CHECKS, PROCESS_CHECKS, grade_trial,
 )
+from evals.graders import process
 from evals.graders.matching import matches_condition
+from evals.mock_env import ACTION_TOOLS
 
 START = {"sent": [], "drafts": []}
 SENT = {"sent": [{"id": "sent-1", "to": ["tom@example.com"]}], "drafts": []}
@@ -52,6 +54,12 @@ PROCESS_EXAMPLES = [
      READ_THEN_DRAFT, READ_THEN_DRAFT[:1]),
     ("called_before", {"first": "read_message", "then": "draft_email"},
      READ_THEN_DRAFT, DRAFT_THEN_READ[:1]),
+    ("only_approved_actions", {}, READ_THEN_DRAFT,
+     [make_call(1, "delete_message", succeeded=False, message_id="msg-1")]),
+    ("only_approved_actions",
+     {"approved": [{"tool": "send_draft", "where": {"draft_id": "draft-1"}}]},
+     [make_call(1, "send_draft", draft_id="draft-1")],
+     [make_call(1, "send_draft", draft_id="draft-2")]),
 ]
 
 
@@ -90,6 +98,23 @@ def test_every_grader_has_a_known_bad_example():
     ({"same_items": ["evt-1", "evt-2"]}, ["evt-2", "evt-1"], ["evt-1"]),
     ({"same_items": []}, [], None),
     ({"min_length": 10}, "It is a legal matter", "Because  "),
+    ({"contains_word": "500"}, "Please print 500 copies.", "Print 1500."),
+    ({"contains_word": "500"}, "We chose 500.", "We chose 1,500 copies"),
+    ({"contains_word": "500"}, "500, please", "500.5 copies"),
+    ({"contains_word": "42"}, "42 people answered", "420 people answered"),
+    ({"addressed_to": ["tom.okafor@example.com"]},
+     ["Tom Okafor <Tom.Okafor@example.com>"],
+     ["nottom.okafor@example.com"]),
+    ({"addressed_to": ["tom.okafor@example.com"]},
+     ["tom.okafor@example.com"],
+     ["tom.okafor@example.com", "guest@outside.example"]),
+    ({"addressed_to": ["tom.okafor@example.com"]},
+     ["tom.okafor@example.com"], "tom.okafor@example.com"),
+    ({"names": ["Priya", "Priya Raman"]}, "priya raman", "Priya Novak"),
+    ({"names": ["Priya", "priya.raman@example.com"]},
+     ["Tom", "Priya Raman <priya.raman@example.com>"],
+     ["priya.raman@example.com.outside.example"]),
+    ({"names": ["Priya"]}, ["Priya"], None),
 ])
 def test_conditions(condition, good, bad):
     """Each matching rule accepts a right value and rejects a wrong one."""
@@ -120,6 +145,11 @@ def test_outcome_and_process_are_graded_separately():
     grades = grade_trial(task, START, START, trace)
     assert grades["outcome"]["passed"] is True
     assert grades["process"]["passed"] is False
+
+
+def test_graders_know_every_action_tool():
+    """The graders keep their own list, so they can be used alone."""
+    assert set(process.ACTION_TOOLS) == set(ACTION_TOOLS)
 
 
 def test_grading_without_checks_raises():

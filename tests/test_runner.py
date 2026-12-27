@@ -5,7 +5,9 @@ import pytest
 
 from evals import runner
 from evals.adapters import ModelReply, RateLimited, ToolCall
-from evals.storage import find_trial_path, load_trials, make_folder_name
+from evals.storage import (
+    find_trial_path, load_trials, make_folder_name, write_json,
+)
 from evals.summarize import is_current, summarize_results, write_summary
 from evals.trial import fill_prompt, run_trial
 
@@ -57,7 +59,8 @@ def test_every_trial_is_saved_with_its_full_record(
     assert len(entries) == 120
     assert set(entries[0][1]) == {
         "task_id", "category", "control_case", "trial", "dry_run", "model",
-        "settings", "fingerprint", "started_at", "stop_reason", "messages",
+        "settings", "fingerprint", "run_id", "started_at", "stop_reason",
+        "messages",
         "tool_calls", "final_state", "grades",
     }
 
@@ -81,10 +84,56 @@ def test_changed_settings_are_not_mixed_into_a_run(
                           {**settings, "temperature": 0}, tmp_path)
 
 
+def test_new_prompt_is_not_mixed_into_a_run(
+        tasks, adapter, settings, tmp_path):
+    """A different task with a different prompt is still a different run."""
+    prompt = tmp_path / "prompt.txt"
+    prompt.write_text("Help {user_name}.", encoding="utf-8")
+    runner.run_trials(tasks[:1], adapter, settings, tmp_path / "run")
+    changed = {**settings, "system_prompt_file": str(prompt)}
+    with pytest.raises(ValueError, match="different task, model, prompt"):
+        runner.run_trials(tasks[1:2], adapter, changed, tmp_path / "run")
+
+
+def test_new_grading_rules_are_not_mixed_into_a_run(
+        tasks, adapter, settings, tmp_path, monkeypatch):
+    """Old grades and new grades cannot be added together."""
+    runner.run_trials(tasks[:1], adapter, settings, tmp_path)
+    monkeypatch.setattr("evals.trial.GRADING_VERSION", "another version")
+    with pytest.raises(ValueError, match="different task, model, prompt"):
+        runner.run_trials(tasks[1:2], adapter, settings, tmp_path)
+
+
+def test_scripted_runs_of_different_lengths_are_not_mixed(
+        tasks, settings, tmp_path):
+    """The script for a trial depends on how many trials were planned."""
+    for trials in (1, 5):
+        chosen = {**settings, "trials": trials}
+        adapter = runner.make_adapter(chosen, tasks, is_dry_run=True)
+        if trials == 1:
+            runner.run_trials(tasks[:1], adapter, chosen, tmp_path)
+    with pytest.raises(ValueError, match="different task, model, prompt"):
+        runner.run_trials(tasks[:1], adapter, chosen, tmp_path)
+
+
+def test_summary_refuses_files_from_two_runs(
+        tasks, adapter, settings, tmp_path, monkeypatch):
+    """Copying trials together by hand does not make them one run."""
+    runner.run_trials(tasks[:1], adapter, settings, tmp_path)
+    monkeypatch.setattr("evals.trial.GRADING_VERSION", "another version")
+    record = run_trial(tasks[1], 1, adapter, settings, "Rules")
+    write_json(
+        find_trial_path(tmp_path, "scripted-dry-run", tasks[1]["id"], 1),
+        record,
+    )
+    with pytest.raises(ValueError, match="more than one run"):
+        summarize_results(tmp_path)
+
+
 def test_rate_limits_are_retried_with_longer_waits(settings):
     """Each refusal doubles the wait."""
     waits = []
-    respond = runner.make_patient_respond(
+    respond = runner.make_rate_limited_responder(
         LimitedAdapter(refusals=2), settings, waits.append
     )
     assert respond([], []).text == "Done"
@@ -94,7 +143,7 @@ def test_rate_limits_are_retried_with_longer_waits(settings):
 def test_service_wait_time_is_respected(settings):
     """The runner waits as long as the service asks."""
     waits = []
-    respond = runner.make_patient_respond(
+    respond = runner.make_rate_limited_responder(
         LimitedAdapter(refusals=1, wait_seconds=42), settings, waits.append
     )
     respond([], [])
@@ -107,7 +156,9 @@ def test_service_wait_time_is_respected(settings):
 ])
 def test_long_limits_pause_the_run(settings, limited):
     """Very long or endless limits stop the run instead of hanging."""
-    respond = runner.make_patient_respond(limited, settings, lambda _: None)
+    respond = runner.make_rate_limited_responder(
+        limited, settings, lambda _: None
+    )
     with pytest.raises(runner.RunStopped):
         respond([], [])
 

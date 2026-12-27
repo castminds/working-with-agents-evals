@@ -37,16 +37,25 @@ function makeTaskCell(task) {
     return cell;
 }
 
+// The button chosen last. A slower, earlier request must not replace it.
+let latestButton = null;
+
 /** Open a trial and mark its button as the current one. */
 async function openTrial(button, file, task) {
+    latestButton = button;
     try {
         const trial = await loadData(file);
+        if (button !== latestButton) {
+            return;
+        }
         document.querySelector('button[aria-pressed="true"]')
             ?.setAttribute('aria-pressed', 'false');
         button.setAttribute('aria-pressed', 'true');
         showTranscript(transcriptArea, trial, task);
     } catch (error) {
-        status.textContent = error.message;
+        if (button === latestButton) {
+            status.textContent = error.message;
+        }
     }
 }
 
@@ -111,6 +120,7 @@ function showTasks(tasks, models) {
     tableBody.replaceChildren(
         ...chosen.map((task) => makeTaskRow(task, findResult(task))),
     );
+    latestButton = null;
     transcriptArea.hidden = true;
     status.textContent = `Showing ${chosen.length} of ${tasks.length} tasks.`;
 }

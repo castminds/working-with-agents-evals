@@ -86,7 +86,9 @@ python -m evals.setups
    ```
 
 Each attempt is saved as soon as it finishes. If you stop partway, run the same
-command again and it picks up where you left off.
+command again and it picks up where you left off. If you change the model, the
+prompt, a setting, or the graders, use a new `results_folder`. The runner won't
+mix two different runs.
 
 ### It stays free
 
@@ -164,6 +166,7 @@ evals/
   reference_scripts.json  A good and a bad example for each task
   runner.py               Runs the tasks and saves each attempt
   trial.py                Runs and grades one attempt
+  completion.py           Notices claims about messages nobody opened
   setups.py               Compares four ways to set up an agent
   summarize.py            Adds up the results
   results/                Setup results, and attempts by real models
