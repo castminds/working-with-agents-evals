@@ -8,6 +8,8 @@ const filters = document.querySelector('#filters');
 const tableBody = document.querySelector('#tasks tbody');
 const transcriptArea = document.querySelector('#transcript');
 
+let selection = 0;
+
 const resultTests = {
     all: () => true,
     failed: (result) => result?.both_passes < result?.trials,
@@ -36,14 +38,20 @@ function makeTaskCell(task) {
 
 /** Open a trial and mark its button as the current one. */
 async function openTrial(button, file, task) {
+    const request = ++selection;
     try {
         const trial = await loadData(file);
+        if (request !== selection) {
+            return;
+        }
         document.querySelector('button[aria-pressed="true"]')
             ?.setAttribute('aria-pressed', 'false');
         button.setAttribute('aria-pressed', 'true');
         showTranscript(transcriptArea, trial, task);
     } catch (error) {
-        status.textContent = error.message;
+        if (request === selection) {
+            status.textContent = error.message;
+        }
     }
 }
 
@@ -89,6 +97,8 @@ function makeTaskRow(task, result) {
 
 /** Show the tasks that match the filters. */
 function showTasks(tasks, models) {
+    // Discard any pending request for a row that is about to disappear.
+    selection++;
     const { model, category, result: resultFilter } = filters.elements;
     const results = models[model.value]?.tasks ?? [];
     const findResult = (task) =>

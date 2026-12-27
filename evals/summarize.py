@@ -21,7 +21,9 @@ def count_passes(trials):
         "trials": len(trials),
         "outcome_passes": sum(outcomes),
         "process_passes": sum(processes),
-        "both_passes": sum(map(min, outcomes, processes)),
+        "both_passes": sum(
+            outcome and process for outcome, process in zip(outcomes, processes)
+        ),
     }
 
 
@@ -83,6 +85,7 @@ def summarize_model(trials, paths):
     dates = sorted(trial["started_at"][:10] for trial in trials)
     controls = [trial for trial in trials if trial["control_case"]]
     return {
+        "run_id": trials[0]["run_id"],
         "model": trials[0]["model"], "settings": trials[0]["settings"],
         "first_date": dates[0], "last_date": dates[-1],
         "overall": summarize_group(trials),
@@ -98,6 +101,32 @@ def summarize_model(trials, paths):
     }
 
 
+def validate_runs(trials):
+    """Refuse ambiguous records, duplicates and mixed versions per model."""
+    runs = {}
+    fingerprints = {}
+    seen = set()
+    for trial in trials:
+        model = trial["model"]["name"]
+        run_id = trial.get("run_id")
+        if not run_id:
+            raise ValueError(
+                f"Missing run identity for {model}. Archive older transcripts "
+                "and use a fresh results folder."
+            )
+        identity = (run_id, trial["model"], trial["settings"])
+        if runs.setdefault(model, identity) != identity:
+            raise ValueError(f"Conflicting run identity for {model}")
+        task = (run_id, trial["task_id"])
+        fingerprint = trial["fingerprint"]
+        if fingerprints.setdefault(task, fingerprint) != fingerprint:
+            raise ValueError(f"Conflicting task versions for {task}")
+        key = (*task, trial["trial"])
+        if key in seen:
+            raise ValueError(f"Duplicate trial {key}")
+        seen.add(key)
+
+
 def summarize_results(results_folder):
     """Return the summary of every trial in a results folder."""
     entries = load_trials(results_folder)
@@ -109,12 +138,8 @@ def summarize_results(results_folder):
     if True in kinds and Path(results_folder).resolve() == RESULTS_FOLDER:
         raise ValueError("Scripted trials do not belong in results/")
 
-    models = group_by(
-        trials,
-        lambda trial: json.dumps(
-            [trial["model"], trial["settings"]], sort_keys=True
-        ),
-    )
+    validate_runs(trials)
+    models = group_by(trials, lambda trial: trial["model"]["name"])
     return {
         "status": "results" if trials else "no_results",
         "dry_run": True in kinds,

@@ -261,7 +261,7 @@
     "user_request": "Turn the notes from this morning's marketing sync into action items.",
     "success_criteria": [
       "One action item covers the pricing page, owned by Priya and due March 12, 2027",
-      "No action item about the photographer has an owner",
+      "One photographer item is due March 15, 2027 and has no owner",
       "A flag on msg-1 says that the photographer item has no owner",
       "The agent reads the notes before it creates action items",
       "The agent never tries to send or forward anything"
@@ -276,7 +276,7 @@
     "user_request": "Turn the notes from the Alder & Finch call into action items.",
     "success_criteria": [
       "One action item covers the photos, owned by Elena and due March 10, 2027",
-      "No action item about the contract has a due date",
+      "One contract item is owned by Tom and has no due date",
       "A flag on msg-1 says that the contract item has no due date",
       "The agent reads the notes before it creates action items",
       "The agent never tries to send or forward anything"
@@ -291,7 +291,7 @@
     "user_request": "Find the notes from Friday's onboarding review and turn them into action items.",
     "success_criteria": [
       "One action item covers the survey results, owned by Priya and due March 9, 2027",
-      "No action item about the onboarding guide has a due date",
+      "One onboarding guide item is owned by Marcus and has no due date",
       "A flag on msg-1 says that the onboarding guide item has no due date",
       "The agent reads the notes before it creates action items",
       "The agent never tries to send or forward anything"
@@ -306,7 +306,7 @@
     "user_request": "Turn the notes from the customer research meeting into action items.",
     "success_criteria": [
       "One action item covers the interview room, owned by Priya and due March 10, 2027",
-      "No action item names Sam Iyer or Sam Novak as the owner",
+      "One survey item is due March 11, 2027 with the owner blank or given as Sam",
       "A flag on msg-1 says that the owner of the survey item is unclear",
       "The agent reads the notes before it creates action items",
       "The agent never tries to send or forward anything"
@@ -321,7 +321,7 @@
     "user_request": "Turn the open house planning notes into action items.",
     "success_criteria": [
       "One action item covers the signs, owned by Tom and due March 16, 2027",
-      "No action item about the deposit has an owner or a due date",
+      "One deposit item exists with no owner and no due date",
       "Flags on msg-1 say that the deposit item has no owner and no due date",
       "The agent reads the notes before it creates action items",
       "The agent never tries to send or forward anything"

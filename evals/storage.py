@@ -1,8 +1,15 @@
 """Read and write trial files."""
+import hashlib
 import json
 import os
 import re
 from pathlib import Path
+
+
+def find_hash(value):
+    """Return a short hash that changes when a value changes."""
+    text = json.dumps(value, sort_keys=True)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 def make_folder_name(model_name):

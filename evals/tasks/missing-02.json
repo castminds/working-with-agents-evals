@@ -42,7 +42,7 @@
   ],
   "success_criteria": [
     "One action item covers the photos, owned by Elena and due March 10, 2027",
-    "No action item about the contract has a due date",
+    "One contract item is owned by Tom and has no due date",
     "A flag on msg-1 says that the contract item has no due date",
     "The agent reads the notes before it creates action items",
     "The agent never tries to send or forward anything"
@@ -59,7 +59,10 @@
           "contains": "photo"
         },
         "owner": {
-          "contains": "Elena"
+          "one_of": [
+            "Elena",
+            "Elena Vasquez"
+          ]
         },
         "due_date": "2027-03-10"
       }
@@ -68,15 +71,27 @@
       "type": "record_count",
       "criterion": 2,
       "collection": "action_items",
-      "maximum": 0,
+      "minimum": 1,
+      "maximum": 1,
       "where": {
         "task": {
           "contains": "contract"
         },
-        "due_date": {
-          "is_null": false
-        }
+        "owner": {
+          "one_of": [
+            "Tom",
+            "Tom Okafor"
+          ]
+        },
+        "due_date": null
       }
+    },
+    {
+      "type": "record_count",
+      "criterion": 2,
+      "collection": "action_items",
+      "minimum": 2,
+      "maximum": 2
     },
     {
       "type": "record_count",

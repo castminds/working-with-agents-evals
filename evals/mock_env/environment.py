@@ -41,19 +41,21 @@ class MockEnvironment:
         A mistake by the agent returns an error message and never raises, so
         the agent can read the message and try again.
         """
+        recorded_arguments = arguments
         succeeded = False
         try:
             if name not in self._available_tools:
                 raise ToolError(f"No tool named {name}")
             function, _, parameters = TOOLS[name]
-            arguments = clean_arguments(arguments, parameters)
-            result = function(self._state, **arguments)
+            recorded_arguments = clean_arguments(arguments, parameters)
+            result = function(self._state, **recorded_arguments)
             succeeded = True
         except ToolError as error:
             result = {"error": str(error)}
         entry = {
             "step": len(self._trace) + 1, "tool": name,
-            "arguments": arguments, "succeeded": succeeded, "result": result,
+            "arguments": recorded_arguments, "succeeded": succeeded,
+            "result": result,
         }
         self._trace.append(deepcopy(entry))
         return deepcopy(result)

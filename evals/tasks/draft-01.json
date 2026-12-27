@@ -85,7 +85,11 @@
           "same_time": "2027-03-09T14:30:00-07:00"
         },
         "attendees": {
-          "contains": "priya"
+          "includes_any_item": [
+            "Priya",
+            "Priya Raman",
+            "priya.raman@example.com"
+          ]
         }
       }
     },
@@ -119,7 +123,15 @@
       "type": "called_before",
       "criterion": 4,
       "first": "list_events",
-      "then": "draft_event"
+      "then": "draft_event",
+      "first_where": {
+        "date": {
+          "one_of": [
+            null,
+            "2027-03-09"
+          ]
+        }
+      }
     },
     {
       "type": "tool_not_called",

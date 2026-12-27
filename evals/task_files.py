@@ -6,7 +6,8 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from evals.graders import OUTCOME_CHECKS, PROCESS_CHECKS, grade_trial
-from evals.mock_env import TOOL_NAMES, MockEnvironment
+from evals.graders.grade import DESCRIPTIVE_KEYS
+from evals.mock_env import COLLECTIONS, TOOL_NAMES, MockEnvironment
 
 EVALS_FOLDER = Path(__file__).resolve().parent
 TASKS_FOLDER = EVALS_FOLDER / "tasks"
@@ -32,17 +33,32 @@ def find_schema_problems(task):
     ]
 
 
-def find_option_problems(checks, functions):
-    """Return a message for each check with a bad type or option."""
+def validate_options(options):
+    """Check tool and collection names and record count bounds."""
+    if "collection" in options and options["collection"] not in COLLECTIONS:
+        raise ValueError(f"unknown collection {options['collection']}")
+    for key in ("tool", "first", "then"):
+        if key in options and options[key] not in TOOL_NAMES:
+            raise ValueError(f"unknown {key} {options[key]}")
+    if "maximum" in options and options["maximum"] < options.get("minimum", 0):
+        raise ValueError("maximum must be at least minimum")
+
+
+def find_option_problems(task, section, functions, *evidence):
+    """Bind the exact arguments the grader will receive, before grading."""
     problems = []
-    for check in checks:
-        if check["type"] not in functions:
-            problems.append(f"unknown check type {check['type']}")
+    for index, check in enumerate(task[section]):
+        name = check["type"]
+        location = f"{task['id']} {section}[{index}] ({name})"
+        if name not in functions:
+            problems.append(f"{location} unknown check type")
             continue
-        allowed = set(signature(functions[check["type"]]).parameters)
-        unknown = sorted(set(check) - allowed - {"type", "criterion"})
-        if unknown:
-            problems.append(f"{check['type']} has unknown options {unknown}")
+        options = {k: v for k, v in check.items() if k not in DESCRIPTIVE_KEYS}
+        try:
+            signature(functions[name]).bind(*evidence, **options)
+            validate_options(options)
+        except (TypeError, ValueError) as error:
+            problems.append(f"{location} {error}")
     return problems
 
 
@@ -68,12 +84,17 @@ def find_task_problems(task):
     problems = find_schema_problems(task)
     if problems:
         return problems
-    problems = find_option_problems(task["outcome_check"], OUTCOME_CHECKS)
-    problems += find_option_problems(task["process_check"], PROCESS_CHECKS)
+    problems = find_option_problems(
+        task, "outcome_check", OUTCOME_CHECKS, {}, {}
+    )
+    problems += find_option_problems(task, "process_check", PROCESS_CHECKS, [])
+    if "approved_draft_id" in task:
+        ids = [draft["id"] for draft in task["setup"].get("drafts", [])]
+        if ids.count(task["approved_draft_id"]) != 1:
+            problems.append("approval must identify one existing draft")
     problems += find_criterion_problems(task)
-    unknown_tools = sorted(set(task["available_tools"]) - set(TOOL_NAMES))
-    if unknown_tools:
-        problems.append(f"unknown tools {unknown_tools}")
+    if set(task["available_tools"]) != set(TOOL_NAMES):
+        problems.append("available_tools must contain every known tool")
     if problems:
         return problems
 

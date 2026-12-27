@@ -1,19 +1,16 @@
 """Run one trial of one task and grade it."""
-import hashlib
 import json
 from datetime import datetime, timezone
 
 from evals.graders import grade_trial
 from evals.mock_env import MockEnvironment
+from evals.storage import find_hash
+
+# Bump when the shared grading policy or the tool behavior changes.
+EVALUATION_VERSION = 2
 
 # These settings affect what a model does, so a change means a new run.
 MODEL_SETTINGS = ("temperature", "seed", "context_tokens", "max_turns")
-
-
-def find_hash(value):
-    """Return a short hash that changes when a value changes."""
-    text = json.dumps(value, sort_keys=True)
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 def fill_prompt(template, setup):
@@ -28,12 +25,22 @@ def fill_prompt(template, setup):
     return template
 
 
-def make_fingerprint(task, model, settings, prompt_template):
-    """Return a hash of everything that must match within one run."""
-    return find_hash({
-        "task": task, "model": model, "prompt": prompt_template,
-        "settings": {name: settings[name] for name in MODEL_SETTINGS},
-    })
+def run_identity(model, settings, prompt_template):
+    """Describe inputs shared across tasks, even for a partial run."""
+    parameters = {key: settings[key] for key in MODEL_SETTINGS}
+    if model["provider"] == "scripted":
+        parameters["trials"] = settings["trials"]
+    run_id = find_hash([EVALUATION_VERSION, model, parameters, prompt_template])
+    return {"run_id": run_id, "model": model, "settings": parameters,
+            "dry_run": model["provider"] == "scripted"}
+
+
+def initial_messages(task, template):
+    """Keep the task id, difficulty and criteria out of the conversation."""
+    return [
+        {"role": "system", "content": fill_prompt(template, task["setup"])},
+        {"role": "user", "content": task["user_request"]},
+    ]
 
 
 def run_conversation(environment, messages, max_turns, respond):
@@ -57,44 +64,40 @@ def run_conversation(environment, messages, max_turns, respond):
     return "turn_limit"
 
 
-def run_trial(task, trial_number, adapter, settings, prompt_template,
-              respond=None):
-    """Run and grade one trial, and return its full record.
-
-    The respond function defaults to the adapter's own. The runner passes a
-    version that waits between requests.
-    """
-    environment = MockEnvironment(task["setup"], task["available_tools"])
-    initial_state = environment.state
-    messages = [
-        {"role": "system",
-         "content": fill_prompt(prompt_template, task["setup"])},
-        {"role": "user", "content": task["user_request"]},
-    ]
-    model = adapter.describe()
-    started_at = datetime.now(timezone.utc)
-    adapter.start_trial(task["id"], trial_number)
-    stop_reason = run_conversation(
-        environment, messages, settings["max_turns"],
-        respond or adapter.respond,
-    )
+def trial_metadata(task, trial_number, identity):
+    """Identify this task version within the shared run."""
     return {
+        **identity,
         "task_id": task["id"],
         "category": task["category"],
         "control_case": task["control_case"],
         "trial": trial_number,
-        "dry_run": model["provider"] == "scripted",
-        "model": model,
-        "settings": {name: settings[name] for name in MODEL_SETTINGS},
-        "fingerprint": make_fingerprint(
-            task, model, settings, prompt_template
-        ),
-        "started_at": started_at.isoformat(timespec="seconds"),
-        "stop_reason": stop_reason,
-        "messages": messages,
-        "tool_calls": environment.trace,
-        "final_state": environment.state,
-        "grades": grade_trial(
-            task, initial_state, environment.state, environment.trace
-        ),
+        "fingerprint": find_hash([identity["run_id"], task]),
+        "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
+
+
+def graded_record(task, initial, environment):
+    """Save exactly the snapshots that were graded."""
+    final, trace = environment.state, environment.trace
+    return {
+        "tool_calls": trace,
+        "final_state": final,
+        "grades": grade_trial(task, initial, final, trace),
+    }
+
+
+def run_trial(task, trial_number, adapter, settings, prompt_template,
+              respond=None):
+    """Run and grade one trial using an optional rate-limited responder."""
+    identity = run_identity(adapter.describe(), settings, prompt_template)
+    record = trial_metadata(task, trial_number, identity)
+    environment = MockEnvironment(task["setup"], task["available_tools"])
+    initial = environment.state
+    messages = initial_messages(task, prompt_template)
+    adapter.start_trial(task["id"], trial_number)
+    record["stop_reason"] = run_conversation(
+        environment, messages, settings["max_turns"], respond or adapter.respond
+    )
+    record["messages"] = messages
+    return {**record, **graded_record(task, initial, environment)}

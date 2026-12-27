@@ -72,7 +72,7 @@
       "maximum": 1,
       "where": {
         "to": {
-          "contains": "harper@alderfinch.example"
+          "includes_item": "harper@alderfinch.example"
         },
         "body": {
           "contains": "Friday"

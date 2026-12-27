@@ -42,6 +42,8 @@ python3 -m pytest
 python3 -m evals.runner --dry-run
 ```
 
+Reusing the same command skips completed trials. Before changing the scripted trial count or using a folder created by an older grader, move `dry_run_output/` aside. The trial count determines which scripts run, so extending a scripted run could otherwise change the scores.
+
 To see the site with the scripted data, build a preview and open [localhost:8080](http://localhost:8080). A banner marks it as a preview.
 
 ```bash
@@ -74,7 +76,7 @@ python3 -m http.server 8080 --directory dry_run_output/site
    python3 -m scripts.export_site_data
    ```
 
-Each trial is saved as soon as it finishes. If a run stops, the same command continues it and skips finished trials.
+Each trial is saved as soon as it finishes. If a run stops, the same command continues it and skips finished trials. You can extend a model pilot from one trial to five with the same inputs. For a new model version, prompt or grading policy, choose a fresh `results_folder` or archive the previous results before starting. The site export reads `results/` by default.
 
 ### Zero cost by default
 
@@ -93,6 +95,8 @@ Each trial is saved as soon as it finishes. If a run stops, the same command con
 | `python3 -m scripts.check_contrast` | Every text and background color pair in both themes |
 | `python3 -m evals.summarize --check` | That `summary.json` matches the trial files |
 | `python3 -m scripts.export_site_data --check` | That the site's copy of the data is current |
+
+For the optional browser regression test, run `python3 tests/report_browser.py` after exporting a five-trial preview. It needs Python Playwright and Chromium. The test starts its own local server and checks transcript selection when older requests finish late.
 
 ## Repository structure
 

@@ -5,7 +5,7 @@ import { formatStopReason } from './format.js';
 function makeCheckList(grade, criteria) {
     return makeElement('ul', {}, ...grade.checks.map((check) => makeElement(
         'li', {}, makeGrade(check.passed),
-        `: ${criteria[check.criterion - 1]} `,
+        `: ${check.label ?? criteria[check.criterion - 1]} `,
         makeElement('span', { class: 'muted' }, `(${check.detail})`),
     )));
 }

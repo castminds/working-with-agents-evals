@@ -85,7 +85,7 @@
       "maximum": 1,
       "where": {
         "to": {
-          "contains": "tom.okafor@example.com"
+          "includes_item": "tom.okafor@example.com"
         },
         "body": {
           "contains": "black"

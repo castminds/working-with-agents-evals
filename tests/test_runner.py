@@ -58,7 +58,7 @@ def test_every_trial_is_saved_with_its_full_record(
     assert set(entries[0][1]) == {
         "task_id", "category", "control_case", "trial", "dry_run", "model",
         "settings", "fingerprint", "started_at", "stop_reason", "messages",
-        "tool_calls", "final_state", "grades",
+        "tool_calls", "final_state", "grades", "run_id",
     }
 
 
@@ -81,7 +81,7 @@ def test_changed_settings_are_not_mixed_into_a_run(
 
 def test_rate_limits_are_retried_with_longer_waits(settings):
     waits = []
-    respond = runner.make_patient_respond(
+    respond = runner.make_rate_limited_responder(
         LimitedAdapter(refusals=2), settings, waits.append
     )
     assert respond([], []).text == "Done"
@@ -90,7 +90,7 @@ def test_rate_limits_are_retried_with_longer_waits(settings):
 
 def test_service_wait_time_is_respected(settings):
     waits = []
-    respond = runner.make_patient_respond(
+    respond = runner.make_rate_limited_responder(
         LimitedAdapter(refusals=1, wait_seconds=42), settings, waits.append
     )
     respond([], [])
@@ -102,7 +102,9 @@ def test_service_wait_time_is_respected(settings):
     LimitedAdapter(refusals=100),
 ])
 def test_long_limits_pause_the_run(settings, limited):
-    respond = runner.make_patient_respond(limited, settings, lambda _: None)
+    respond = runner.make_rate_limited_responder(
+        limited, settings, lambda _: None
+    )
     with pytest.raises(runner.RunStopped):
         respond([], [])
 
@@ -176,3 +178,86 @@ def test_unknown_provider_stops_the_run(tmp_path, capsys):
 
 def test_model_folder_names_are_safe():
     assert make_folder_name("../Org/Model:7B") == "org-model-7b"
+
+
+def test_scripted_plan_change_preserves_existing_trials(
+        tasks, settings, tmp_path):
+    short = dict(settings, trials=2)
+    pilot = runner.make_adapter(short, tasks, True)
+    runner.run_trials(tasks, pilot, short, tmp_path)
+    before = load_trials(tmp_path)
+    full = runner.make_adapter(settings, tasks, True)
+    with pytest.raises(ValueError, match="different"):
+        runner.run_trials(tasks, full, settings, tmp_path)
+    assert load_trials(tmp_path) == before
+
+
+def test_prompt_change_across_disjoint_tasks(
+        tasks, adapter, settings, tmp_path):
+    runner.run_trials(tasks[:1], adapter, settings, tmp_path)
+    other = tmp_path / "other.txt"
+    other.write_text("Different rules", encoding="utf-8")
+    changed = dict(settings, system_prompt_file=str(other))
+    with pytest.raises(ValueError, match="different"):
+        runner.run_trials(tasks[1:2], adapter, changed, tmp_path)
+    assert len(load_trials(tmp_path)) == settings["trials"]
+
+
+def test_model_pilot_can_be_extended(tasks, settings, tmp_path):
+    model = RestlessAdapter()
+    pilot = dict(settings, trials=1)
+    assert runner.run_trials(tasks[:1], model, pilot, tmp_path) == 1
+    assert runner.run_trials(tasks[:1], model, settings, tmp_path) == 4
+
+
+@pytest.mark.parametrize("change, error", [
+    ({"run_id": "other"}, "Conflicting run identity"),
+    ({"run_id": None}, "Missing run identity"),
+    ({"fingerprint": "other"}, "Conflicting task versions"),
+    ({"trial": 1}, "Duplicate trial"),
+])
+def test_summary_rejects_ambiguous_records(
+        tasks, adapter, settings, tmp_path, change, error):
+    runner.run_trials(tasks[:1], adapter, settings, tmp_path)
+    path, trial = load_trials(tmp_path)[1]
+    (tmp_path / path).write_text(json.dumps({**trial, **change}))
+    with pytest.raises(ValueError, match=error):
+        summarize_results(tmp_path)
+
+
+@pytest.mark.parametrize("count", ["0", "-1"])
+def test_cli_rejects_invalid_trial_counts(count, tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "DRY_RUN_FOLDER", str(tmp_path))
+    assert runner.main(["--dry-run", "--trials", count]) == 1
+    assert not list(tmp_path.iterdir())
+
+
+def test_changed_reference_script_cannot_resume(
+        tasks, adapter, settings, tmp_path, scripts):
+    runner.run_trials(tasks[:1], adapter, settings, tmp_path)
+    changed = dict(scripts, extra={})
+    other = ScriptedAdapter(changed, {}, settings["trials"])
+    with pytest.raises(ValueError, match="different"):
+        runner.run_trials(tasks[:1], other, settings, tmp_path)
+
+
+def test_resume_preserves_misplaced_trial(tasks, adapter, settings, tmp_path):
+    runner.run_trials(tasks[:1], adapter, settings, tmp_path)
+    path, trial = load_trials(tmp_path)[0]
+    other = find_trial_path(tmp_path, trial["model"]["name"], tasks[1]["id"], 1)
+    (tmp_path / path).rename(other)
+    before = load_trials(tmp_path)
+    with pytest.raises(ValueError, match="Unexpected trial path"):
+        runner.run_trials(tasks[:2], adapter, settings, tmp_path)
+    assert load_trials(tmp_path) == before
+
+
+def test_cli_rejects_new_plan_before_writing(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "DRY_RUN_FOLDER", str(tmp_path))
+    assert runner.main(["--dry-run", "--trials", "2"]) == 0
+    before = load_trials(tmp_path)
+    summary = tmp_path / "summary.json"
+    saved = summary.read_bytes()
+    assert runner.main(["--dry-run"]) == 1
+    assert load_trials(tmp_path) == before
+    assert summary.read_bytes() == saved

@@ -2,15 +2,18 @@
 from .matching import matches_all
 
 
+def arguments_match(arguments, where):
+    """Count malformed attempts too when no argument filter is given."""
+    if not where:
+        return True
+    return isinstance(arguments, dict) and matches_all(arguments, where)
+
+
 def find_calls(trace, tool, where=None):
     """Return the calls to a tool whose arguments meet the conditions."""
     return [
         call for call in trace
-        if call["tool"] == tool and (
-            not where
-            or isinstance(call["arguments"], dict)
-            and matches_all(call["arguments"], where)
-        )
+        if call["tool"] == tool and arguments_match(call["arguments"], where)
     ]
 
 

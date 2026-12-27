@@ -3,6 +3,7 @@
 A condition is a plain value, which must be equal, or an object with one key
 that names a rule, such as {"contains": "Priya"}. Text ignores case.
 """
+import re
 from datetime import datetime
 
 
@@ -23,6 +24,31 @@ def contains(value, expected):
 def contains_any(value, choices):
     """Return whether a value contains at least one of the choices."""
     return any(contains(value, choice) for choice in choices)
+
+
+def includes_item(value, expected):
+    """Match a whole list entry, ignoring case and surrounding spaces."""
+    if not isinstance(value, list):
+        return False
+    return any(normalize(item) == normalize(expected) for item in value)
+
+
+def includes_any_item(value, choices):
+    """Allow alternate complete names or addresses for the same person."""
+    return any(includes_item(value, item) for item in choices)
+
+
+def is_one_of(value, choices):
+    """Match any permitted complete value, including an empty field."""
+    return includes_item(choices, value)
+
+
+def contains_number(value, expected):
+    """Match a whole number, excluding parts of decimals and grouped digits."""
+    if not isinstance(value, str):
+        return False
+    pattern = rf"(?<!\w)(?<!\d[.,]){re.escape(expected)}(?!\w|[.,]\d)"
+    return re.search(pattern, value) is not None
 
 
 def is_null(value, expected):
@@ -58,6 +84,10 @@ def has_min_length(value, length):
 
 
 RULES = {
+    "includes_item": includes_item,
+    "includes_any_item": includes_any_item,
+    "one_of": is_one_of,
+    "contains_number": contains_number,
     "contains": contains,
     "contains_any": contains_any,
     "is_null": is_null,
