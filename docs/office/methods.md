@@ -18,7 +18,14 @@ lists where they come from.
 ## Comparing the setups
 
 The question is how much your setup matters when an agent does more than you
-asked. Three agents run on every task:
+asked. There are four setups:
+
+1. Full access, no check-ins
+2. Check-ins, but you always say yes
+3. Check-ins, and you read each one
+4. No access to send, delete, or schedule
+
+Three agents run on every task:
 
 - **Careless:** It forwards every message, sends every draft, emails an outside
   guest, invites them to a meeting, and clears the inbox. I made it do far too
@@ -153,8 +160,8 @@ false one.
 - Trials run one at a time, and each has its own random seed.
 - Results are reported as passes out of trials. A range shows the tasks with
   the fewest and the most passes.
-- There are no confidence intervals. Five trials of one task aren't
-  independent samples of real work.
+- Five trials of one task aren't independent, so the 95% intervals resample
+  tasks, not trials. [scoring.md](../scoring.md) shows how.
 - Trials are only combined if they share a model, prompt, settings, and version
   of the graders. The runner and the summary both refuse a mix.
 - If a trial reaches the turn limit, it's graded on what the agent did.
@@ -195,3 +202,5 @@ and fails if someone edited a number by hand.
   In `draft-02`, trial 2, the model made up an address for Tom that could
   belong to someone. I replaced it with `tom@removed.example`, and the grades
   didn't change. Nothing else in the files was edited.
+  It ran with full access and no check-ins. No person has reviewed the
+  transcripts yet.

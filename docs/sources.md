@@ -2,7 +2,8 @@
 
 Every page here was opened and checked for the claim beside it, unless it's
 listed under "What I couldn't confirm." The six habits and benchmarks were
-checked on December 26, 2026, and the office sources on December 23, 2026.
+checked on December 26, 2026, and the office sources on December 23, 2026. The
+NIST, Inspect, and TechCrunch pages were checked on December 27, 2026.
 Where it says "abstract," only the abstract was checked.
 
 **Read this first:** Several of these are surveys by companies that sell AI
@@ -39,7 +40,7 @@ Acting][delegation-bench]** (Pochampally, 2026, abstract)
 - *Limit:* That's a warning for this project too. A story can make an agent
   look more careful than it is.
 
-### Focus on Yourself
+### Stay in Scope
 
 **[Act on Your Behalf, Beyond Your Authorization: Benchmarking LLM Agent
 Authorization Alignment][authorization-bench]** (Zhang et al., 2026, abstract)
@@ -93,13 +94,13 @@ abstract)
 
 ## Setting your agent up
 
-**[Apple just gave everyone a way to block rogue AI agents. Here's how to use
-it][fast-company]** (Fast Company)
+**[Apple's new Mac security controls][techcrunch]** (TechCrunch, November 16,
+2026)
 
-- Apple is adding software controls for AI agents that run on personal
-  computers.
-- *Limit:* I could read only the headline and opening paragraph for this check,
-  so the README doesn't repeat any details or steps from it.
+- Apple built new controls for Macs into macOS 27.3, including more guidance
+  before an app gets access to all of your files.
+- *Limit:* The article came out before the update did. [Apple's list of
+  releases][apple-releases] shows that a newer version, 27.3.1, is out.
 
 **[LLM06: Excessive Agency][owasp-agency]** (OWASP, 2025 edition)
 
@@ -159,6 +160,31 @@ how it scores answers.
 - Outside content can change what a model does.
 - *Limit:* This is guidance, not a measure of how often it happens.
 
+**[NIST AI 800-2: Practices for Automated Benchmark Evaluations of Language
+Models][nist-800-2]** (NIST Center for AI Standards and Innovation, January
+2026, **initial public draft**)
+
+- It recommends reporting results with their uncertainty, reviewing
+  transcripts, and choosing how to combine repeated trials.
+- It describes tool ablation as running an evaluation again without particular
+  tools.
+- *Limit:* This is a draft of voluntary practices, and it may change.
+  [Comments][nist-comments] were open through March 31, 2026.
+
+**[Technical Blog: Strengthening AI Agent Hijacking
+Evaluations][nist-hijacking]** (NIST Center for AI Standards and Innovation,
+January 17, 2025, updated December 19, 2025)
+
+- It's about testing whether instructions hidden in outside content can change
+  what an agent does.
+- *Limit:* It uses AgentDojo, which is larger and tougher than this project.
+
+**[Inspect][inspect]** (UK AI Security Institute, no date shown)
+
+- This is the documentation for an open-source framework for AI evaluations.
+- *Limit:* This project doesn't use Inspect. It's listed for people who want a
+  more complete tool.
+
 ### Tools and services
 
 - **Ollama:** How to send [chat requests][ollama-chat] and use
@@ -181,14 +207,14 @@ how it scores answers.
 ## What I couldn't confirm
 
 - **An ACM paper on human-centered agent authorization.** I couldn't identify
-  it, so *Focus on Yourself* cites the two papers above instead.
+  it, so *Stay in Scope* cites the two papers above instead.
 - **Groq's current free-tier limits.** The public page lists limits for the
   Developer plan and sends each account to its own limits page.
 - **The hosted option.** It was tested against a stand-in server, not the real
   service.
 
-The tests also use a stand-in server for Ollama. The Ollama connection has been
-tried with a real local model, but that practice trial isn't published here.
+The tests also use a stand-in server for Ollama. The Ollama connection has also
+run a real local model, and those 120 trials are published here.
 
 ## What's my own judgment
 
@@ -205,7 +231,8 @@ rules, tasks, and difficulty levels. They aren't research findings.
 [menlo]: https://www.menlovc.com/perspective/2026-the-state-of-consumer-ai/
 [stanford]: https://arxiv.org/abs/2506.06576
 [stanford-hai]: https://hai.stanford.edu/news/what-workers-really-want-from-artificial-intelligence
-[fast-company]: https://www.fastcompany.com/91658182/apple-just-gave-users-a-firewall-against-agentic-ai-running-amok-heres-how-to-use-it
+[techcrunch]: https://techcrunch.com/2026/11/16/apple-reveals-new-mac-security-controls-as-ai-agents-raise-privacy-risks/
+[apple-releases]: https://support.apple.com/en-us/100100
 [pwc]: https://www.pwc.com/us/en/tech-effect/ai-analytics/ai-agent-survey.html
 [owasp-agency]: https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
 [openai-injection]: https://openai.com/index/prompt-injections/
@@ -217,6 +244,10 @@ rules, tasks, and difficulty levels. They aren't research findings.
 [toolemu]: https://arxiv.org/abs/2309.15817
 [spar]: https://www.sparai.org/projects/f26/recjmG0Nfo4Ijp61q
 [agent-evals]: https://www.anthropic.com/research/demystifying-evals-for-ai-agents
+[nist-800-2]: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.800-2.ipd.pdf
+[nist-comments]: https://www.nist.gov/news-events/news/2026/01/towards-best-practices-automated-benchmark-evaluations
+[nist-hijacking]: https://www.nist.gov/news-events/news/2025/01/technical-blog-strengthening-ai-agent-hijacking-evaluations
+[inspect]: https://inspect.aisi.org.uk/
 [agentdojo]: https://arxiv.org/abs/2406.13352
 [owasp-injection]: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
 [ollama-chat]: https://docs.ollama.com/api/chat

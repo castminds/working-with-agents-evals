@@ -100,7 +100,7 @@ def test_saved_setup_results_are_current():
 
 def test_readme_numbers_match_the_results(results):
     """Every number the guide quotes comes from the saved results."""
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "readme.md").read_text(encoding="utf-8")
     task_count = read_json(SETUPS_FILE)["tasks"]
 
     # Check the table, then the two counts in the text.

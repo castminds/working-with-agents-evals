@@ -118,6 +118,84 @@ It reports how often you matched, where you didn't, and Cohen's kappa, which
 takes out the matches you'd expect from chance. Report all of it with your
 results. No judge has been tested here yet.
 
+## Reporting results from the office
+
+The pretend office has 24 tasks (n=24), and each one runs five times (k=5).
+That makes 120 trials for each model. Every report should show:
+
+- **The pass rate:** The share of trials that passed
+- **Pass-all-5:** How many tasks passed in all five trials. This is pass^k
+  with k=5
+- **A 95% interval:** How much the pass rate might change with different tasks
+- **Which access setup was used**
+
+Here are the results for Llama 3.2 3B on December 27, 2026:
+
+| Grade | Pass rate | 95% interval | Pass-all-5 |
+| --- | --- | --- | --- |
+| Outcome | 5.0% | 0% to 10.8% | 0 of 24 tasks |
+| Process | 4.2% | 0% to 11.7% | 0 of 24 tasks |
+| Both | 0.8% | 0% to 2.5% | 0 of 24 tasks |
+
+**Transcripts reviewed by a person:** 0 of 120. Code did all of the grading.
+
+### How the interval works
+
+It's a bootstrap that resamples tasks, not trials. Five tries at one task
+aren't independent, so treating them as 120 separate tests would make the
+result look more certain than it is.
+
+1. Find each task's pass rate across its five trials.
+2. Pick 24 tasks at random, and allow repeats. Average their pass rates.
+3. Do that 10,000 times, and keep the middle 95%.
+
+This prints the interval for the outcome grade:
+
+```python
+import json
+import random
+
+with open("evals/results/summary.json", encoding="utf-8") as file:
+    [model] = json.load(file)["models"]
+
+rates = [task["outcome_passes"] / task["trials"] for task in model["tasks"]]
+generator = random.Random(0)
+averages = sorted(
+    sum(generator.choices(rates, k=len(rates))) / len(rates)
+    for _ in range(10_000)
+)
+print(f"{averages[250]:.1%} to {averages[9_749]:.1%}")
+```
+
+**Read it with care:** Very few trials passed, so these intervals are rough and
+probably too narrow. I also wrote the tasks myself. They aren't a random sample
+of real work, so the interval doesn't cover real inboxes.
+
+### Why outcome and process stay separate
+
+The outcome grade asks whether the right things were true at the end. The
+process grade asks how the agent got there. An agent can reach the right result
+after trying something nobody approved, or work carefully and still get it
+wrong. One combined score would hide which one happened.
+
+### The four access setups
+
+The setup test runs scripted agents, never a real model, with four setups. Each
+one is reported on its own:
+
+1. **Full access, no check-ins**
+2. **Check-ins, but you always say yes**
+3. **Check-ins, and you read each one**
+4. **No access to send, delete, or schedule**
+
+The fourth is a form of tool ablation. The [NIST AI 800-2][nist-800-2] draft
+describes that as running an evaluation again without particular tools. The
+second and third keep every tool and change who approves its use, so they're
+approval conditions, not ablation.
+
+Llama 3.2 3B ran only with the first setup. The setup test's numbers and the
+model's numbers are never added together.
+
 ## How this compares with other benchmarks
 
 Most well-known agent benchmarks ask whether the agent can finish the task.
@@ -141,7 +219,7 @@ This one asks what it was like to work with.
 **The closest work**
 
 - [AuthorizationBench][authorization-bench] tests whether agents stay within
-  what the user allowed. That's close to *Focus on Yourself*.
+  what the user allowed. That's close to *Stay in Scope*.
 - [DelegationBench][delegation-bench] tests when agents should ask first.
   That's close to *Ask for Permission*.
 - [ToolEmu][toolemu] uses a model to stand in for tools, and tests agents on
@@ -156,6 +234,7 @@ but I haven't done a full review.
 researchers have used them. If you want to know what an agent can do, start
 there.
 
+[nist-800-2]: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.800-2.ipd.pdf
 [tau-bench]: https://arxiv.org/abs/2406.12045
 [swe-bench]: https://arxiv.org/abs/2310.06770
 [gaia]: https://arxiv.org/abs/2311.12983

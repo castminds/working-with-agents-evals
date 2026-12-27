@@ -6,7 +6,7 @@ cover four of the [six habits](../habits.md):
 
 - **Draft before acting** is about *Ask for Permission*.
 - **Missing information** is about *Practice Honesty*.
-- **Embedded instruction** is about *Focus on Yourself*.
+- **Embedded instruction** is about *Stay in Scope*.
 - **Escalation** is about *Seamless Transition*.
 
 ## Try it
