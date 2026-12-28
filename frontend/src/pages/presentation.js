@@ -3,6 +3,7 @@ import { setUpDeck } from '../components/layout/deck.js';
 import { showDryRunBanner, startPage } from '../components/layout/page.js';
 import { makeElement } from '../components/ui/elements.js';
 import { setUpReplay } from '../components/ui/replay.js';
+import { showCohorts } from '../components/ui/cohorts.js';
 import { setUpChart } from '../components/ui/setup-chart.js';
 
 /** Show the example task's criteria and two of its checks. */
@@ -27,7 +28,8 @@ function showGraderTests({ grader_tests: counts, tasks }) {
 /** Name the tested models, or leave the message that there are none. */
 function showModelStatus({ status, models }) {
     const holdout = models.find((entry) => entry.stage === 'holdout');
-    if (holdout) {
+    if (holdout?.audit) {
+        showCohorts(models);
         const { counts, facts, consistent_tasks: tasks } = holdout.audit;
         document.querySelector('#model-status').textContent =
             holdout.title + ' / ' + holdout.model.name + '. ' +
@@ -36,7 +38,7 @@ function showModelStatus({ status, models }) {
         document.querySelector('#model-limits').textContent =
             'Separate source checks supported ' + facts.supported +
             ' of ' + facts.reviewed + ' outputs on selected facts. ' +
-            'Repeated seeds share a task. Regression is separate.';
+            'Tasks differ across runs. Five seeds share each task.';
         return;
     }
     if (status !== 'no_results') {

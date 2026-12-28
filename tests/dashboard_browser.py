@@ -4,7 +4,7 @@ from pathlib import Path
 
 from browser_support import open_browser, serve
 from playwright.sync_api import expect
-from presentation_browser import read_site_headers
+from presentation_browser import check_cohorts, read_site_headers
 
 SITE = Path(__file__).resolve().parents[1] / "frontend"
 
@@ -19,6 +19,8 @@ def check_view(browser, url, width, models):
         page.locator("#cohort").select_option(str(index))
         expect(page.locator("#headline")).to_contain_text(entry["title"])
         audit = entry["audit"]
+        check_cohorts(page, models)
+        expect(page.locator("#scope")).to_contain_text(audit["run_id"])
         expect(page.locator("#metrics tbody tr")).to_have_count(7)
         expect(page.locator("#metrics .pass")).to_have_count(
             sum(audit["targets"].values())

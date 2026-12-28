@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Show verified counts and rates for each evaluation on the dashboard
+  and slides. Identify the selected run and revalidate data on page load.
+
 - Preserved the Ollama baseline, the original pilots and a resumed trial.
 - Added a structured office workflow, a held-out run and new transfer tasks.
 - Replayed saved responses offline and checked the complete trial grid.

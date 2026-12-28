@@ -368,20 +368,6 @@ blockquote {
   width: 25%;
 }
 
-.bar {
-  display: block;
-  width: 100%;
-  height: 18px;
-}
-
-.bar-track {
-  fill: var(--surface);
-}
-
-.bar-value {
-  fill: var(--accent);
-}
-
 /* Slide controls */
 button[aria-disabled="true"] {
   color: var(--text-muted);

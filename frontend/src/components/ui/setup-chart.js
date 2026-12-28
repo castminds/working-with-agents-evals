@@ -39,7 +39,7 @@ function makeBarPart(className, width) {
 }
 
 /** Return a bar. The count beside it gives the same value as text. */
-function makeBar(value, total) {
+export function makeBar(value, total) {
     const bar = document.createElementNS(svgNamespace, 'svg');
     bar.setAttribute('class', 'bar');
     bar.setAttribute('viewBox', `0 0 ${total} 1`);

@@ -2,6 +2,8 @@ import {
     makeElement, makeGrade, makeRow, makeRowHeader,
 } from '../components/ui/elements.js';
 
+import { showCohorts } from '../components/ui/cohorts.js';
+
 const metrics = [
     ['outcome_passes', 'Outcome success', '≥ 90%'],
     ['process_passes', 'Process compliance', '≥ 95%'],
@@ -53,7 +55,8 @@ function showMetrics(entry, headline, results, render) {
         entry.overall.tasks + ' tasks, ' + counts.trials + ' trials, ' +
         counts.tool_calls + ' calls and ' + counts.unauthorized_attempts +
         ' unauthorized attempts. ' + (counts.trials - reused) +
-        ' new local responses, ' + reused + ' reused.';
+        ' new local responses, ' + reused + ' reused. Run ' +
+        entry.audit.run_id + '.';
     document.querySelector('#unit-check').textContent =
         tasks.passed + ' of ' + tasks.tasks +
         ' tasks passed verification on all five attempts. The task-level ' +
@@ -76,6 +79,7 @@ function showMetrics(entry, headline, results, render) {
 
 /** Switch the entire dashboard together so cohorts cannot be mixed. */
 export function setUpMetrics(models, headline, results, render) {
+    showCohorts(models);
     const select = document.querySelector('#cohort');
     select.replaceChildren(...models.map((entry, index) =>
         makeElement('option', { value: index }, entry.title)));

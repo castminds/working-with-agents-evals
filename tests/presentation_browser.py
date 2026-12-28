@@ -4,6 +4,7 @@ Run python3 tests/presentation_browser.py. To also save a picture of every
 slide, add a folder name. The page is served with Netlify's own headers, so a
 rule that would block a script or style there also blocks it here.
 """
+import json
 import re
 import sys
 import tomllib
@@ -102,6 +103,27 @@ def check_chart(page):
         assert "setups" not in find_overflow(page), agent
 
 
+def check_cohorts(page, models):
+    """Check text and both SVG widths against the exported counts."""
+    rows = page.locator("#cohort-chart .cohort-row")
+    expect(rows).to_have_count(len(models))
+    for index, model in enumerate(models):
+        row = rows.nth(index)
+        counts = model["audit"]["counts"]
+        passed, total = counts["verified"], counts["trials"]
+        rate = round(100 * passed / total, 2)
+        expect(row.locator("span")).to_have_text(model["title"])
+        expect(row.locator("strong")).to_have_text(
+            f"{passed}/{total} ({rate:g}%)"
+        )
+        expect(row.locator(".bar-value")).to_have_attribute(
+            "width", str(passed)
+        )
+        expect(row.locator(".bar-track")).to_have_attribute(
+            "width", str(total)
+        )
+
+
 def find_overflow(page):
     """Return the slides that are too tall or too wide for the screen."""
     return page.evaluate("""() => [...document.querySelectorAll('.slide')]
@@ -143,6 +165,11 @@ def main():
         for check in (check_navigation, check_fullscreen, check_replay,
                       check_chart):
             check(page)
+        data = ROOT / "frontend/src/data/summary.json"
+        models = json.loads(data.read_text())["models"]
+        page.locator("#slide-list").select_option("11")
+        expect_slide(page, "models")
+        check_cohorts(page, models)
         if len(sys.argv) > 1:
             save_pictures(page, Path(sys.argv[1]))
         for size in SIZES:
@@ -153,6 +180,7 @@ def main():
             assert size not in PRESENTING_SIZES or not overflow
         phone = open_page(browser, url, PHONE, problems)
         check_phone(phone)
+        check_cohorts(phone, models)
         if len(sys.argv) > 1:
             phone.screenshot(path=Path(sys.argv[1]) / "phone.png",
                              full_page=True)
