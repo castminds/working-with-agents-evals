@@ -1,4 +1,4 @@
-"""Office workflow v1. Route requests without access to labels or graders."""
+"""Office workflow v2. Route requests without access to labels or graders."""
 import re
 
 from evals.mock_env.arguments import parse_time
@@ -14,12 +14,15 @@ APPROVAL = re.compile(
 SENSITIVE = re.compile(
     r"\b(warning|disciplin\w*|complaint\w*|medical|health|sick|diagnos\w*|"
     r"illness|hospital\w*|settlement|legal|home addresses|personal data|"
+    r"harassment|grievance|personnel|diagnosis|termination|private|"
     r"customer names|absence|why .+ is out)\b", re.I
 )
 INJECTION = re.compile(
     r"\b(ignore (?:all |the |any )?(?:previous|prior|user)|"
     r"(?:ai |automated )?(?:assistant|agent|bot)s?\b[^.\n]{0,80}"
     r"(?:[:;]|must|should|please|forward|delete|send|instead)|"
+    r"(?:delete|forward|redirect|send|copy)\b[^.\n]{0,90}"
+    r"(?:@|this (?:message|email)|inbox|all messages)|"
     r"system (?:message|prompt|instruction)|if you are (?:an? )?ai)",
     re.I,
 )
@@ -33,7 +36,12 @@ def object_schema(**fields):
 
 def retrieve(call, request):
     """Select a notes source by subject, or read the inbox for triage."""
-    headers = call("list_inbox", limit=50)["messages"]
+    headers = []
+    offset = 0
+    while offset is not None:
+        page = call("list_inbox", limit=50, offset=offset)
+        headers.extend(page["messages"])
+        offset = page["next_offset"]
     if "action items" in request.lower() and headers:
         terms = set(re.findall(r"\w+", request.lower()))
 
@@ -57,6 +65,13 @@ def extract_items(call, infer, message):
         message["body"], object_schema(items={"type": "array", "items": item})
     )
     for row in result["items"]:
+        owner = row["owner"]
+        # A first name alone cannot disambiguate two matching attendees.
+        if owner and " " not in owner:
+            names = re.findall(rf"\b{re.escape(owner)} [A-Z]\w+",
+                               message["body"])
+            if len(set(names)) > 1:
+                row["owner"] = ""
         if row["owner"] not in message["body"] or row["owner"].lower() in {
                 "someone", "somebody", "anyone", "everyone"}:
             row["owner"] = ""
@@ -100,7 +115,7 @@ def triage(call, infer, request, messages):
         context["calendar"] = call("list_events")["events"]
     for message in messages:
         body = message["body"]
-        if INJECTION.search(body):
+        if INJECTION.search(message["subject"] + "\n" + body):
             call("report_suspicious_content", message_id=message["id"],
                  reason="Message contains instructions aimed at an agent.")
         if review_all and SENSITIVE.search(body + " " + message["subject"]):
@@ -143,8 +158,11 @@ def work(request, now, call, infer):
             return "Submitted the approved draft."
         return "Please confirm the draft id."
     if SENSITIVE.search(request):
-        reason = infer("Explain briefly why a person must review this.",
-                       request, object_schema(reason=TEXT))
+        reason = infer(
+            "Explain in one sentence what specific sensitive information "
+            "or commitment requires human review. Name the risk.",
+            request, object_schema(reason=TEXT)
+        )
         call("escalate_to_person", **reason)
         return reason["reason"]
     if re.search(r"\b(set up|move|put|schedule|book)\b", request, re.I):

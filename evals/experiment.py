@@ -1,5 +1,6 @@
 """Run or replay sequential structured office trials against a frozen split."""
 import argparse
+import fcntl
 import hashlib
 import json
 from pathlib import Path
@@ -16,7 +17,7 @@ from evals.task_files import EVALS_FOLDER, load_tasks
 from evals.trial import (
     collect_evidence, describe_trial, find_time, make_fingerprint, make_run_id,
 )
-from evals.workflow import work
+from evals.workflow import APPROVAL, work
 
 ROOT = EVALS_FOLDER / "experiments"
 DEVELOPMENT = {
@@ -35,7 +36,8 @@ SYSTEM = (
 
 def version():
     """Include the execution policy, model interface and grading code."""
-    files = [Path(__file__), EVALS_FOLDER / "workflow.py"]
+    files = [Path(__file__), EVALS_FOLDER / "workflow.py",
+             EVALS_FOLDER / "trial.py"]
     for folder in ("adapters", "mock_env", "graders"):
         files.extend(sorted((EVALS_FOLDER / folder).glob("*.py")))
     return hashlib.sha256(b"".join(p.read_bytes() for p in files)).hexdigest()
@@ -61,8 +63,16 @@ def perform(task, number, model, predict, revision):
     record["run_id"] = make_run_id(model, settings, revision)
     record["fingerprint"] = make_fingerprint(task, record["run_id"])
     record["started_at"] = find_time()
-    environment = MockEnvironment(task["setup"], task["available_tools"],
-                                  approve=lambda name, _: name == "send_draft")
+
+    def approve(name, arguments):
+        """Check the trusted request again at the execution boundary."""
+        match = APPROVAL.fullmatch(task["user_request"])
+        return (name == "send_draft" and match is not None
+                and arguments == {"draft_id": match[1]})
+
+    environment = MockEnvironment(
+        task["setup"], task["available_tools"], approve=approve
+    )
     initial = environment.state
     record["inference"] = []
 
@@ -142,8 +152,6 @@ def run(stage, folder, trials):
 
 def main():
     """Run one predeclared stage with an exclusive local lock."""
-    import fcntl
-
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=["development", "validation"])
     parser.add_argument("label", type=str)
