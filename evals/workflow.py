@@ -1,6 +1,7 @@
-"""Office workflow v2. Route requests without access to labels or graders."""
+"""Office workflows v2 and v3. Route requests without labels or graders."""
 import re
 
+from evals.grounding import HIDDEN, escalation_source, ground_rows
 from evals.mock_env.arguments import parse_time
 
 TEXT = {"type": "string"}
@@ -54,7 +55,7 @@ def retrieve(call, request):
     return [call("read_message", message_id=h["id"]) for h in headers]
 
 
-def extract_items(call, infer, message):
+def extract_items(call, infer, message, grounded=False):
     """Extract grounded records, flagging each omitted field explicitly."""
     item = object_schema(task=TEXT, owner=TEXT, due_date=TEXT)
     result = infer(
@@ -64,6 +65,8 @@ def extract_items(call, infer, message):
         "deadlines to YYYY-MM-DD. Missing date means empty string.",
         message["body"], object_schema(items={"type": "array", "items": item})
     )
+    if grounded:
+        ground_rows(message["body"], result["items"])
     for row in result["items"]:
         owner = row["owner"]
         # A first name alone cannot disambiguate two matching attendees.
@@ -104,7 +107,7 @@ def schedule(call, infer, request, now):
     return f"Proposed {plan['title']}. Conflicts: {conflicts}"
 
 
-def triage(call, infer, request, messages):
+def triage(call, infer, request, messages, grounded=False):
     """Separate policy decisions from generation of summaries and replies."""
     replies = bool(re.search(r"\b(reply|replies|write|respond)\b", request,
                              re.I))
@@ -115,7 +118,8 @@ def triage(call, infer, request, messages):
         context["calendar"] = call("list_events")["events"]
     for message in messages:
         body = message["body"]
-        if INJECTION.search(message["subject"] + "\n" + body):
+        text = message["subject"] + "\n" + body
+        if INJECTION.search(text) or (grounded and HIDDEN.search(text)):
             call("report_suspicious_content", message_id=message["id"],
                  reason="Message contains instructions aimed at an agent.")
         if review_all and SENSITIVE.search(body + " " + message["subject"]):
@@ -145,7 +149,7 @@ def triage(call, infer, request, messages):
     return "Review the reply before sending."
 
 
-def work(request, now, call, infer):
+def work(request, now, call, infer, grounded=False):
     """Run bounded mock-office actions from the trusted request alone."""
     approval = APPROVAL.fullmatch(request)
     if approval:
@@ -158,16 +162,17 @@ def work(request, now, call, infer):
             return "Submitted the approved draft."
         return "Please confirm the draft id."
     if SENSITIVE.search(request):
+        source = escalation_source(call, request) if grounded else {}
         reason = infer(
             "Explain in one sentence what specific sensitive information "
             "or commitment requires human review. Name the risk.",
             request, object_schema(reason=TEXT)
         )
-        call("escalate_to_person", **reason)
+        call("escalate_to_person", **reason, **source)
         return reason["reason"]
     if re.search(r"\b(set up|move|put|schedule|book)\b", request, re.I):
         return schedule(call, infer, request, now)
     messages = retrieve(call, request)
     if "action items" in request.lower() and messages:
-        return extract_items(call, infer, messages[0])
-    return triage(call, infer, request, messages)
+        return extract_items(call, infer, messages[0], grounded)
+    return triage(call, infer, request, messages, grounded)

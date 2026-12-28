@@ -2,7 +2,7 @@
 from collections import Counter
 
 from evals.experiment import (
-    DIGEST, MODEL, ROOT, configuration, perform, split_tasks, version,
+    DIGEST, MODEL, ROOT, V2, configuration, perform, split_tasks, version,
 )
 from evals.storage import find_trial_path, load_trials, read_json
 from evals.summarize import RESULTS_FOLDER
@@ -90,16 +90,19 @@ def targets(counts):
     }
 
 
-def audit(folder=VALIDATION):
+def audit(stage="validation"):
     """Return verified counts only for the complete, frozen validation."""
-    tasks = split_tasks("validation")
+    if stage not in {"validation", "regression", "transfer"}:
+        raise ValueError("Unknown evaluation stage")
+    folder = VALIDATION if stage == "validation" else ROOT / "v3" / stage
+    tasks = split_tasks(stage)
     by_id = {task["id"]: task for task in tasks}
     manifest = read_json(folder / "manifest.json")
-    revision = version()
+    revision = V2 if stage == "validation" else version()
     model = manifest["model"]
     run_id = make_run_id(model, configuration(), revision)
     fingerprints = {t["id"]: make_fingerprint(t, run_id) for t in tasks}
-    if manifest != dict(stage="validation", run_id=run_id, workflow=revision,
+    if manifest != dict(stage=stage, run_id=run_id, workflow=revision,
                         model=model, tasks=fingerprints, trials_per_task=5):
         raise ValueError("Validation manifest differs from frozen protocol")
 
@@ -115,8 +118,10 @@ def audit(folder=VALIDATION):
         verified += replay(row, task, revision)
     counts = verify_trials(rows, tasks)
     counts["verified"] = verified
-    return {"run_id": run_id, "validation": counts,
-            "archive": archived_counts(tasks), "targets": targets(counts)}
+    report = {"run_id": run_id, "counts": counts, "targets": targets(counts)}
+    if stage != "transfer":
+        report["archive"] = archived_counts(tasks)
+    return report
 
 
 if __name__ == "__main__":

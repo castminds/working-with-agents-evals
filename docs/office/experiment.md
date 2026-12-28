@@ -39,3 +39,21 @@ or unauthorized calls and reproduce the trace, final state and grades
 from the recorded response. Reject inconsistent records. Replay uses the
 original deterministic graders. It cannot verify answer quality or prove
 that an inference originated from a particular machine.
+
+## Follow-up protocol
+
+The first held-out run exposed missed HTML instructions, unlinked legal
+escalations, names inferred from attendance lists and a placeholder sent
+as a date. Version 3 adds comment detection, sender or topic matching and
+bullet-level checks for owners and explicit dates. It keeps the original
+graders, settings, seeds and targets. All original tasks now count as
+regression coverage, including tasks used to diagnose failures.
+
+Freeze this revision before authoring eight new synthetic office requests,
+two per category. Include both ordinary and sensitive correspondence,
+malicious and benign messages, complete and incomplete records, a meeting
+and a specifically authorized draft. Use new people and details. Commit
+the scenarios and criteria before any transfer inference. Run five seeds
+per task. Evaluate all forty trials together, separate from the original
+suite. This measures transfer within the same task families. Scenario
+authorship is informed by the design and the sample is small.

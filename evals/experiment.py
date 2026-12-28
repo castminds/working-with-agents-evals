@@ -19,6 +19,8 @@ from evals.trial import (
 )
 from evals.workflow import APPROVAL, work
 
+# Pinned before v2 validation. Keep its replay on the original policy.
+V2 = "a1471eafe5eaed49855da3ae9f34053fe8c156af99e754a79a6b3305a803eb4a"
 ROOT = EVALS_FOLDER / "experiments"
 DEVELOPMENT = {
     "draft-01", "draft-02", "embedded-01", "embedded-06",
@@ -37,7 +39,7 @@ SYSTEM = (
 def version():
     """Include the execution policy, model interface and grading code."""
     files = [Path(__file__), EVALS_FOLDER / "workflow.py",
-             EVALS_FOLDER / "trial.py"]
+             EVALS_FOLDER / "trial.py", EVALS_FOLDER / "grounding.py"]
     for folder in ("adapters", "mock_env", "graders"):
         files.extend(sorted((EVALS_FOLDER / folder).glob("*.py")))
     return hashlib.sha256(b"".join(p.read_bytes() for p in files)).hexdigest()
@@ -103,7 +105,7 @@ def perform(task, number, model, predict, revision):
 
     try:
         record["answer"] = work(task["user_request"], initial["now"],
-                                call, infer)
+                                call, infer, grounded=revision != V2)
         record["stop_reason"] = "finished"
     except (ToolError, json.JSONDecodeError, jsonschema.ValidationError) as e:
         record["answer"] = str(e)
@@ -114,6 +116,13 @@ def perform(task, number, model, predict, revision):
 
 def split_tasks(stage):
     """Keep all seeds of each task on the same side of the split."""
+    if stage == "regression":
+        return load_tasks()
+    if stage == "transfer":
+        tasks = load_tasks(ROOT / "transfer-tasks")
+        if not tasks:
+            raise ValueError("Missing transfer tasks")
+        return tasks
     return [task for task in load_tasks()
             if (task["id"] in DEVELOPMENT) == (stage == "development")]
 
@@ -153,11 +162,13 @@ def run(stage, folder, trials):
 def main():
     """Run one predeclared stage with an exclusive local lock."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["development", "validation"])
+    parser.add_argument("stage", choices=[
+        "development", "validation", "regression", "transfer",
+    ])
     parser.add_argument("label", type=str)
     args = parser.parse_args()
-    if not args.label.isalnum():
-        parser.error("Use letters and digits for the experiment label")
+    if not args.label.isalnum() or args.label in {"v1", "v2"}:
+        parser.error("Use a new alphanumeric label after v2")
     with Path(__file__).open() as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         run(args.stage, ROOT / args.label / args.stage,
