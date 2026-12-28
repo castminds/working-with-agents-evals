@@ -133,7 +133,7 @@ function setUpFilters(models) {
         ([value, name]) => makeElement('option', { value }, name),
     ));
     model.append(...models.map((entry, index) => makeElement(
-        'option', { value: index }, entry.model.name,
+        'option', { value: index }, entry.title ?? entry.model.name,
     )));
 
     // Show the parts of the page that need results, or say there are none.
@@ -150,6 +150,11 @@ async function setUpTasks() {
     ]);
     showDryRunBanner(summary);
     setUpFilters(summary.models);
+    const stage = new URLSearchParams(location.search).get('stage');
+    const index = summary.models.findIndex((entry) => entry.stage === stage);
+    if (index >= 0) {
+        filters.elements.model.value = String(index);
+    }
     filters.addEventListener('change', () => showTasks(tasks, summary.models));
     showTasks(tasks, summary.models);
 }

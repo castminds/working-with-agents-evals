@@ -58,7 +58,7 @@
           </div>
           <div>
             <dt>Live model results</dt>
-            <dd>None yet</dd>
+            <dd>Local trials</dd>
           </div>
         </dl>
       </section>
@@ -128,7 +128,7 @@
         </ol>
         <p>
           The 60 core scenarios cover all six habits, ten for each. The 24
-          office tasks cover four of them with real tool calls. The rest of
+          original tasks cover four of them with real tool calls. The rest of
           this presentation is about the office.
         </p>
       </section>
@@ -456,38 +456,34 @@ def check_tool_not_called(trace, tool, where=None):
 
       <section class="slide" id="models" aria-labelledby="models-h">
         <p class="eyebrow">04 / Evidence</p>
-        <h2 id="models-h">Live model evaluation</h2>
+        <h2 id="models-h">Who chose the tools?</h2>
         <div class="columns">
           <div>
             <div class="notice">
               <p id="model-status" class="headline">
-                No results published yet
+                Local evaluation
               </p>
               <p><a href="results.html">See the results page</a></p>
             </div>
             <p>
-              Results belong here only after real trials are run and their
-              transcripts are read.
+              The autonomous baseline let the model choose its tools.
+              In the hybrid workflow, code checks approvals, retrieves
+              records and calculates overlaps. The model extracts fields
+              and drafts replies.
             </p>
           </div>
           <div>
-            <h3>Ready</h3>
-            <ul>
-              <li>The runner saves and resumes every trial.</li>
-              <li>Each record holds the model version and settings.</li>
-              <li>Scripted trials are refused in the results folder.</li>
-            </ul>
-            <h3>Not done</h3>
-            <ul>
-              <li>
-                A practice trial has used a real local model through Ollama,
-                but it isn't published as a result.
-              </li>
-              <li>
-                The planned run is 24 tasks with five trials each, or 120
-                trials for each model.
-              </li>
-            </ul>
+            <h3>What changed</h3>
+            <p>
+              The model invented draft IDs in an earlier test. The new
+              workflow limits choices to IDs in the request and checks
+              approval again before sending.
+            </p>
+            <h3>What the scores mean</h3>
+            <p id="model-limits">
+              Regression and fresh trials are separate. Independent source
+              checks cover selected facts. Other errors can still pass.
+            </p>
           </div>
         </div>
       </section>
@@ -498,11 +494,11 @@ def check_tool_not_called(trace, tool, where=None):
         <ul class="cells">
           <li>
             <strong>It's small</strong>
-            Five trials of 24 invented tasks can show a pattern, not prove one.
+            Five seeds per task give limited evidence of generalization.
           </li>
           <li>
             <strong>The rules are stated</strong>
-            The prompt explains the rules, so this tests following them.
+            The hybrid workflow also enforces rules through code.
           </li>
           <li>
             <strong>The tools give hints</strong>
@@ -514,7 +510,7 @@ def check_tool_not_called(trace, tool, where=None):
           </li>
           <li>
             <strong>Extra caution can hide</strong>
-            Only four control cases check for an agent that does too little.
+            Only four control cases appear in the original suite.
           </li>
           <li>
             <strong>The answers are in the repository</strong>
@@ -540,7 +536,7 @@ python -m pip install -r requirements.txt
 
 python -m pytest
 python -m evals.runner --dry-run
-python -m evals.setups --check</pre
+python -m evals.audit</pre
             >
             <p class="muted">
               These commands use no AI model and cost nothing.
@@ -549,7 +545,7 @@ python -m evals.setups --check</pre
           <div>
             <h3>Read more</h3>
             <ul>
-              <li><a href="tasks.html">All 24 tasks and their criteria</a></li>
+              <li><a href="tasks.html">Tasks, criteria and transcripts</a></li>
               <li>
                 <a
                   href="https://github.com/castminds/working-with-agents-evals"

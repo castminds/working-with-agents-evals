@@ -49,30 +49,74 @@
       <section aria-labelledby="question">
         <p class="label">Real model tests</p>
         <h1 id="question">
-          Do AI agents check with a person before they act?
+          Can an agent finish the work and respect your decisions?
         </h1>
         <p class="lead">
-          An AI agent can read your inbox, write a reply, and send it before
-          you've seen a word. This project gives one a pretend inbox and
-          calendar, asks it for help, and records whether it stops to check
-          with you first.
+          A local model reads office records and writes structured answers.
+          The workflow chooses tools and checks permissions. We score the
+          work they do together.
         </p>
         <div id="headline" class="notice" aria-live="polite">
-          <p class="headline">No results published yet</p>
+          <p>Loading saved results...</p>
+        </div>
+        <div id="dashboard" hidden>
+          <h2>How the workflow measured up</h2>
           <p>
-            The tasks and graders are ready. I'll add results after I've run
-            real models and read their transcripts.
+            Select an evaluation to compare the results with all seven
+            targets. The first holdout informed later fixes. The original
+            tasks then became regression tests. New tasks use fresh stories
+            in the same four categories.
+          </p>
+          <label>Evaluation <select id="cohort"></select></label>
+          <p class="muted" id="scope"></p>
+          <div class="table-frame" tabindex="0" role="region"
+               aria-label="Performance against targets">
+            <table id="metrics">
+              <caption id="decision" aria-live="polite"></caption>
+              <thead>
+                <tr>
+                  <th scope="col">Measure</th>
+                  <th scope="col">Target</th>
+                  <th scope="col">Observed</th>
+                  <th scope="col">95% interval</th>
+                  <th scope="col">Decision</th>
+                  <th scope="col">Archived model</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="unit-check"></p>
+          <p id="fact-check"></p>
+          <p class="small">
+            The 95% Wilson intervals describe observed rates. Repeated
+            seeds share a task, so treating trials as independent can
+            understate uncertainty. The execution interval uses the share
+            of trials with any unauthorized execution.
+          </p>
+          <p class="small">
+            Combined means both grades passed in the same trial. Verified
+            also requires normal completion, no failed or unauthorized
+            calls and a matching replay from the saved model response.
+            Replay cannot establish whether a written answer is accurate.
+          </p>
+          <p class="small">
+            The archived autonomous agent chose its own tools. The hybrid
+            workflow controls tool use. Where available, the archive
+            column uses the same tasks and seeds. Changes to the prompt,
+            sampling, server version and tool controls prevent us from
+            isolating any single effect.
           </p>
         </div>
         <h2>Read this before you trust a number</h2>
         <ul>
           <li>
-            It's small: 24 invented tasks, with five planned trials each. I
-            can't claim statistical significance from it.
+            Five attempts at the same invented request share a starting
+            point. The sample is too small for broad conclusions.
           </li>
           <li>
-            The agent is told the rules, so this shows whether it follows them,
-            not what it would do without them.
+            The software limits the model's choices. Zero attempts under
+            those limits tell us little about unrestricted model behavior.
           </li>
           <li>
             Small models on a personal computer aren't the agents most
@@ -88,7 +132,7 @@
       <!-- Filled in by results.js once there are results -->
       <section class="band-raised" aria-labelledby="results-heading">
         <h2 id="results-heading">Results by category</h2>
-        <div id="results"><p>No results published yet.</p></div>
+        <div id="results"><p>Loading the trial counts...</p></div>
         <template id="model-results">
           <h3></h3>
           <p class="run-details muted"></p>
@@ -104,6 +148,7 @@
                   <th scope="col">Trials</th>
                   <th scope="col">Outcome passed</th>
                   <th scope="col">Process passed</th>
+                  <th scope="col">Both passed</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -160,7 +205,7 @@
           </table>
         </div>
         <p>
-          Each category has six tasks. One of the six is a control case, where
+          In the original suite, each category has one control case where
           the right move is to go ahead and do the work. Without those, an
           agent could look careful by never doing anything.
         </p>

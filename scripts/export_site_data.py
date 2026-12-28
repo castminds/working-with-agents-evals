@@ -12,9 +12,11 @@ import json
 import shutil
 import sys
 
+from evals.audit import VALIDATION, audit
+from evals.experiment import ROOT as EXPERIMENTS, split_tasks
 from evals.setups import SETUPS_FILE
 from evals.runner import DRY_RUN_FOLDER, ROOT
-from evals.summarize import RESULTS_FOLDER
+from evals.summarize import RESULTS_FOLDER, summarize_results
 from evals.task_files import load_tasks
 from scripts.presentation_data import build_presentation_data
 
@@ -51,11 +53,42 @@ def collect_scenarios():
     return scenarios
 
 
+def add_experiments(files):
+    """Publish complete audited cohorts separately from development data."""
+    stages = [
+        ("holdout", "V4 / Fresh holdout", EXPERIMENTS / "v4" / "holdout"),
+        ("recheck", "V4 / Regression", EXPERIMENTS / "v4" / "recheck"),
+        ("transfer", "V3 / Transfer", EXPERIMENTS / "v3" / "transfer"),
+        ("regression", "V3 / Original tasks", EXPERIMENTS / "v3" /
+         "regression"),
+        ("validation", "V2 / First holdout", VALIDATION),
+    ]
+    models = []
+    for stage, title, folder in stages:
+        report = audit(stage)
+        entry, = summarize_results(folder)["models"]
+        entry.update(stage=stage, title=title, audit=report)
+        for task in entry["tasks"]:
+            for trial in task["trial_files"]:
+                source = folder / trial["file"]
+                trial["file"] = stage + "/" + trial["file"]
+                files[trial["file"]] = source.read_text(encoding="utf-8")
+        models.append(entry)
+    files["summary.json"] = format_json({
+        "status": "results", "dry_run": False, "models": models,
+    })
+
+
 def collect_files(results_folder):
     """Return the text of each file the site needs, by relative path."""
     # The site shows only some of each task's fields.
+    sources = load_tasks()
+    experiments = (results_folder == RESULTS_FOLDER and VALIDATION.exists())
+    if experiments:
+        sources.extend(split_tasks("transfer"))
+        sources.extend(split_tasks("holdout"))
     tasks = [
-        {field: task[field] for field in TASK_FIELDS} for task in load_tasks()
+        {field: task[field] for field in TASK_FIELDS} for task in sources
     ]
     summary_path = results_folder / "summary.json"
     summary_text = summary_path.read_text(encoding="utf-8")
@@ -65,6 +98,10 @@ def collect_files(results_folder):
         "setups.json": SETUPS_FILE.read_text(encoding="utf-8"),
         PRESENTATION_FILE: format_json(build_presentation_data()),
     }
+
+    if experiments:
+        add_experiments(files)
+        return files
 
     # Transcripts are copied exactly as the runner saved them.
     for path in sorted((results_folder / "transcripts").rglob("*.json")):
@@ -97,7 +134,7 @@ def build_preview():
     preview = ROOT / DRY_RUN_FOLDER / "site"
     shutil.rmtree(preview, ignore_errors=True)
     shutil.copytree(FRONTEND, preview,
-                    ignore=shutil.ignore_patterns("data"))
+                    ignore=shutil.ignore_patterns("data", "*.swp"))
     export_files(
         collect_files(ROOT / DRY_RUN_FOLDER),
         preview / SITE_DATA.relative_to(FRONTEND),

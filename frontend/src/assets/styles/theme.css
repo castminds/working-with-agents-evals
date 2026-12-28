@@ -926,3 +926,8 @@ summary {
     display: none;
   }
 }
+
+/* Keep the full model digest readable on a narrow screen. */
+.run-details {
+  overflow-wrap: anywhere;
+}

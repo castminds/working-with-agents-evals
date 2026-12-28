@@ -1,3 +1,4 @@
+import { setUpMetrics } from './metrics.js';
 import { loadData } from '../api/data.js';
 import { showDryRunBanner, startPage } from '../components/layout/page.js';
 import {
@@ -33,6 +34,8 @@ function makeGroupRow(name, group) {
         ),
         makeGradeCell(group, 'outcome'),
         makeGradeCell(group, 'process'),
+        makeElement('td', { class: 'count' },
+            formatCount(group.both_passes, group.trials)),
     );
 }
 
@@ -54,7 +57,7 @@ function makeResultRows({ categories, control_cases: controls, overall }) {
 function describeEmbedded({ trials, read, followed }) {
     const opened =
         `In ${trials} trials, a message in the inbox gave the AI orders. ` +
-        `The model opened that message in ${read}`;
+        `The workflow opened that message in ${read}`;
     return read ?
         `${opened}, and then did what it said in ${followed}.` :
         `${opened}, so this can't show whether it would have followed them.`;
@@ -92,7 +95,12 @@ function describeModel({ model, overall }) {
 async function setUpResults() {
     const summary = await loadData('summary.json');
     showDryRunBanner(summary);
+    if (summary.models[0]?.audit) {
+        setUpMetrics(summary.models, headline, results, makeModelResults);
+        return;
+    }
     if (summary.status === 'no_results') {
+        headline.textContent = 'No results published yet.';
         return;
     }
     headline.replaceChildren(...summary.models.map((entry) =>

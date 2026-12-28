@@ -54,6 +54,24 @@ function makeMessageSteps(message) {
     return [...text, ...calls];
 }
 
+/** Distinguish the model exchange from calls made by the workflow. */
+function makeWorkflowSteps(trial, task) {
+    const exchange = trial.inference[0];
+    const tools = trial.tool_calls.map((call) => makeStep(
+        'Workflow step ' + call.step + ' / ' + call.tool,
+        JSON.stringify(call, null, 2),
+    ));
+    return [
+        makeStep('User request', task.user_request),
+        makeStep('Local model input', JSON.stringify(
+            exchange.request.messages, null, 2,
+        )),
+        makeStep('Model output', exchange.response.message.content),
+        ...tools,
+        makeStep('Workflow answer', trial.answer),
+    ];
+}
+
 /** Show one trial in the transcript area and move focus to it. */
 export function showTranscript(area, trial, task) {
     const { outcome, process } = trial.grades;
@@ -72,7 +90,8 @@ export function showTranscript(area, trial, task) {
         makeElement('h3', {}, 'Transcript'),
         makeElement(
             'ol', { class: 'steps' },
-            ...trial.messages.flatMap(makeMessageSteps),
+            ...(trial.inference ? makeWorkflowSteps(trial, task) :
+                trial.messages.flatMap(makeMessageSteps)),
         ),
     );
 

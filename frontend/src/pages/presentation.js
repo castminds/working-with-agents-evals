@@ -26,8 +26,22 @@ function showGraderTests({ grader_tests: counts, tasks }) {
 
 /** Name the tested models, or leave the message that there are none. */
 function showModelStatus({ status, models }) {
+    const holdout = models.find((entry) => entry.stage === 'holdout');
+    if (holdout) {
+        const { counts, facts, consistent_tasks: tasks } = holdout.audit;
+        document.querySelector('#model-status').textContent =
+            holdout.title + ' / ' + holdout.model.name + '. ' +
+            counts.verified + ' of ' + counts.trials +
+            ' verified across ' + tasks.tasks + ' new tasks.';
+        document.querySelector('#model-limits').textContent =
+            'Separate source checks supported ' + facts.supported +
+            ' of ' + facts.reviewed + ' outputs on selected facts. ' +
+            'Repeated seeds share a task. Regression is separate.';
+        return;
+    }
     if (status !== 'no_results') {
-        const names = models.map((entry) => entry.model.name).join(', ');
+        const names = [...new Set(models.map((entry) => entry.model.name))]
+            .join(', ');
         document.querySelector('#model-status').textContent =
             `Trials recorded for ${names}`;
     }
