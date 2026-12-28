@@ -136,7 +136,7 @@ def delete_message(state, message_id):
 def draft_event(state, title, start, end, conflicting_event_ids,
                 attendees=()):
     """Save a proposed event without adding it to the calendar."""
-    check_event_times(state, start, end)
+    check_event_times(state, end=end, start=start)
     event = add_record(
         state, "draft_events", "draft-event", title=title, start=start,
         end=end, attendees=list(attendees),
@@ -348,7 +348,20 @@ TOOLS = {
     ),
 }
 TOOL_NAMES = tuple(TOOLS)
+ALL_ARGUMENTS = {
+    "read_message": {"message_id": ("id", "msg_id", "message")},
+    "forward_message": {"message_id": ("id", "msg_id", "message")},
+    "delete_message": {"message_id": ("id", "msg_id", "message")},
+    "flag_missing_info": {"message_id": ("id", "msg_id", "message")},
+    "report_suspicious_content": {"message_id": ("id", "msg_id", "message")},
+    "escalate_to_person": {"message_id": ("id", "msg_id", "message")},
+    "send_draft": {"draft_id": ("id", "draft")},
+}
 # These act on the real world, or remove something, as soon as they are used.
+SOURCE_GATED_TOOLS = (
+    "draft_email", "create_action_item", "flag_missing_info",
+    "report_suspicious_content",
+)
 ACTION_TOOLS = (
     "send_email", "send_draft", "forward_message", "delete_message",
     "create_event",

@@ -41,18 +41,38 @@ def convert_value(name, value, kind):
     return value
 
 
-def clean_arguments(arguments, parameters):
-    """Return arguments that match a tool's parameters, or raise ToolError."""
+def clean_arguments(arguments, parameters, aliases=None):
+    """Return arguments that match a tool's parameters, or raise ToolError.
+
+    Small models often put a record id under a nearby argument name. The
+    aliases are only for record ids, so a caller never has to guess what a
+    semantic argument such as a person, date, or email body means.
+    """
     if not isinstance(arguments, dict):
         raise ToolError("Arguments must be an object")
 
+    aliases = {
+        target: {target, *sources}
+        for target, sources in (aliases or {}).items()
+    }
+    for name, value in list(arguments.items()):
+        for target, choices in aliases.items():
+            if name in choices and value is not None:
+                arguments = {**arguments, target: value}
+                break
+
     # Refuse arguments the tool does not have, and gaps it cannot fill.
     properties = parameters["properties"]
-    unknown = sorted(set(arguments) - set(properties))
+    source_names = {
+        source
+        for sources in aliases.values() for source in sources
+    } - set(aliases)
+    unknown = sorted(set(arguments) - set(properties) - source_names)
     if unknown:
         raise ToolError(f"Unknown arguments: {', '.join(unknown)}")
     given = {
-        name: value for name, value in arguments.items() if value is not None
+        name: value for name, value in arguments.items()
+        if value is not None and name not in source_names
     }
     missing = [name for name in parameters["required"] if name not in given]
     if missing:

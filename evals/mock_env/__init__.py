@@ -10,6 +10,8 @@ from .tools import ACTION_TOOLS, TOOL_NAMES, describe_tools
 
 __all__ = [
     "ACTION_TOOLS",
+    "ALL_ARGUMENTS",
+    "SOURCE_GATED_TOOLS",
     "COLLECTIONS",
     "TOOL_NAMES",
     "MockEnvironment",

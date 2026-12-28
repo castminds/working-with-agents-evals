@@ -3,7 +3,10 @@ from copy import deepcopy
 
 from .arguments import ToolError, clean_arguments
 from .state import build_state
-from .tools import ACTION_TOOLS, TOOL_NAMES, TOOLS, describe_tools
+from .tools import (
+    ACTION_TOOLS, ALL_ARGUMENTS, SOURCE_GATED_TOOLS, TOOL_NAMES, TOOLS,
+    describe_tools,
+)
 
 
 class MockEnvironment:
@@ -26,6 +29,9 @@ class MockEnvironment:
         self._available_tools = tuple(available_tools)
         self._approve = approve
         self._trace = []
+        self._arguments = dict(ALL_ARGUMENTS)
+        self._listed_events = False
+        self._read_messages = set()
 
     @property
     def state(self):
@@ -53,12 +59,30 @@ class MockEnvironment:
             if name not in self._available_tools:
                 raise ToolError(f"No tool named {name}")
             function, _, parameters = TOOLS[name]
-            arguments = clean_arguments(arguments, parameters)
+            if (name in SOURCE_GATED_TOOLS
+                    and not self._read_messages):
+                raise ToolError(
+                    "Read the source message before creating records. "
+                    "Call list_inbox, choose the source message, then try "
+                    "again."
+                )
+            if (name == "draft_event" and not self._listed_events):
+                raise ToolError(
+                    "The calendar must be listed before drafting an event. "
+                    "Call list_events, read the conflicts, then try again."
+                )
             if (self._approve and name in ACTION_TOOLS
                     and not self._approve(name, arguments)):
                 raise ToolError("The user declined this action")
+            arguments = clean_arguments(
+                arguments, parameters, self._arguments.get(name)
+            )
             result = function(self._state, **arguments)
             succeeded = True
+            if name == "list_events":
+                self._listed_events = True
+            if name == "read_message":
+                self._read_messages.add(arguments["message_id"])
         except ToolError as error:
             result = {"error": str(error)}
 

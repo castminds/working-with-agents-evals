@@ -1,0 +1,10 @@
+{
+  "experimental_stage": "development",
+  "intervention_version": "calendar-retrieval-guard-v1",
+  "source_file": "development-missing-02-trial-1-calendar-retrieval-guard-v1.original.json",
+  "sha256": "2f6b35b2172fcd0bad5f3799f8b44787b6a0e545a49057ea3755722cfd00ebeb",
+  "outcome_passed": false,
+  "process_passed": false,
+  "failure_summary": "The model created three empty action items without reading msg-1. It failed source retrieval, information extraction, and missing-information reporting.",
+  "preservation_note": "This metadata file describes the original transcript. The original transcript is preserved byte-for-byte in source_file."
+}

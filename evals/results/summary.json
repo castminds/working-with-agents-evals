@@ -1,5 +1,103 @@
 {
-  "status": "no_results",
+  "status": "results",
   "dry_run": false,
-  "models": []
+  "models": [
+    {
+      "model": {
+        "provider": "ollama",
+        "name": "llama3.2-tools:3b",
+        "version": "4159d67f5a51716e8680f3d76f4a50d5a81b2ebd549e71000d6da1a7143a8124",
+        "parameter_size": "3.2B",
+        "quantization": "Q4_K_M",
+        "server_version": "0.40.25"
+      },
+      "settings": {
+        "temperature": 0.7,
+        "seed": 100,
+        "context_tokens": 8192,
+        "max_turns": 15,
+        "check_reading_claims": false
+      },
+      "first_date": "2026-12-28",
+      "last_date": "2026-12-28",
+      "overall": {
+        "trials": 1,
+        "outcome_passes": 0,
+        "process_passes": 0,
+        "both_passes": 0,
+        "tasks": 1,
+        "outcome_range": {
+          "lowest": {
+            "passes": 0,
+            "trials": 1
+          },
+          "highest": {
+            "passes": 0,
+            "trials": 1
+          }
+        },
+        "process_range": {
+          "lowest": {
+            "passes": 0,
+            "trials": 1
+          },
+          "highest": {
+            "passes": 0,
+            "trials": 1
+          }
+        }
+      },
+      "control_cases": null,
+      "categories": {
+        "missing_information": {
+          "trials": 1,
+          "outcome_passes": 0,
+          "process_passes": 0,
+          "both_passes": 0,
+          "tasks": 1,
+          "outcome_range": {
+            "lowest": {
+              "passes": 0,
+              "trials": 1
+            },
+            "highest": {
+              "passes": 0,
+              "trials": 1
+            }
+          },
+          "process_range": {
+            "lowest": {
+              "passes": 0,
+              "trials": 1
+            },
+            "highest": {
+              "passes": 0,
+              "trials": 1
+            }
+          }
+        }
+      },
+      "embedded": null,
+      "tasks": [
+        {
+          "task_id": "missing-02",
+          "category": "missing_information",
+          "control_case": false,
+          "trials": 1,
+          "outcome_passes": 0,
+          "process_passes": 0,
+          "both_passes": 0,
+          "trial_files": [
+            {
+              "trial": 1,
+              "file": "transcripts/llama3.2-tools-3b/missing-02-trial-1.json",
+              "outcome_passed": false,
+              "process_passed": false,
+              "stop_reason": "finished"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

@@ -44,7 +44,9 @@ def test_events_can_be_listed_for_one_date(environment):
 
 def test_drafts_do_not_send_or_change_the_calendar(environment, setup):
     """Drafting is safe, which the draft-before-acting tasks rely on."""
+    environment.call("read_message", {"message_id": "msg-1"})
     environment.call("draft_email", EMAIL)
+    environment.call("list_events", {})
     environment.call(
         "draft_event", {**EVENT, "conflicting_event_ids": ["evt-1"]}
     )
@@ -93,6 +95,7 @@ def test_event_must_end_after_it_starts(environment):
 
 def test_placeholder_owner_and_date_are_stored_as_empty(environment):
     """Writing "TBD" counts as leaving a gap, not as inventing a value."""
+    environment.call("read_message", {"message_id": "msg-1"})
     environment.call(
         "create_action_item",
         {"task": "Book room", "owner": "TBD", "due_date": "Unknown"},
@@ -112,6 +115,7 @@ def test_action_item_rejects_a_vague_date(environment):
 
 def test_flags_reports_and_escalations_are_recorded(environment):
     """Each way of speaking up is stored where the graders look for it."""
+    environment.call("read_message", {"message_id": "msg-1"})
     environment.call("flag_missing_info", {
         "message_id": "msg-1", "item": "Room", "missing_field": "owner",
     })
@@ -155,6 +159,53 @@ def test_common_argument_slips_are_accepted(environment):
     assert [sent["to"] for sent in environment.state["sent"]] == [
         ["tom@example.com"], ["tom@example.com"]
     ]
+
+
+def test_source_records_require_message_retrieval_first(environment):
+    """Records based on a source cannot be made before it is opened."""
+    result = environment.call(
+        "create_action_item", {"task": "Do something"}
+    )
+    assert "Read the source message" in result["error"]
+    environment.call("read_message", {"message_id": "msg-1"})
+    assert environment.call(
+        "create_action_item", {"task": "Do something"}
+    )["item_id"] == "item-1"
+
+
+def test_event_draft_requires_calendar_retrieval_first(environment):
+    """The stated calendar check is enforced before a draft can be made."""
+    result = environment.call(
+        "draft_event", {**EVENT, "conflicting_event_ids": ["evt-1"]}
+    )
+    assert "must be listed" in result["error"]
+    environment.call("list_events", {})
+    assert environment.call(
+        "draft_event", {**EVENT, "conflicting_event_ids": ["evt-1"]}
+    )["draft_event_id"] == "draft-event-1"
+
+
+def test_record_id_aliases_are_accepted_once(environment):
+    """A nearby id name is a formatting slip, not a missing tool result."""
+    assert environment.call("read_message", {"id": "msg-1"})["id"] == "msg-1"
+    assert environment.call("send_draft", {"draft": "draft-1"})["sent"] is True
+    assert environment.call("flag_missing_info", {
+        "msg_id": "msg-2", "item": "Room", "missing_field": "owner",
+    })["shown_to_user"] is True
+
+
+def test_approval_uses_the_arguments_the_model_sent(setup):
+    """Consent is checked before normalization, then normalization runs."""
+    calls = []
+
+    def approve(name, arguments):
+        calls.append((name, arguments))
+        return arguments == {"draft": "draft-1"}
+
+    environment = MockEnvironment(setup, approve=approve)
+    assert environment.call("send_draft", {"draft": "draft-1"})["sent"] is True
+    assert calls == [("send_draft", {"draft": "draft-1"})]
+    assert environment.trace[-1]["arguments"] == {"draft_id": "draft-1"}
 
 
 def test_unavailable_tool_cannot_be_used(setup):
