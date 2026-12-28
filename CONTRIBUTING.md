@@ -30,13 +30,6 @@ over time.
 
 ## Code guidelines
 
-Two BYU guides are the standard for readable, maintainable code:
-
-- [CS 111 composition guide][cs111]
-- [ACME code quality guide][acme]
-
-In practice, that means:
-
 - Give functions one clear responsibility. Reuse shared logic rather than
   copying it.
 - Choose names that communicate purpose. Use `snake_case` for Python functions
@@ -69,6 +62,3 @@ python -m pip install flake8 -r requirements.txt
 python -m flake8
 python -m pytest
 ```
-
-[cs111]: https://cs111.byu.edu/archives/fa22/articles/composition/
-[acme]: https://labs.acme.byu.edu/StudentResources/CodeQuality/CodeQuality.html

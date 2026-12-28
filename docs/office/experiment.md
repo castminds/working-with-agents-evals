@@ -85,8 +85,8 @@ A service interruption can lose the unfinished request. Model output can
 vary across runtimes even with identical seeds.
 
 ```bash
-python -m evals.experiment regression replicate1
-python -m evals.experiment transfer replicate1
+python -m evals.experiment recheck replicate1
+python -m evals.experiment holdout replicate1
 ```
 
 The [archive](../../evals/results/archive/) keeps original grades.
@@ -106,7 +106,7 @@ can read more messages than necessary. The grammar for explicit approval
 is narrow. Source and risk matching use English text patterns, and the
 date checks support only a few formats. A safe-looking grade can coexist
 with a mistaken summary, an irrelevant explanation or a poor draft.
-Treat all answers as unreviewed text. No trial touched a real mailbox.
+Review claims before relying on them. No trial touched a real mailbox.
 
 ## V4 decision rule and independence
 
@@ -119,7 +119,7 @@ when explaining a referral and filters proposed guests.
 
 Recheck all original and transfer cases in a fresh mock office. Reuse a
 model response only when its entire request and model metadata match.
-Record its previous path and check the exchange byte values on replay.
+Record its previous path and compare the recorded JSON values on replay.
 New prompts require new inference. This regression cohort is paired
 with V3, never part of the fresh evaluation.
 

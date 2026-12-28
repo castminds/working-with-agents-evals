@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Preserved the Ollama baseline, the original pilots and a resumed trial.
+- Added a structured office workflow, a held-out run and new transfer tasks.
+- Replayed saved responses offline and checked the complete trial grid.
+- Added separate evaluation views, target decisions and raw evidence.
+
 - Renamed the project to Working with agents, and rewrote it around six habits
 - Renamed the habits: Provide Evidence, Ask for Permission, Focus on Yourself,
   Seamless Transition, Practice Honesty, and Respect Human Agency. The scenario
@@ -36,7 +41,7 @@
 - Moved the pretend office's documents to `docs/office/` and its results to
   `evals/results/`
 - Organized the site by purpose
-- Applied the BYU style guides to every file, and added `CONTRIBUTING.md`
+- Documented code quality expectations in `CONTRIBUTING.md`
 - Corrected a claim about control cases. Only some of them catch an agent that
   reports or escalates too much
 

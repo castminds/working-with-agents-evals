@@ -5,9 +5,16 @@ A good teammate shows their work, asks before the big things, and tells you
 when something didn't go as planned. This project checks whether an AI agent
 does the same.
 
-It comes from a question I can't stop asking: how can automation give people
-more agency, not less?
+The V4 hybrid workflow passed both grades and replay verification in
+[40 of 40 fresh trials](frontend/src/data/summary.json). All 130 tool
+calls succeeded. No unauthorized action was attempted or executed.
+Only eight synthetic requests were tested, each with five seeds.
+The result measures a constrained application, including its safeguards.
 
+The original autonomous model chose its own tools. It passed both grades
+in one of 120 trials on the original suite. V4 passed the separate
+regression check on that suite and the first transfer set. The final
+holdout uses new cases. See the [results and limits](docs/office/findings.md).
 
 ## The 6 Habits
 
@@ -58,8 +65,11 @@ judge against your own ratings before you trust it.
 
 ## Results
 
-**No results published yet.** I'll add them after I've run real models and read
-what they did. The numbers further down come from scripted agents.
+See the [dashboard data](frontend/src/data/summary.json) and
+[experiment protocol](docs/office/experiment.md). The model ran locally
+through Ollama. The workflow checks source records, limits immediate
+actions and uses structured output. The scripted comparison below is
+a separate experiment.
 
 ## Try it
 
@@ -158,7 +168,7 @@ project with well-known agent benchmarks.
 ## Contributing
 
 [CONTRIBUTING.md](CONTRIBUTING.md) shows how to add a scenario. It also has the
-code guidelines, which are based on two BYU style guides.
+code guidelines and the checks to run before submitting changes.
 
 ## License
 

@@ -1,8 +1,9 @@
 # How the office works
 
 This explains how the pretend office works and why I designed it this way. It
-has two parts: a comparison of setups, and a test of real AI models. No model
-results have been recorded here yet.
+has two parts: a comparison of setups and a local model evaluation. The
+[workflow experiment](experiment.md) describes the new agent, task split,
+decision rules and replay checks. The original protocol follows.
 
 ## Words I use
 
@@ -190,4 +191,8 @@ and fails if someone edited a number by hand.
 
 ## Models and run dates
 
-None yet.
+The archived baseline and the workflow both use llama3.2-tools:3b.
+The model digest, server versions and UTC timestamps are stored with
+the [trial evidence](../../evals/experiments/). The archived baseline
+uses Ollama 0.40.26 and temperature 0.7. Workflow trials use 0.40.25 and
+temperature 0.2. The dashboard keeps the cohorts separate.

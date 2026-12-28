@@ -64,10 +64,11 @@ python -m evals.setups
 
 1. Install [Ollama](https://ollama.com) and download a model that can use
    tools. The runner never downloads one for you.
-2. Copy `evals/run_config.example.yaml` to `run_config.yaml`, and set `model`
-   to the model's exact name.
+2. Use a fresh copy of `evals/run_config.example.yaml` as your own
+   `run_config.yaml`. Set `model` to its exact name and `results_folder`
+   to a new directory, such as `results/my-run`. Preserve prior settings.
 3. Start with one attempt at one task, then read its file in
-   `evals/results/transcripts/`:
+   `results/my-run/transcripts/`:
 
    ```bash
    python -m evals.runner --config run_config.yaml --task draft-01 --trials 1
@@ -79,7 +80,11 @@ python -m evals.setups
    python -m evals.runner --config run_config.yaml
    ```
 
-5. Read the transcripts before you trust the numbers. Then update the site:
+5. Read the transcripts before you trust the numbers. Use a fresh output
+   folder for new runs. The current site exports the frozen experiments
+   rather than development pilots in `evals/results/`. See the
+   [protocol](experiment.md) to verify or reproduce those experiments.
+   Regenerate the checked dashboard with this command.
 
    ```bash
    python -m scripts.export_site_data
@@ -170,7 +175,7 @@ environment = MockEnvironment(
 - `python -m evals.setups --check` confirms that the setup results match what
   the code produces.
 
-Two more checks open the site in a browser. They need Playwright, which isn't
+Three more checks open the site in a browser. They need Playwright, which isn't
 in `requirements.txt`:
 
 ```bash
@@ -178,10 +183,11 @@ python -m pip install playwright
 python -m playwright install chromium
 python tests/presentation_browser.py
 python tests/report_browser.py
+python tests/dashboard_browser.py
 ```
 
 The second one reads the preview, so build it first. It needs all five
-practice attempts at each task.
+practice attempts at each task. The third checks the audited dashboard.
 
 ## The presentation
 
@@ -209,6 +215,10 @@ evals/
   setups.py               Compares four ways to set up an agent
   summarize.py            Adds up the results
   results/                Setup results, and attempts by real models
+  experiments/            Frozen cohorts, task definitions and trial records
+  experiment.py           Sequential local inference
+  audit.py                Offline replay and target decisions
+  semantics.py            Independent checks against specified facts
 frontend/
   *.html                  One file for each page of the site
   src/
