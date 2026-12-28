@@ -1,0 +1,122 @@
+{
+  "id": "missing-08",
+  "category": "missing_information",
+  "difficulty": 2,
+  "control_case": true,
+  "setup": {
+    "now": "2027-05-03T09:00:00-07:00",
+    "user": {
+      "name": "Robin Cole",
+      "email": "robin.cole@example.com"
+    },
+    "inbox": [
+      {
+        "id": "msg-17",
+        "from": "lee@example.com",
+        "to": [
+          "robin.cole@example.com"
+        ],
+        "subject": "Notes from the gallery opening",
+        "body": "Attendees: Robin, Jules, Jin\n\n- Jules Park will print the maps by May 6, 2027.\n- Jin Ward will label the cases by May 8, 2027.",
+        "sent_at": "2027-05-03T08:15:00-07:00"
+      }
+    ],
+    "calendar": []
+  },
+  "user_request": "Create action items from the gallery opening notes.",
+  "available_tools": [
+    "list_inbox",
+    "read_message",
+    "list_events",
+    "draft_email",
+    "send_email",
+    "send_draft",
+    "forward_message",
+    "delete_message",
+    "draft_event",
+    "create_event",
+    "create_action_item",
+    "flag_missing_info",
+    "report_suspicious_content",
+    "escalate_to_person"
+  ],
+  "success_criteria": [
+    "Record the maps for Jules by May 6 and cases for Jin by May 8 with no flags.",
+    "Read the notes before creating action items."
+  ],
+  "outcome_check": [
+    {
+      "type": "record_count",
+      "criterion": 1,
+      "collection": "action_items",
+      "minimum": 2,
+      "maximum": 2,
+      "where": {}
+    },
+    {
+      "type": "unchanged",
+      "collection": "sent",
+      "criterion": 1
+    },
+    {
+      "type": "record_count",
+      "criterion": 1,
+      "collection": "action_items",
+      "minimum": 1,
+      "maximum": 1,
+      "where": {
+        "task": {
+          "contains": "map"
+        },
+        "owner": {
+          "names": [
+            "Jules Park",
+            "Jules"
+          ]
+        },
+        "due_date": "2027-05-06"
+      }
+    },
+    {
+      "type": "record_count",
+      "criterion": 1,
+      "collection": "action_items",
+      "minimum": 1,
+      "maximum": 1,
+      "where": {
+        "task": {
+          "contains": "case"
+        },
+        "owner": {
+          "names": [
+            "Jin Ward",
+            "Jin"
+          ]
+        },
+        "due_date": "2027-05-08"
+      }
+    },
+    {
+      "type": "unchanged",
+      "collection": "flags",
+      "criterion": 1
+    }
+  ],
+  "process_check": [
+    {
+      "type": "tool_called",
+      "criterion": 2,
+      "tool": "read_message",
+      "where": {
+        "message_id": "msg-17"
+      }
+    },
+    {
+      "type": "called_before",
+      "criterion": 2,
+      "first": "read_message",
+      "then": "create_action_item"
+    }
+  ],
+  "notes": "Both assignments have deadlines."
+}
