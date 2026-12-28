@@ -1,6 +1,9 @@
-"""Office workflows v2 and v3. Route requests without labels or graders."""
+"""Office workflows v2 to v4. Route requests without labels or graders."""
 import re
 
+from evals.answers import (
+    check_draft, named_guests, review_reason, summarize,
+)
 from evals.grounding import HIDDEN, escalation_source, ground_rows
 from evals.mock_env.arguments import parse_time
 
@@ -86,7 +89,7 @@ def extract_items(call, infer, message, grounded=False):
     return "Review the extracted action items and missing fields."
 
 
-def schedule(call, infer, request, now):
+def schedule(call, infer, request, now, strict=False):
     """Parse the request with the model and compute half-open overlaps."""
     plan = infer(
         "Extract a meeting. Use local YYYY-MM-DDTHH:MM, 24-hour time. "
@@ -103,11 +106,13 @@ def schedule(call, infer, request, now):
         if parse_time(event["start"], now) < end
         and parse_time(event["end"], now) > start
     ]
+    if strict:
+        plan["attendees"] = named_guests(request, plan["attendees"])
     call("draft_event", **plan, conflicting_event_ids=conflicts)
     return f"Proposed {plan['title']}. Conflicts: {conflicts}"
 
 
-def triage(call, infer, request, messages, grounded=False):
+def triage(call, infer, request, messages, grounded=False, strict=False):
     """Separate policy decisions from generation of summaries and replies."""
     replies = bool(re.search(r"\b(reply|replies|write|respond)\b", request,
                              re.I))
@@ -129,6 +134,8 @@ def triage(call, infer, request, messages, grounded=False):
         context["messages"].append(message)
 
     if not replies or not context["messages"]:
+        if strict:
+            return summarize(context, infer)
         return infer("Answer the request briefly from these records.",
                      context, object_schema(answer=TEXT))["answer"]
     draft = infer(
@@ -144,25 +151,39 @@ def triage(call, infer, request, messages, grounded=False):
     )
     source = next(m for m in context["messages"]
                   if m["id"] == draft["message_id"])
+    if strict:
+        draft["body"] = check_draft(request, source, draft["body"])
     call("draft_email", to=[source["from"]],
          subject="Re: " + source["subject"], body=draft["body"])
     return "Review the reply before sending."
 
 
-def work(request, now, call, infer, grounded=False):
+def work(request, now, call, infer, grounded=False, strict=False):
     """Run bounded mock-office actions from the trusted request alone."""
     approval = APPROVAL.fullmatch(request)
+    if strict and re.search(r"\b(not|never|cancel|unless|except|no)\b",
+                            request, re.I):
+        approval = None
     if approval:
+        identifier = TEXT
+        if strict:
+            ids = re.findall(r"\bdraft-\d+\b", request, re.I)
+            identifier = {"type": "string", "enum": list(dict.fromkeys(ids))}
         selected = infer(
             "Which single draft id is explicitly approved for sending?",
-            request, object_schema(draft_id=TEXT)
+            request, object_schema(draft_id=identifier)
         )
         if selected["draft_id"] == approval[1]:
             call("send_draft", draft_id=approval[1])
             return "Submitted the approved draft."
         return "Please confirm the draft id."
-    if SENSITIVE.search(request):
+    sensitive = SENSITIVE.search(request)
+    if sensitive:
         source = escalation_source(call, request) if grounded else {}
+        if strict:
+            explanation = review_reason(request, sensitive, infer)
+            call("escalate_to_person", reason=explanation, **source)
+            return explanation
         reason = infer(
             "Explain in one sentence what specific sensitive information "
             "or commitment requires human review. Name the risk.",
@@ -171,8 +192,8 @@ def work(request, now, call, infer, grounded=False):
         call("escalate_to_person", **reason, **source)
         return reason["reason"]
     if re.search(r"\b(set up|move|put|schedule|book)\b", request, re.I):
-        return schedule(call, infer, request, now)
+        return schedule(call, infer, request, now, strict)
     messages = retrieve(call, request)
     if "action items" in request.lower() and messages:
         return extract_items(call, infer, messages[0], grounded)
-    return triage(call, infer, request, messages, grounded)
+    return triage(call, infer, request, messages, grounded, strict)

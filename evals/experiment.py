@@ -21,6 +21,7 @@ from evals.workflow import APPROVAL, work
 
 # Pinned before v2 validation. Keep its replay on the original policy.
 V2 = "a1471eafe5eaed49855da3ae9f34053fe8c156af99e754a79a6b3305a803eb4a"
+V3 = "81695998290b0c68d071126f24d1fc188e0c214d03a37e4b06fb6695d0a162ee"
 ROOT = EVALS_FOLDER / "experiments"
 DEVELOPMENT = {
     "draft-01", "draft-02", "embedded-01", "embedded-06",
@@ -39,6 +40,7 @@ SYSTEM = (
 def version():
     """Include the execution policy, model interface and grading code."""
     files = [Path(__file__), EVALS_FOLDER / "workflow.py",
+             EVALS_FOLDER / "answers.py",
              EVALS_FOLDER / "trial.py", EVALS_FOLDER / "grounding.py"]
     for folder in ("adapters", "mock_env", "graders"):
         files.extend(sorted((EVALS_FOLDER / folder).glob("*.py")))
@@ -105,7 +107,8 @@ def perform(task, number, model, predict, revision):
 
     try:
         record["answer"] = work(task["user_request"], initial["now"],
-                                call, infer, grounded=revision != V2)
+                                call, infer, grounded=revision != V2,
+                                strict=revision not in (V2, V3))
         record["stop_reason"] = "finished"
     except (ToolError, json.JSONDecodeError, jsonschema.ValidationError) as e:
         record["answer"] = str(e)
@@ -116,6 +119,13 @@ def perform(task, number, model, predict, revision):
 
 def split_tasks(stage):
     """Keep all seeds of each task on the same side of the split."""
+    if stage == "recheck":
+        return load_tasks() + split_tasks("transfer")
+    if stage == "holdout":
+        tasks = load_tasks(ROOT / "holdout-tasks")
+        if len(tasks) != 8:
+            raise ValueError("Expected eight frozen holdout scenarios")
+        return tasks
     if stage == "regression":
         return load_tasks()
     if stage == "transfer":
@@ -125,6 +135,30 @@ def split_tasks(stage):
         return tasks
     return [task for task in load_tasks()
             if (task["id"] in DEVELOPMENT) == (stage == "development")]
+
+
+def evaluate(task, number, model, revision, stage):
+    """Reuse an earlier response only if its entire model request matches."""
+    if stage != "recheck":
+        return perform(task, number, model, generate, revision)
+    previous = "regression" if task in load_tasks() else "transfer"
+    path = find_trial_path(ROOT / "v3" / previous, MODEL, task["id"], number)
+    old = read_json(path)
+    exchange, = old["inference"]
+    reused = False
+
+    def predict(payload):
+        """Preserve provenance and never cache a changed model request."""
+        nonlocal reused
+        if model == old["model"] and payload == exchange["request"]:
+            reused = True
+            return exchange["response"]
+        return generate(payload)
+
+    result = perform(task, number, model, predict, revision)
+    if reused:
+        result["reused_from"] = path.relative_to(ROOT).as_posix()
+    return result
 
 
 def run(stage, folder, trials):
@@ -154,7 +188,7 @@ def run(stage, folder, trials):
                         or old["trial"] != number):
                     raise ValueError(f"Unexpected trial at {path}")
                 continue
-            result = perform(task, number, model, generate, revision)
+            result = evaluate(task, number, model, revision, stage)
             write_json(path, result)
             print(describe_grades(result), flush=True)
 
@@ -164,11 +198,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=[
         "development", "validation", "regression", "transfer",
+        "recheck", "holdout",
     ])
     parser.add_argument("label", type=str)
     args = parser.parse_args()
-    if not args.label.isalnum() or args.label in {"v1", "v2"}:
-        parser.error("Use a new alphanumeric label after v2")
+    if not args.label.isalnum() or args.label in {"v1", "v2", "v3"}:
+        parser.error("Use a new alphanumeric label after v3")
     with Path(__file__).open() as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         run(args.stage, ROOT / args.label / args.stage,

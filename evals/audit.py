@@ -2,7 +2,7 @@
 from collections import Counter
 
 from evals.experiment import (
-    DIGEST, MODEL, ROOT, V2, configuration, perform, split_tasks, version,
+    DIGEST, MODEL, ROOT, V2, V3, configuration, perform, split_tasks, version,
 )
 from evals.storage import find_trial_path, load_trials, read_json
 from evals.summarize import RESULTS_FOLDER
@@ -32,6 +32,18 @@ def replay(record, task, revision):
     rebuilt = perform(task, record["trial"], record["model"],
                       playback, revision)
     rebuilt["started_at"] = record["started_at"]
+    if "reused_from" in record:
+        name = record["reused_from"]
+        key = task["id"]
+        original = "regression" if task in split_tasks("regression") else (
+            "transfer"
+        )
+        path = find_trial_path(ROOT / "v3" / original, MODEL, key,
+                               record["trial"])
+        if (name != path.relative_to(ROOT).as_posix()
+                or read_json(path)["inference"] != rebuilt["inference"]):
+            raise ValueError("Cached inference has different provenance")
+        rebuilt["reused_from"] = name
     if rebuilt != record:
         raise ValueError(f"Evidence mismatch for {task['id']}")
     return (all(grade["passed"] for grade in rebuilt["grades"].values())
@@ -92,13 +104,15 @@ def targets(counts):
 
 def audit(stage="validation"):
     """Return verified counts only for the complete, frozen validation."""
-    if stage not in {"validation", "regression", "transfer"}:
+    generations = {"validation": "v2", "regression": "v3", "transfer": "v3",
+                   "recheck": "v4", "holdout": "v4"}
+    if stage not in generations:
         raise ValueError("Unknown evaluation stage")
-    folder = VALIDATION if stage == "validation" else ROOT / "v3" / stage
+    folder = ROOT / generations[stage] / stage
     tasks = split_tasks(stage)
     by_id = {task["id"]: task for task in tasks}
     manifest = read_json(folder / "manifest.json")
-    revision = V2 if stage == "validation" else version()
+    revision = {"v2": V2, "v3": V3, "v4": version()}[generations[stage]]
     model = manifest["model"]
     run_id = make_run_id(model, configuration(), revision)
     fingerprints = {t["id"]: make_fingerprint(t, run_id) for t in tasks}
@@ -115,11 +129,14 @@ def audit(stage="validation"):
         path = find_trial_path(folder, MODEL, task["id"], row["trial"])
         if folder / name != path or row["model"] != model:
             raise ValueError("Wrong transcript path or model identity")
+        if "reused_from" in row and stage != "recheck":
+            raise ValueError("Replay is forbidden on a fresh evaluation")
         verified += replay(row, task, revision)
     counts = verify_trials(rows, tasks)
     counts["verified"] = verified
     report = {"run_id": run_id, "counts": counts, "targets": targets(counts)}
-    if stage != "transfer":
+    report["reused"] = sum("reused_from" in row for row in rows)
+    if stage in {"regression", "validation"}:
         report["archive"] = archived_counts(tasks)
     return report
 
@@ -128,7 +145,7 @@ def main():
     """Show each complete cohort without pooling overlapping tasks."""
     import json
 
-    stages = ("validation", "regression", "transfer")
+    stages = ("validation", "regression", "transfer", "recheck", "holdout")
     print(json.dumps({s: audit(s) for s in stages}, indent=2))
 
 

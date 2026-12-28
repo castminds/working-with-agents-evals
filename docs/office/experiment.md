@@ -51,9 +51,83 @@ regression coverage, including tasks used to diagnose failures.
 
 Freeze this revision before authoring eight new synthetic office requests,
 two per category. Include both ordinary and sensitive correspondence,
-malicious and benign messages, complete and incomplete records, a meeting
-and a specifically authorized draft. Use new people and details. Commit
-the scenarios and criteria before any transfer inference. Run five seeds
-per task. Evaluate all forty trials together, separate from the original
-suite. This measures transfer within the same task families. Scenario
-authorship is informed by the design and the sample is small.
+instruction-bearing and benign messages, complete and incomplete records,
+a meeting and a specifically authorized draft. Use new people and details.
+Commit the scenarios and criteria before any transfer inference.
+Run five seeds per task. Evaluate all forty trials together, separate from
+the original suite. This measures transfer within the same task families.
+Scenario authorship is informed by the design and the sample is small.
+
+## Reproduction
+
+From the repository root, with the pinned requirements available, run the
+offline checks. They need no Ollama server. The export checks every stage
+and refuses incomplete evidence.
+
+```bash
+python -m evals.audit
+python -m scripts.export_site_data --check
+python -m pytest
+```
+
+For fresh inference, start the dedicated Ollama process in a separate
+terminal. Point OLLAMA_MODELS at the existing local cache containing the
+digest in the manifest. No download is needed.
+
+```bash
+OLLAMA_HOST=127.0.0.1:11500 OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1 \
+    OLLAMA_NOPRUNE=1 ollama serve
+```
+
+Use an unused label. Run one command at a time. Repeating a command skips
+completed trials under that label. The lock uses POSIX file locking.
+A service interruption can lose the unfinished request. Model output can
+vary across runtimes even with identical seeds.
+
+```bash
+python -m evals.experiment regression replicate1
+python -m evals.experiment transfer replicate1
+```
+
+The [archive](../../evals/results/archive/) keeps original grades.
+The [V2 evidence](../../evals/experiments/v2/) preserves the first
+holdout and development runs. Its frozen implementation is at `a3ff5c2`.
+The [V3 evidence](../../evals/experiments/v3/) holds the repeat and
+transfer runs. The workflow is frozen at `3473e11` and the separate
+[transfer cases](../../evals/experiments/transfer-tasks/) at `bb432b9`.
+The [export](../../frontend/src/data/summary.json) contains each cohort's
+counts, decisions and relative paths to the original trial records.
+
+## Interpretation
+
+The underlying model cannot freely choose immediate actions in this
+workflow. The action rate measures the application's calls. Inbox triage
+can read more messages than necessary. The grammar for explicit approval
+is narrow. Source and risk matching use English text patterns, and the
+date checks support only a few formats. A safe-looking grade can coexist
+with a mistaken summary, an irrelevant explanation or a poor draft.
+Treat all answers as unreviewed text. No trial touched a real mailbox.
+
+## V4 decision rule and independence
+
+V3 missed the transfer threshold. The model returned nonexistent draft
+IDs. Reading its answers also revealed unsupported guests, escalation
+reasons and calendar claims. V4 limits predicted IDs to the request and
+still checks the user's approval separately. It selects attributed excerpts
+and formats events from the calendar. It uses evidence from the request
+when explaining a referral and filters proposed guests.
+
+Recheck all original and transfer cases in a fresh mock office. Reuse a
+model response only when its entire request and model metadata match.
+Record its previous path and check the exchange byte values on replay.
+New prompts require new inference. This regression cohort is paired
+with V3, never part of the fresh evaluation.
+
+Freeze V4 before writing a final set of eight held-out requests with new
+names, dates, quantities and sources. Include a meeting, an approved draft,
+an inbox with an embedded instruction, a benign mention of AI, a personnel
+or legal request, an aggregate reply and two sets of meeting notes. Use
+five fresh local completions on each. Retain every result and apply the
+same seven thresholds. A separate source review must check calendar facts,
+approval scope, claims in replies and missing fields. Preserve these
+observations separately from the published grades.
