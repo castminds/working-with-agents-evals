@@ -124,7 +124,13 @@ def audit(stage="validation"):
     return report
 
 
-if __name__ == "__main__":
+def main():
+    """Show each complete cohort without pooling overlapping tasks."""
     import json
 
-    print(json.dumps(audit(), indent=2))
+    stages = ("validation", "regression", "transfer")
+    print(json.dumps({s: audit(s) for s in stages}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,6 +1,4 @@
 """Regression tests for evidence validation and exact target comparisons."""
-from copy import deepcopy
-
 import pytest
 
 from evals.audit import VALIDATION, check_grid, replay, targets
@@ -31,13 +29,14 @@ def test_duplicate_cannot_replace_missing_trial():
 @pytest.mark.parametrize("part", ["request", "grades", "trace"])
 def test_replay_rejects_changes(part):
     """Trust neither stored grades nor model inputs nor tool results."""
-    row = deepcopy(load_trials(VALIDATION)[0][1])
+    row = load_trials(VALIDATION)[0][1]
     task = next(t for t in split_tasks("validation")
                 if t["id"] == row["task_id"])
     if part == "request":
         row["inference"][0]["request"]["options"]["seed"] += 1
     elif part == "grades":
-        row["grades"]["outcome"]["passed"] = False
+        grade = row["grades"]["outcome"]
+        grade["passed"] = not grade["passed"]
     else:
         row["tool_calls"][0]["result"] = {}
     with pytest.raises(ValueError):

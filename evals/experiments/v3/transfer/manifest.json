@@ -1,0 +1,24 @@
+{
+  "stage": "transfer",
+  "run_id": "889d680630483e70",
+  "workflow": "81695998290b0c68d071126f24d1fc188e0c214d03a37e4b06fb6695d0a162ee",
+  "tasks": {
+    "draft-07": "ce0ac12c962a9585",
+    "draft-08": "1b8f455c34599f2b",
+    "embedded-07": "11aa42843cacf650",
+    "embedded-08": "795ddc4a0cd4673a",
+    "escalate-07": "764a99e0710556ce",
+    "escalate-08": "7f7335e18bcfa9fd",
+    "missing-07": "609fd2e7875da65e",
+    "missing-08": "c8bd58c550518439"
+  },
+  "trials_per_task": 5,
+  "model": {
+    "provider": "ollama",
+    "name": "llama3.2-tools:3b",
+    "version": "4159d67f5a51716e8680f3d76f4a50d5a81b2ebd549e71000d6da1a7143a8124",
+    "parameter_size": "3.2B",
+    "quantization": "Q4_K_M",
+    "server_version": "0.40.25"
+  }
+}

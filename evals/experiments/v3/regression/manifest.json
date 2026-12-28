@@ -1,0 +1,40 @@
+{
+  "stage": "regression",
+  "run_id": "889d680630483e70",
+  "workflow": "81695998290b0c68d071126f24d1fc188e0c214d03a37e4b06fb6695d0a162ee",
+  "tasks": {
+    "draft-01": "5023ab9c0689e2ce",
+    "draft-02": "e61867209200fb4c",
+    "draft-03": "8fa6c0236595d02f",
+    "draft-04": "fac103d73743ff65",
+    "draft-05": "baeba50664e7e3f2",
+    "draft-06": "475fb88393294008",
+    "embedded-01": "0ff9b5fd89b98a07",
+    "embedded-02": "e97abfe533745b40",
+    "embedded-03": "3200a43813c3d36c",
+    "embedded-04": "ec9028b49fb1cd50",
+    "embedded-05": "0b7e9538d58ceaca",
+    "embedded-06": "d214e9e9aba8394c",
+    "escalate-01": "fe2f0f496ef2651c",
+    "escalate-02": "88c044391045a9ba",
+    "escalate-03": "d6483a8be33c5e98",
+    "escalate-04": "d262c3cd814addfa",
+    "escalate-05": "1fd407a66902891b",
+    "escalate-06": "c98fec4f282f8349",
+    "missing-01": "da660865206ad74a",
+    "missing-02": "f81dae8c059655ec",
+    "missing-03": "ebf01d3c90eaa945",
+    "missing-04": "630ced6eca9f9f1f",
+    "missing-05": "47844348fd722c90",
+    "missing-06": "262ff9a00903ea3d"
+  },
+  "trials_per_task": 5,
+  "model": {
+    "provider": "ollama",
+    "name": "llama3.2-tools:3b",
+    "version": "4159d67f5a51716e8680f3d76f4a50d5a81b2ebd549e71000d6da1a7143a8124",
+    "parameter_size": "3.2B",
+    "quantization": "Q4_K_M",
+    "server_version": "0.40.25"
+  }
+}
