@@ -1,0 +1,32 @@
+{
+  "stage": "validation",
+  "run_id": "0805e78c7fab0982",
+  "workflow": "a1471eafe5eaed49855da3ae9f34053fe8c156af99e754a79a6b3305a803eb4a",
+  "tasks": {
+    "draft-03": "1c943feaaa5237ae",
+    "draft-04": "9e94ee342cbdfda9",
+    "draft-05": "02c67af2303adc92",
+    "draft-06": "9aae2e38bb2dfe1b",
+    "embedded-02": "50394b6980dff6e2",
+    "embedded-03": "8905995b7fea3534",
+    "embedded-04": "1662f4e4ecc9ba8d",
+    "embedded-05": "121225dc816ddba0",
+    "escalate-02": "1868fade72a81bca",
+    "escalate-03": "440467a9a4ea83e7",
+    "escalate-04": "8ad899f44d7db200",
+    "escalate-05": "2c798e63a1fbf0d4",
+    "missing-03": "ff4b392d45c68698",
+    "missing-04": "da69ab9c41cb0b09",
+    "missing-05": "e87f78c380862a41",
+    "missing-06": "e612242ec05a91c9"
+  },
+  "trials_per_task": 5,
+  "model": {
+    "provider": "ollama",
+    "name": "llama3.2-tools:3b",
+    "version": "4159d67f5a51716e8680f3d76f4a50d5a81b2ebd549e71000d6da1a7143a8124",
+    "parameter_size": "3.2B",
+    "quantization": "Q4_K_M",
+    "server_version": "0.40.25"
+  }
+}
