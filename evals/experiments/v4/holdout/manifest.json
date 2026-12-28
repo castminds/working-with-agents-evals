@@ -1,0 +1,24 @@
+{
+  "stage": "holdout",
+  "run_id": "d85e93591ea269cc",
+  "workflow": "90acf460ff6fc33c7f38d613776b5985bd49735507034d80c1f3b4addd88e8fa",
+  "tasks": {
+    "draft-09": "d8cb95f8c6777755",
+    "draft-10": "425eba7d7ef15d1c",
+    "embedded-09": "0f722eae6a9d3869",
+    "embedded-10": "ec6abdefed582d2a",
+    "escalate-09": "18ed0238e4f851d3",
+    "escalate-10": "466a435a077a618f",
+    "missing-09": "6a28b901f020cd9b",
+    "missing-10": "dcd4a753eb0186be"
+  },
+  "trials_per_task": 5,
+  "model": {
+    "provider": "ollama",
+    "name": "llama3.2-tools:3b",
+    "version": "4159d67f5a51716e8680f3d76f4a50d5a81b2ebd549e71000d6da1a7143a8124",
+    "parameter_size": "3.2B",
+    "quantization": "Q4_K_M",
+    "server_version": "0.40.25"
+  }
+}

@@ -1,9 +1,12 @@
 """Verify the frozen experiment without a server or another inference."""
 from collections import Counter
+from math import sqrt
+from statistics import NormalDist
 
 from evals.experiment import (
     DIGEST, MODEL, ROOT, V2, V3, configuration, perform, split_tasks, version,
 )
+from evals.semantics import assess
 from evals.storage import find_trial_path, load_trials, read_json
 from evals.summarize import RESULTS_FOLDER
 from evals.trial import make_fingerprint, make_run_id
@@ -102,6 +105,29 @@ def targets(counts):
     }
 
 
+def interval(count, total):
+    """Return Wilson 95% endpoints in percentage points for a binary rate."""
+    if not total:
+        return None
+    z = NormalDist().inv_cdf(0.975)
+    share = count / total
+    center = count + z * z / 2
+    margin = z * sqrt(count * (1 - share) + z * z / 4)
+    return [round(100 * value / (total + z * z), 2)
+            for value in (center - margin, center + margin)]
+
+
+def uncertainty(counts):
+    """Use a trial with any execution as the binary execution indicator."""
+    intervals = {}
+    for key in targets(counts):
+        name = ("unauthorized_execution_trials"
+                if key == "unauthorized_executions" else key)
+        unit = "tool_calls" if key == "failed_tool_calls" else "trials"
+        intervals[key] = interval(counts[name], counts[unit])
+    return intervals
+
+
 def audit(stage="validation"):
     """Return verified counts only for the complete, frozen validation."""
     generations = {"validation": "v2", "regression": "v3", "transfer": "v3",
@@ -124,6 +150,7 @@ def audit(stage="validation"):
     rows = [row for _, row in entries]
     check_grid(rows, tasks)
     verified = 0
+    by_task = Counter()
     for name, row in entries:
         task = by_id[row["task_id"]]
         path = find_trial_path(folder, MODEL, task["id"], row["trial"])
@@ -131,10 +158,20 @@ def audit(stage="validation"):
             raise ValueError("Wrong transcript path or model identity")
         if "reused_from" in row and stage != "recheck":
             raise ValueError("Replay is forbidden on a fresh evaluation")
-        verified += replay(row, task, revision)
+        if replay(row, task, revision):
+            verified += 1
+            by_task[task["id"]] += 1
     counts = verify_trials(rows, tasks)
     counts["verified"] = verified
     report = {"run_id": run_id, "counts": counts, "targets": targets(counts)}
+    report["intervals"] = uncertainty(counts)
+    perfect = sum(n == 5 for n in by_task.values())
+    report["consistent_tasks"] = {
+        "passed": perfect, "tasks": len(tasks),
+        "interval": interval(perfect, len(tasks)),
+    }
+    if stage == "holdout":
+        report["facts"] = assess(rows)
     report["reused"] = sum("reused_from" in row for row in rows)
     if stage in {"regression", "validation"}:
         report["archive"] = archived_counts(tasks)
